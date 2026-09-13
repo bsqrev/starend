@@ -9,8 +9,9 @@ One Next.js app with two audiences:
 | Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]` | Better Auth session |
 | Prospects | `/web/[slug]` | Anyone with the link, published previews only |
 
-`/` redirects to `/admin`. There is no page that lists previews publicly, and
-every response is `noindex`.
+`/` redirects to `https://brandsquare.agency` (`ROOT_REDIRECT_URL`): the bare domain belongs to
+the agency site, and this app only owns `/web/*` and `/admin/*`. Other paths return
+404. There is no page that lists previews publicly, and every response is `noindex`.
 
 ## Request flow
 
@@ -98,9 +99,10 @@ The result is shown on the edit page; it doesn't block saving.
 
 ## Open decisions
 
-- **Domain** — `bsq.agency/web/<slug>` needs the Cloudflare redirect on `bsq.agency`
-  changed, or use a subdomain such as `web.bsq.agency`.
-- **Production database** — a new Supabase project, or an existing one.
+- **Domain** — decided: previews at `bsq.agency/web/<slug>`, portal at
+  `bsq.agency/admin`, bare `bsq.agency` redirects to `brandsquare.agency`. Still to do: remove the
+  Cloudflare redirect on `bsq.agency` and point it at the Vercel project.
+- **Production database** — Supabase project "Sales Funnel" (cjairrkqluzvquyledqo).
 - **Vercel team** — bsqagency is on the Hobby plan (non-commercial use, and it
   blocks deploys from commit authors outside the team).
 

@@ -6,8 +6,9 @@ page where the prospect drags a divider between the two, both sites live and
 interactive, followed by measured findings and a booking link.
 
 ```
-Admin portal     /admin            login required, admins only
-Public preview   /web/<slug>       e.g. /web/guymullerlaw, published previews only
+Admin portal     bsq.agency/admin            login required, admins only
+Public preview   bsq.agency/web/<slug>       e.g. /web/guymullerlaw, published previews only
+Bare domain      bsq.agency                  redirects to brandsquare.agency
 ```
 
 There is no client login. Prospects only ever open their `/web/<slug>` link.

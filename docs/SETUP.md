@@ -71,7 +71,7 @@ use the portal until they choose their own password (12+ characters).
 pnpm dev
 ```
 
-- http://localhost:3000/admin — the portal
+- http://localhost:3000/admin — the portal (http://localhost:3000/ redirects to brandsquare.agency)
 - http://localhost:3000/web/guymullerlaw — the seeded preview, once you publish it
 
 ## Changing the database schema
