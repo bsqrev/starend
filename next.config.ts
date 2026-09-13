@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-// bsq.agency itself belongs to the agency site; this app only owns /web/* (lead
-// previews) and /admin/*. Anyone landing on the bare domain goes to brandsquare.agency.
+// bsq.agency itself belongs to the agency site; this app only owns /web/<slug> (lead
+// previews) and /admin/*. Anyone landing on the bare domain, or on /web with no lead,
+// goes to brandsquare.agency.
 const ROOT_REDIRECT_URL = process.env.ROOT_REDIRECT_URL || "https://brandsquare.agency";
 
 const nextConfig: NextConfig = {
@@ -9,7 +10,10 @@ const nextConfig: NextConfig = {
   // better-auth must stay bundled (it is ESM-only; see chat.bsq.ltd).
   serverExternalPackages: ["@prisma/client"],
   async redirects() {
-    return [{ source: "/", destination: ROOT_REDIRECT_URL, permanent: false }];
+    return [
+      { source: "/", destination: ROOT_REDIRECT_URL, permanent: false },
+      { source: "/web", destination: ROOT_REDIRECT_URL, permanent: false },
+    ];
   },
   async headers() {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
