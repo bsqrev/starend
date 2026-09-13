@@ -10,10 +10,10 @@
     "headline": "You argue cases for a living. <em>The website argues nothing.</em>",
     "lede": "We rebuilt your homepage over a weekend, unasked, because the gap was too wide to ignore. It isn't a stock template — it uses your practice areas, your jurisdiction, your actual intake flow. Here's what we found while we were in there.",
     "findings": [
-      { "metric": "8.4s", "label": "Load time on 4G", "detail": "Most visitors leave after three seconds." },
-      { "metric": "71%", "label": "Visitors on mobile", "detail": "The layout doesn't adapt, so phone users pinch and scroll sideways to read anything." },
-      { "metric": "0", "label": "Ways to enquire", "detail": "No intake form, no callback request, no click-to-call on the phone number." },
-      { "metric": "2019", "label": "Last update", "detail": "Anyone comparing you to a newer firm is comparing an outdated site to a live one." }
+      { "metric": "1 of 40", "label": "Pages where someone can write in", "detail": "Only the contact page has a form. The homepage, all ten practice areas and the oilfield guide offer call or text only — anyone who can't talk right now has to go find that one page." },
+      { "metric": "17", "label": "Phone screens to scroll the homepage", "detail": "On a standard 390px phone the homepage runs seventeen screens long. The call and text bar stays pinned, but the case for hiring you is spread across a very long scroll." },
+      { "metric": "31 of 78", "label": "Phone tap targets under 40px", "detail": "Including the 23×26px menu button and a 20px-tall phone link. Apple and Google recommend roughly 44–48px so a thumb doesn't miss." },
+      { "metric": "2.7s", "label": "Main content on a mid-range phone", "detail": "Google's Lighthouse mobile test puts your largest content at 2.7 seconds, past its 2.5-second 'good' mark. Most of the 240 KB page is web fonts across five typefaces." }
     ],
     "turnaround": "three weeks",
     "calLink": "https://cal.com/brandsquare/15min"
