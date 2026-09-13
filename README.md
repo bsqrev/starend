@@ -5,8 +5,11 @@ left, our proposed rebuild on the right, split by a draggable divider. One URL
 per lead, tracked when opened.
 
 ```
-/preview/guy-muller-law
+/preview/guy-muller-law-61876e7e
 ```
+
+**Making a new preview? Follow [docs/NEW-PREVIEW.md](docs/NEW-PREVIEW.md)** — the
+step-by-step checklist, from screenshot to sending the link.
 
 ## Stack
 
@@ -19,27 +22,37 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` for the index of leads.
+Open `http://localhost:3000` for the index of leads. The index only exists in
+development — in production `/` is a 404, so nobody can browse the prospect list.
 
 ## Adding a lead
 
-Append an object to `data/leads.json`:
+1. Pick a slug: the company name plus a random suffix. The URL is the only thing
+   keeping the page private, so never use the bare company name.
 
-```json
-{
-  "slug": "acme-dental",
-  "contact": "Farhana Rahman",
-  "company": "Acme Dental",
-  "domain": "acmedental.com.bd",
-  "before": { "kind": "image", "src": "/shots/acme-dental-before.png" },
-  "after":  { "kind": "live",  "url": "https://acme-dental.vercel.app/" },
-  "headline": "You fix smiles. <em>The website doesn't show one.</em>",
-  "lede": "...",
-  "findings": [{ "metric": "8.4s", "label": "Load time on 4G", "detail": "..." }],
-  "turnaround": "three weeks",
-  "calLink": "https://cal.com/brandsquare/15min"
-}
-```
+   ```bash
+   echo "acme-dental-$(openssl rand -hex 4)"
+   ```
+
+2. Capture their current site (see below).
+
+3. Append an object to `data/leads.json`:
+
+   ```json
+   {
+     "slug": "acme-dental-3f9a1c02",
+     "contact": "Farhana Rahman",
+     "company": "Acme Dental",
+     "domain": "acmedental.com.bd",
+     "before": { "kind": "image", "src": "/shots/acme-dental-3f9a1c02-before.png" },
+     "after":  { "kind": "live",  "url": "https://acme-dental.vercel.app/" },
+     "headline": "You fix smiles. <em>The website doesn't show one.</em>",
+     "lede": "...",
+     "findings": [{ "metric": "8.4s", "label": "Load time on 4G", "detail": "..." }],
+     "turnaround": "three weeks",
+     "calLink": "https://cal.com/brandsquare/15min"
+   }
+   ```
 
 The page is generated at build time, so a new lead ships with the next deploy.
 
@@ -69,12 +82,16 @@ Nothing returned means framing is allowed.
 
 ### Capturing a screenshot
 
-By hand: open the site in Chrome, `Cmd/Ctrl + Shift + P`, "Capture full size
-screenshot". Save to `public/shots/<slug>-before.png`.
+```bash
+npm run capture -- acme-dental-3f9a1c02 https://acmedental.com.bd/
+```
 
-Automatically: set `SCREENSHOTONE_KEY` in `.env`, then use `screenshotUrl()`
-from `lib/leads.ts` to generate a hosted image URL. Capture at 1440px width —
-matching widths matter more than matching heights.
+This opens the site in headless Chrome at 1440px wide, scrolls it so lazy images
+load, and saves `public/shots/<slug>-before.png`. It uses the Chrome installed on
+your machine; set `CHROME_PATH` if it can't find it. Pass a third argument to
+change the width — matching widths matter more than matching heights.
+
+Check the image before sending: cookie banners and chat widgets end up in the shot.
 
 ## Tracking opens
 

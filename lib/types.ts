@@ -15,7 +15,10 @@ export type Finding = {
 };
 
 export type Lead = {
-  /** URL segment: /preview/<slug>. Keep it unguessable-ish. */
+  /**
+   * URL segment: /preview/<slug>. Company name plus a random suffix
+   * (`openssl rand -hex 4`) — the URL is the only thing keeping the page private.
+   */
   slug: string;
   contact: string;
   company: string;

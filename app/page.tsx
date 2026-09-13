@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { allLeads } from "@/lib/leads";
 
 export default function Home() {
+  // Lists every prospect, so it only exists under `npm run dev`.
+  if (process.env.NODE_ENV !== "development") notFound();
+
   const leads = allLeads();
   return (
     <main className="mx-auto max-w-3xl px-6 py-20">
