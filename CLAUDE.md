@@ -25,5 +25,7 @@ pnpm only — don't add a package-lock.json.
   Never invent numbers.
 - **Styling:** the portal uses `ev-*` tokens (Evacor v1.3, weights ≤ 500, 3–8px radii).
   The prospect-facing page uses `paper/ink/moss/gold/dust/rule`. Don't mix them.
+- **New tables:** add `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` in the same migration
+  (Supabase exposes the public schema through its Data API otherwise).
 - **Tests:** `scripts/tests/*.test.ts`, compiled by `tsc`. Files they import must use
   relative imports only.

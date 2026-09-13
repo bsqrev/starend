@@ -78,6 +78,10 @@ The result is shown on the edit page; it doesn't block saving.
 - URLs must be `http(s)`, validated server-side with the same zod schema the form uses.
 - `/admin/*` sends `X-Frame-Options: DENY`.
 - Opens by a signed-in admin aren't counted.
+- Row-level security is enabled on every table with no policies. On Supabase this
+  closes the Data API (anon/authenticated keys) to all tables; Prisma connects as the
+  table owner, which RLS doesn't restrict. New tables need `ENABLE ROW LEVEL SECURITY`
+  in their migration.
 
 ## Decisions
 
