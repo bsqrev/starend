@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The compare frame's divider position, set as an inline --split by <Compare>. */
+.split-after {
+  clip-path: inset(0 0 0 var(--split, 50%));
+}

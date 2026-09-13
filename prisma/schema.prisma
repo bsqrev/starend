@@ -1,0 +1,149 @@
+// Redesign Preview portal.
+//
+// Two groups of models:
+//   · User / Session / Account / Verification — Better Auth's tables. Every user
+//     is an admin: sign-up is disabled and accounts are created with
+//     `pnpm admin:create`. There is no client login.
+//   · Preview / PreviewView — one row per lead, and one row per time a published
+//     preview is opened.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Better Auth ──────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  previews      Preview[] @relation("PreviewCreatedBy")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ── Previews ─────────────────────────────────────────────────────────────────
+
+enum PreviewStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// How the lead's current site is shown on the left. Our rebuild is always LIVE.
+enum SideKind {
+  LIVE
+  IMAGE
+}
+
+model Preview {
+  id          String        @id @default(cuid())
+  /// Public URL segment: /web/<slug>. Defaults to the lead's name, editable.
+  slug        String        @unique
+  company     String
+  contactName String
+
+  /// The lead's current website (left side).
+  currentUrl     String
+  /// Our rebuild on Vercel (right side).
+  rebuildUrl     String
+  beforeKind     SideKind @default(LIVE)
+  /// Screenshot shown on the left when beforeKind is IMAGE.
+  beforeImageUrl String?
+
+  /// Result of the last X-Frame-Options / frame-ancestors check. null = never checked.
+  currentFrameable  Boolean?
+  currentEmbedNote  String?
+  rebuildFrameable  Boolean?
+  rebuildEmbedNote  String?
+  embedCheckedAt    DateTime?
+
+  /// May contain <em>…</em>; everything else is escaped when rendered.
+  headline   String @default("")
+  lede       String @default("")
+  /// Array of { metric, label, detail } — validated by src/lib/validation/preview.ts.
+  findings   Json   @default("[]")
+  turnaround String @default("three weeks")
+  calLink    String @default("https://cal.com/brandsquare/15min")
+
+  status      PreviewStatus @default(DRAFT)
+  publishedAt DateTime?
+
+  createdById String?
+  createdBy   User?    @relation("PreviewCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  views PreviewView[]
+
+  @@index([status])
+  @@map("previews")
+}
+
+model PreviewView {
+  id        String   @id @default(cuid())
+  previewId String
+  preview   Preview  @relation(fields: [previewId], references: [id], onDelete: Cascade)
+  openedAt  DateTime @default(now())
+  referer   String?
+  userAgent String?
+
+  @@index([previewId, openedAt])
+  @@map("preview_views")
+}
