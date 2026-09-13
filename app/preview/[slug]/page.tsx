@@ -48,7 +48,7 @@ export default async function PreviewPage({
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-6 pt-6">
+        <section className="mx-auto max-w-[1490px] px-6 pt-6">
           <Compare before={lead.before} after={lead.after} domain={lead.domain} />
         </section>
 

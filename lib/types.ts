@@ -20,6 +20,8 @@ export type Lead = {
    * (`openssl rand -hex 4`) — the URL is the only thing keeping the page private.
    */
   slug: string;
+  /** Optional hostname that serves this preview at its root, e.g. "acme-beforeafter.vercel.app". */
+  host?: string;
   contact: string;
   company: string;
   /** Shown in the caption under the frame, e.g. "guymullerlaw.com". */

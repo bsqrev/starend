@@ -1,10 +1,11 @@
 [
   {
     "slug": "guy-muller-law-61876e7e",
+    "host": "guymullerlaw-beforeafter.vercel.app",
     "contact": "Guy Muller",
     "company": "Guy Muller Law",
     "domain": "guymullerlaw.com",
-    "before": { "kind": "image", "src": "/shots/guy-muller-law-61876e7e-before.png" },
+    "before": { "kind": "live", "url": "https://guymullerlaw.com/" },
     "after": { "kind": "live", "url": "https://guymullerlaw.vercel.app/" },
     "headline": "You argue cases for a living. <em>The website argues nothing.</em>",
     "lede": "We rebuilt your homepage over a weekend, unasked, because the gap was too wide to ignore. It isn't a stock template — it uses your practice areas, your jurisdiction, your actual intake flow. Here's what we found while we were in there.",

@@ -13,23 +13,28 @@ export default function Compare({ before, after, domain }: Props) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(50);
   const [widthKey, setWidthKey] = useState<WidthKey>("desktop");
-  const [scale, setScale] = useState(1);
-  const dragging = useRef(false);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [dragging, setDragging] = useState(false);
 
   const hasLive = before.kind === "live" || after.kind === "live";
-  const renderWidth = RENDER_WIDTHS[widthKey];
 
-  /* Live sites render at a real device width, then scale down to fit. */
+  /*
+   * Live sites never scale up — an enlarged iframe is blurry. Desktop renders
+   * 1:1 when the frame is at least 1440px wide and shrinks the 1440px layout
+   * to fit otherwise. Phone renders at true size, centred.
+   */
+  const baseWidth = RENDER_WIDTHS[widthKey];
+  const scale = viewportWidth ? Math.min(1, viewportWidth / baseWidth) : 1;
+  const renderWidth = widthKey === "desktop" ? Math.max(baseWidth, viewportWidth) : baseWidth;
+  const offsetX = Math.max(0, (viewportWidth - renderWidth * scale) / 2);
+
   useEffect(() => {
-    if (!hasLive) return;
-    const fit = () => {
-      const el = viewportRef.current;
-      if (el) setScale(el.clientWidth / renderWidth);
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [hasLive, renderWidth]);
+    const el = viewportRef.current;
+    if (!hasLive || !el) return;
+    const observer = new ResizeObserver(() => setViewportWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasLive]);
 
   const pctFrom = useCallback((clientX: number) => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -38,45 +43,54 @@ export default function Compare({ before, after, domain }: Props) {
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    dragging.current = true;
+    e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
     setSplit(pctFrom(e.clientX));
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    if (dragging.current) setSplit(pctFrom(e.clientX));
+    if (dragging) setSplit(pctFrom(e.clientX));
   };
   const onPointerUp = (e: React.PointerEvent) => {
-    dragging.current = false;
-    e.currentTarget.releasePointerCapture(e.pointerId);
+    setDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
   };
 
   const renderSide = (side: Side, alt: string) => {
     if (side.kind === "image") {
       // eslint-disable-next-line @next/next/no-img-element
-      return <img src={side.src} alt={alt} className="block w-full" />;
+      return <img src={side.src} alt={alt} className="block w-full" draggable={false} />;
     }
     const height = viewportRef.current?.clientHeight ?? 600;
     return (
       <iframe
         src={side.url}
         title={alt}
-        scrolling="no"
-        className="block origin-top-left border-0 bg-white"
+        // Don't let the iframe swallow pointer events mid-drag.
+        className={`block origin-top-left border-0 bg-white ${dragging ? "pointer-events-none" : ""}`}
         style={{
           width: renderWidth,
-          height: height / (scale || 1),
-          transform: `scale(${scale})`,
+          height: height / scale,
+          marginLeft: offsetX,
+          transform: scale < 1 ? `scale(${scale})` : undefined,
         }}
       />
     );
   };
 
-  /* Image pairs scroll together; live pairs are fixed to the fold. */
+  /* Image pairs scroll together; a live side scrolls inside its own iframe. */
   const scrolls = before.kind === "image" && after.kind === "image";
 
   return (
     <>
-      <div ref={frameRef} className="relative border border-rule bg-white shadow-[0_30px_60px_-40px_rgba(21,32,28,0.55)]">
+      <div
+        ref={frameRef}
+        className={`relative border border-rule bg-white shadow-[0_30px_60px_-40px_rgba(21,32,28,0.55)] ${
+          dragging ? "cursor-ew-resize select-none" : ""
+        }`}
+      >
         <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-sm bg-ink/85 px-2 py-1 font-[family-name:var(--font-display)] text-xs font-semibold text-paper">
           Your site today
         </span>
@@ -87,28 +101,29 @@ export default function Compare({ before, after, domain }: Props) {
         <div
           ref={viewportRef}
           className={`relative bg-[#f4f4f2] ${
-            scrolls ? "h-[70vh] min-h-[400px] overflow-y-auto overflow-x-hidden" : "h-[70vh] min-h-[400px] overflow-hidden"
+            scrolls ? "h-[75vh] min-h-[420px] overflow-y-auto overflow-x-hidden" : "h-[75vh] min-h-[420px] overflow-hidden"
           }`}
         >
           <div className="relative w-full">
-            <div className="saturate-[0.4] contrast-[0.94]">{renderSide(before, "Current website")}</div>
-            <div className="split-after absolute inset-0" style={{ ["--split" as string]: `${split}%` }}>
+            <div>{renderSide(before, "Current website")}</div>
+            {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
+            <div className="split-after absolute inset-0 bg-[#f4f4f2]" style={{ ["--split" as string]: `${split}%` }}>
               {renderSide(after, "Proposed redesign")}
             </div>
           </div>
-
-          {/* Captures drag and blocks clicks reaching either site. */}
-          <div
-            className="absolute inset-0 z-30 cursor-ew-resize touch-none"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-          />
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 z-40 w-0.5 -translate-x-px bg-ink" style={{ left: `${split}%` }} />
-        <div className="pointer-events-none absolute inset-y-0 z-40 grid w-14 -translate-x-7 place-items-center" style={{ left: `${split}%` }}>
-          <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-paper font-[family-name:var(--font-display)] text-sm font-extrabold">
+        {/* Only the divider drags; both sites stay interactive. */}
+        <div
+          className="absolute inset-y-0 z-40 w-6 -translate-x-3 cursor-ew-resize touch-none"
+          style={{ left: `${split}%` }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-px bg-ink" />
+          <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-paper font-[family-name:var(--font-display)] text-sm font-extrabold">
             ◀▶
           </span>
         </div>
@@ -145,7 +160,9 @@ export default function Compare({ before, after, domain }: Props) {
         </div>
       </div>
       <p className="mt-2.5 text-sm text-moss">
-        Drag the divider, or use the slider. Left is {domain}
+        Drag the divider, or use the slider.
+        {after.kind === "live" && " Both sides are live — scroll them, click around, try them."}
+        {" "}Left is {domain}
         {before.kind === "live" ? ", loading live right now." : " as captured this week."}
       </p>
     </>
