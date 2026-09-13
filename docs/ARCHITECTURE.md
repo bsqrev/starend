@@ -6,7 +6,7 @@ One Next.js app with two audiences:
 
 | Audience | Routes | Access |
 |---|---|---|
-| Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]` | Better Auth session |
+| Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]`, `/admin/admins`, `/admin/change-password` | Better Auth session |
 | Prospects | `/web/[slug]` | Anyone with the link, published previews only |
 
 `/` and `/web` redirect to `https://brandsquare.agency` (`ROOT_REDIRECT_URL`): the bare domain belongs to
@@ -50,6 +50,11 @@ lead never needs a deploy.
   `requireAdmin()` redirects to `/admin/change-password` until the admin picks
   their own. That page and its action use `requireSession()` instead. Changing the
   password revokes every other session and clears the flag.
+- Any admin can reset another admin's password from **Admins** (`/admin/admins`).
+  The action hashes a new temporary password with Better Auth's hasher, sets the
+  flag and deletes that admin's sessions in one transaction, and returns the
+  password once for the UI to show; it's never logged. Admins can't reset their own
+  there — they use Change password.
 - `src/middleware.ts` only checks that a session cookie exists and redirects to
   the login page. **Authorization is `requireAdmin()`** (`src/lib/auth-guard.ts`),
   called at the top of every admin page and every server action.

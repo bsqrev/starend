@@ -23,6 +23,9 @@ export default async function PortalLayout({ children }: { children: React.React
               >
                 New preview
               </Link>
+              <Link href="/admin/admins" className="rounded-[3px] px-2.5 py-1.5 text-ev-muted hover:bg-ev-hover hover:text-ev-fg">
+                Admins
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-2 text-[13px] text-ev-muted">

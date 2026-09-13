@@ -59,8 +59,10 @@ It prints a **temporary** password once. Pass it to the person privately (not in
 shared chat). When they sign in they're sent to `/admin/change-password` and can't
 use the portal until they choose their own password (12+ characters).
 
-- **Forgotten password:** run the same command again. It issues a new temporary
-  password, signs that admin out everywhere, and asks them to choose a new one.
+- **Forgotten password:** another admin opens **Admins** in the portal and clicks
+  **Reset password**. It shows a new temporary password once, signs that admin out
+  everywhere, and asks them to choose a new one. (Running `pnpm admin:create` again
+  for that email does the same from the terminal.)
 - **Changing your own password:** "Change password" in the portal header.
 - To set the temporary password yourself instead of a random one:
   `ADMIN_PASSWORD='at-least-12-characters' pnpm admin:create you@bsq.agency`.
