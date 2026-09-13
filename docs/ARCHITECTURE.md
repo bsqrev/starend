@@ -1,0 +1,104 @@
+# Architecture
+
+## What it is
+
+One Next.js app with two audiences:
+
+| Audience | Routes | Access |
+|---|---|---|
+| Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]` | Better Auth session |
+| Prospects | `/web/[slug]` | Anyone with the link, published previews only |
+
+`/` redirects to `/admin`. There is no page that lists previews publicly, and
+every response is `noindex`.
+
+## Request flow
+
+```
+Admin creates a preview ──► server action validates (zod) ──► embed check on both URLs
+                                                          └─► Preview row (DRAFT)
+Admin publishes          ──► status = PUBLISHED
+Prospect opens /web/slug ──► page reads the row at request time (no redeploy)
+                          └─► TrackOpen posts /api/track ──► PreviewView row
+Admin dashboard          ──► previews + open counts + last opened
+```
+
+Previews are stored in the database and rendered on request, so publishing a new
+lead never needs a deploy.
+
+## Data model
+
+`prisma/schema.prisma`
+
+- **Preview** — one per lead. `slug` (unique, public URL), `company`, `contactName`,
+  `currentUrl` (their site, left), `rebuildUrl` (our Vercel build, right),
+  `beforeKind` LIVE | IMAGE with `beforeImageUrl`, embed-check results,
+  `headline`, `lede`, `findings` (JSON array of `{ metric, label, detail }`),
+  `turnaround`, `calLink`, `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
+- **PreviewView** — one row per open of a published preview: time, referer, user agent.
+- **User / Session / Account / Verification** — Better Auth's tables.
+
+## Auth
+
+- Better Auth, email + password (`src/lib/auth.ts`). `disableSignUp: true`, a
+  403 on `/api/auth/sign-up/email`, and a `user.create.before` hook that throws —
+  three layers so no account can be created through the app.
+- Admins are created with `pnpm admin:create`, which writes the user and a hashed
+  credential directly. **Every user is an admin**; there are no roles.
+- `src/middleware.ts` only checks that a session cookie exists and redirects to
+  the login page. **Authorization is `requireAdmin()`** (`src/lib/auth-guard.ts`),
+  called at the top of every admin page and every server action.
+
+## The preview page
+
+`src/components/preview/preview-page.tsx` renders both `/web/[slug]` and the
+admin draft view, from a plain `PreviewModel` (`src/lib/preview-model.ts`).
+
+`compare.tsx`:
+
+- Both sides are iframes (or the left is a screenshot). The right layer is
+  clipped with `clip-path`, which also clips hit-testing, so clicks left of the
+  divider reach the left site and clicks right of it reach ours.
+- Only the divider handle drags. Iframes get `pointer-events: none` while dragging.
+- Live sites never scale **up** (that blurs): desktop renders at 1440px, 1:1 when
+  the frame is wide enough and scaled down otherwise; phone renders at 430px, true
+  size, centred.
+
+## Embed check
+
+`src/lib/embed-check.ts` decides from response headers whether a site can be
+framed from `NEXT_PUBLIC_APP_URL`: CSP `frame-ancestors` first, then
+`X-Frame-Options`. It runs on create, when either URL changes, and on "Re-check".
+The result is shown on the edit page; it doesn't block saving.
+
+## Security notes
+
+- Headlines allow `<em>` only: everything is escaped, then bare `<em>`/`</em>` are
+  restored (`src/lib/headline.ts`).
+- URLs must be `http(s)`, validated server-side with the same zod schema the form uses.
+- `/admin/*` sends `X-Frame-Options: DENY`.
+- Opens by a signed-in admin aren't counted.
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| Database rows instead of `leads.json` + per-lead Vercel projects | Publishing without a deploy; the earlier approach hit Vercel permission blocks and needed a project per lead |
+| Slug defaults to the lead's name (`guymullerlaw`), editable | Readable links. Trade-off: guessable. Mitigated by drafts being unreachable, no public index, and `noindex` |
+| Tailwind 3 + Evacor tokens for the portal, separate `paper/ink` palette for the preview page | Portal matches the other internal apps; the pitch page keeps its own design |
+| No test framework | Same convention as erp.bsq.ltd and chat.bsq.ltd |
+
+## Open decisions
+
+- **Domain** — `bsq.agency/web/<slug>` needs the Cloudflare redirect on `bsq.agency`
+  changed, or use a subdomain such as `web.bsq.agency`.
+- **Production database** — a new Supabase project, or an existing one.
+- **Vercel team** — bsqagency is on the Hobby plan (non-commercial use, and it
+  blocks deploys from commit authors outside the team).
+
+## Roadmap
+
+1. **Done (phase 1):** login, dashboard, create/edit/publish, public page, open tracking, embed check.
+2. Screenshot fallback: capture and store a screenshot automatically when a lead's site blocks embedding.
+3. First-open alerts (email or Slack).
+4. Suggested findings from automated checks (Lighthouse, forms, tap targets) — always reviewed by an admin before publishing.
