@@ -3,7 +3,9 @@ node_modules
 out
 .env
 .env.local
+.env*.local
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+.test-build

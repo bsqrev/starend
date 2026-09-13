@@ -1,108 +1,79 @@
 # Redesign Preview
 
-A personalised before/after page sent to prospects: their current website on the
-left, our proposed rebuild on the right, split by a draggable divider. One URL
-per lead, tracked when opened.
+Brandsquare's internal portal for pitching website rebuilds. An admin pastes two
+links — the lead's current website and our rebuild on Vercel — and publishes a
+page where the prospect drags a divider between the two, both sites live and
+interactive, followed by measured findings and a booking link.
 
 ```
-/preview/guy-muller-law-61876e7e
+Admin portal     bsq.agency/admin            login required, admins only
+Public preview   bsq.agency/web/<slug>       e.g. /web/guymullerlaw, published previews only
+Bare domain      bsq.agency                  redirects to brandsquare.agency
 ```
 
-**Making a new preview? Follow [docs/NEW-PREVIEW.md](docs/NEW-PREVIEW.md)** — the
-step-by-step checklist, from screenshot to sending the link.
+There is no client login. Prospects only ever open their `/web/<slug>` link.
+
+> **Status:** phase 1 (portal, publishing, open tracking). The production domain
+> and production database are not decided yet — see
+> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#open-decisions).
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Vercel
+The same stack as the other Brandsquare apps (erp.bsq.ltd, chat.bsq.ltd):
 
-## Running it
+| | |
+|---|---|
+| Framework | Next.js 15 (App Router, `src/`), React 19, TypeScript |
+| Database | Postgres via Prisma 7 + `@prisma/adapter-pg` (Supabase in production) |
+| Auth | Better Auth, email + password, sign-up disabled |
+| UI | Tailwind CSS 3, shadcn-style components on Evacor design system v1.3 tokens, lucide icons |
+| Forms | react-hook-form + zod 4 |
+| Tooling | pnpm 10, GitHub Actions, Vercel (`bom1`) |
 
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000` for the index of leads. The index only exists in
-development — in production `/` is a 404, so nobody can browse the prospect list.
-
-## Adding a lead
-
-1. Pick a slug: the company name plus a random suffix. The URL is the only thing
-   keeping the page private, so never use the bare company name.
-
-   ```bash
-   echo "acme-dental-$(openssl rand -hex 4)"
-   ```
-
-2. Capture their current site (see below).
-
-3. Append an object to `data/leads.json`:
-
-   ```json
-   {
-     "slug": "acme-dental-3f9a1c02",
-     "contact": "Farhana Rahman",
-     "company": "Acme Dental",
-     "domain": "acmedental.com.bd",
-     "before": { "kind": "image", "src": "/shots/acme-dental-3f9a1c02-before.png" },
-     "after":  { "kind": "live",  "url": "https://acme-dental.vercel.app/" },
-     "headline": "You fix smiles. <em>The website doesn't show one.</em>",
-     "lede": "...",
-     "findings": [{ "metric": "8.4s", "label": "Load time on 4G", "detail": "..." }],
-     "turnaround": "three weeks",
-     "calLink": "https://cal.com/brandsquare/15min"
-   }
-   ```
-
-The page is generated at build time, so a new lead ships with the next deploy.
-
-## Choosing `image` vs `live` for each side
-
-| | `image` | `live` |
-|---|---|---|
-| How | Full-page screenshot | Site loaded in an iframe |
-| Works for | Any site | Only sites that allow framing |
-| Scrolling | Both sides scroll together | Fixed to the fold |
-
-**Use `live` for our rebuild** — we control the headers, and a real working page
-is more persuasive than a picture.
-
-**Use `image` for their current site.** Most sites behind Cloudflare, Wordfence
-or similar send `X-Frame-Options: SAMEORIGIN`, which silently blocks embedding
-and leaves a blank pane. A screenshot also freezes the evidence: if they patch
-the site or it goes down mid-pitch, the comparison still holds.
-
-Check before assuming:
+## Quick start
 
 ```bash
-curl -sI https://theirsite.com/ | grep -i -E "x-frame-options|content-security-policy"
+pnpm install
+cp .env.example .env        # then fill it in — see docs/SETUP.md
+pnpm db:migrate
+pnpm db:seed
+pnpm admin:create you@bsq.agency "Your Name"
+pnpm dev
 ```
 
-Nothing returned means framing is allowed.
+Open http://localhost:3000/admin and sign in with the password the last command printed.
+Full instructions: **[docs/SETUP.md](docs/SETUP.md)**.
 
-### Capturing a screenshot
+## Scripts
 
-```bash
-npm run capture -- acme-dental-3f9a1c02 https://acmedental.com.bd/
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Run the app locally |
+| `pnpm build` | `prisma generate` + production build |
+| `pnpm typecheck` / `pnpm lint` / `pnpm test` | Checks CI runs on every PR |
+| `pnpm db:migrate` | Apply migrations locally; create a new one after editing `prisma/schema.prisma` |
+| `pnpm db:deploy` | Apply committed migrations to a deployed database |
+| `pnpm db:seed` | Add the Guy Muller Law example as a draft |
+| `pnpm admin:create <email> [name]` | Create an admin, or reset their password |
+| `pnpm capture -- <name> <url>` | Full-page screenshot with local Chrome, for sites that block embedding |
+
+## Layout
+
+```
+prisma/                 schema + migrations
+scripts/                admin/seed/capture scripts, unit tests
+src/app/admin/          portal: login, dashboard, create/edit, draft view, server actions
+src/app/web/[slug]/     public preview page
+src/app/api/            Better Auth handler, open tracking
+src/components/preview/ the prospect-facing page and the compare frame
+src/components/admin/   portal components
+src/components/ui/      design-system primitives
+src/lib/                prisma, auth, validation, embed check, helpers
 ```
 
-This opens the site in headless Chrome at 1440px wide, scrolls it so lazy images
-load, and saves `public/shots/<slug>-before.png`. It uses the Chrome installed on
-your machine; set `CHROME_PATH` if it can't find it. Pass a third argument to
-change the width — matching widths matter more than matching heights.
+## Docs
 
-Check the image before sending: cookie banners and chat widgets end up in the shot.
-
-## Tracking opens
-
-`components/TrackOpen.tsx` posts to `/api/track` on mount. Right now the route
-logs to the console; point it at a Supabase table to make it useful. Knowing
-*when* a prospect opened the link is the whole reason this beats a PDF —
-follow up within the hour.
-
-## Writing the findings
-
-Four findings, each a real problem on their actual site. Generic points read as
-a mailshot and cost you the credibility the rest of the page buys. Load time,
-mobile layout, missing enquiry paths and stale content are the reliable four for
-small business sites, but check each one before claiming it.
+- [docs/SETUP.md](docs/SETUP.md) — local setup, environment, migrations, CI
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — routes, data model, auth, decisions
+- [docs/NEW-PREVIEW.md](docs/NEW-PREVIEW.md) — the checklist for making and sending a preview
+- [CLAUDE.md](CLAUDE.md) — rules for AI coding agents working in this repo

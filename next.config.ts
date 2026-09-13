@@ -1,20 +1,31 @@
 import type { NextConfig } from "next";
-import leads from "./data/leads.json";
-import type { Lead } from "./lib/types";
 
-const config: NextConfig = {
-  async rewrites() {
-    // A lead with its own hostname gets its preview at the root of that domain.
-    return {
-      beforeFiles: (leads as Lead[]).flatMap((lead) =>
-        lead.host
-          ? [{ source: "/", has: [{ type: "host" as const, value: lead.host }], destination: `/preview/${lead.slug}` }]
-          : [],
-      ),
-      afterFiles: [],
-      fallback: [],
-    };
+// bsq.agency itself belongs to the agency site; this app only owns /web/* (lead
+// previews) and /admin/*. Anyone landing on the bare domain goes to brandsquare.agency.
+const ROOT_REDIRECT_URL = process.env.ROOT_REDIRECT_URL || "https://brandsquare.agency";
+
+const nextConfig: NextConfig = {
+  // Same as the other Brandsquare apps: keep Prisma out of the server bundle.
+  // better-auth must stay bundled (it is ESM-only; see chat.bsq.ltd).
+  serverExternalPackages: ["@prisma/client"],
+  async redirects() {
+    return [{ source: "/", destination: ROOT_REDIRECT_URL, permanent: false }];
+  },
+  async headers() {
+    const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
+    return [
+      {
+        // The portal itself must never be framed. (It frames other sites; that is unaffected.)
+        source: "/admin/:path*",
+        headers: [
+          noindex,
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+      { source: "/web/:path*", headers: [noindex] },
+    ];
   },
 };
 
-export default config;
+export default nextConfig;
