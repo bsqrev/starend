@@ -1,0 +1,26 @@
+// No test framework, same as the other Brandsquare apps: each suite exports
+// [name, fn] pairs, tsc compiles them, node runs this file.
+import { tests as embedCheck } from "./tests/embed-check.test";
+import { tests as headline } from "./tests/headline.test";
+import { tests as previewValidation } from "./tests/preview-validation.test";
+import { tests as slug } from "./tests/slug.test";
+
+const suites = { slug, headline, embedCheck, previewValidation };
+
+let failed = 0;
+let passed = 0;
+for (const [suite, tests] of Object.entries(suites)) {
+  for (const [name, fn] of tests) {
+    try {
+      fn();
+      passed++;
+      console.log(`  ok    ${suite} › ${name}`);
+    } catch (error) {
+      failed++;
+      console.error(`  FAIL  ${suite} › ${name}\n        ${(error as Error).message}`);
+    }
+  }
+}
+
+console.log(`\n${passed} passed, ${failed} failed`);
+if (failed > 0) process.exit(1);
