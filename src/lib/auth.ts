@@ -16,6 +16,13 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 12,
   },
+  user: {
+    additionalFields: {
+      // Set by `pnpm admin:create`, enforced by requireAdmin(). input: false keeps
+      // it out of anything a client can send.
+      mustChangePassword: { type: "boolean", defaultValue: false, input: false },
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,

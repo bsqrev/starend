@@ -2,10 +2,11 @@
 // [name, fn] pairs, tsc compiles them, node runs this file.
 import { tests as embedCheck } from "./tests/embed-check.test";
 import { tests as headline } from "./tests/headline.test";
+import { tests as passwordValidation } from "./tests/password-validation.test";
 import { tests as previewValidation } from "./tests/preview-validation.test";
 import { tests as slug } from "./tests/slug.test";
 
-const suites = { slug, headline, embedCheck, previewValidation };
+const suites = { slug, headline, embedCheck, previewValidation, passwordValidation };
 
 let failed = 0;
 let passed = 0;

@@ -4,8 +4,13 @@
  *
  *   pnpm admin:create <email> [full name]
  *
- * Set ADMIN_PASSWORD to choose the password; otherwise a random one is printed
- * once. Resetting a password signs that admin out everywhere.
+ * The password is temporary: a random one is printed once (or ADMIN_PASSWORD is
+ * used), and the admin must choose their own at first sign-in. Running it for an
+ * existing admin issues a new temporary password, signs them out everywhere and
+ * asks them to choose a password again.
+ *
+ * Run it in your own terminal and pass the password on privately — not in a
+ * shared chat.
  */
 import "dotenv/config";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -45,9 +50,11 @@ try {
     userId = randomUUID();
     created = true;
     await db.query(
-      `insert into "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") values ($1, $2, $3, true, now(), now())`,
+      `insert into "user" (id, name, email, "emailVerified", "mustChangePassword", "createdAt", "updatedAt") values ($1, $2, $3, true, true, now(), now())`,
       [userId, name, email],
     );
+  } else {
+    await db.query(`update "user" set "mustChangePassword" = true, "updatedAt" = now() where id = $1`, [userId]);
   }
 
   const updated = await db.query(
@@ -72,5 +79,6 @@ try {
 
 console.log(created ? `Created admin ${email}` : `Reset password for ${email} and signed them out everywhere`);
 if (!process.env.ADMIN_PASSWORD) {
-  console.log(`Password (shown once): ${password}`);
+  console.log(`Temporary password (shown once): ${password}`);
 }
+console.log("They'll be asked to choose their own password when they sign in.");

@@ -55,9 +55,15 @@ Sign-up is disabled in the app. Create your account from the terminal:
 pnpm admin:create you@bsq.agency "Your Name"
 ```
 
-It prints a one-time password. Run it again later to reset the password (this signs
-that admin out everywhere). To choose the password instead:
-`ADMIN_PASSWORD='at-least-12-characters' pnpm admin:create you@bsq.agency`.
+It prints a **temporary** password once. Pass it to the person privately (not in a
+shared chat). When they sign in they're sent to `/admin/change-password` and can't
+use the portal until they choose their own password (12+ characters).
+
+- **Forgotten password:** run the same command again. It issues a new temporary
+  password, signs that admin out everywhere, and asks them to choose a new one.
+- **Changing your own password:** "Change password" in the portal header.
+- To set the temporary password yourself instead of a random one:
+  `ADMIN_PASSWORD='at-least-12-characters' pnpm admin:create you@bsq.agency`.
 
 ## 5. Run
 

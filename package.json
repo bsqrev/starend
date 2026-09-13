@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node -e \"require('fs').rmSync('.test-build',{recursive:true,force:true})\" && tsc -p scripts/tsconfig.test.json && node .test-build/scripts/run-tests.js",
     "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate dev",
+    "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node scripts/seed.mjs",
     "admin:create": "node scripts/create-admin.mjs",

@@ -45,6 +45,10 @@ lead never needs a deploy.
   three layers so no account can be created through the app.
 - Admins are created with `pnpm admin:create`, which writes the user and a hashed
   credential directly. **Every user is an admin**; there are no roles.
+- The password it issues is temporary: it sets `User.mustChangePassword`, and
+  `requireAdmin()` redirects to `/admin/change-password` until the admin picks
+  their own. That page and its action use `requireSession()` instead. Changing the
+  password revokes every other session and clears the flag.
 - `src/middleware.ts` only checks that a session cookie exists and redirects to
   the login page. **Authorization is `requireAdmin()`** (`src/lib/auth-guard.ts`),
   called at the top of every admin page and every server action.

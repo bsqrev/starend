@@ -27,6 +27,12 @@ export default async function PortalLayout({ children }: { children: React.React
           </div>
           <div className="flex items-center gap-2 text-[13px] text-ev-muted">
             <span className="hidden md:inline">{session.user.email}</span>
+            <Link
+              href="/admin/change-password"
+              className="rounded-[3px] px-2.5 py-1.5 text-ev-muted hover:bg-ev-hover hover:text-ev-fg"
+            >
+              Change password
+            </Link>
             <SignOutButton />
           </div>
         </div>
