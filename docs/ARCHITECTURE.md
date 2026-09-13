@@ -97,14 +97,19 @@ The result is shown on the edit page; it doesn't block saving.
 | Tailwind 3 + Evacor tokens for the portal, separate `paper/ink` palette for the preview page | Portal matches the other internal apps; the pitch page keeps its own design |
 | No test framework | Same convention as erp.bsq.ltd and chat.bsq.ltd |
 
+## Production
+
+- **Domain** — `bsq.agency` (Cloudflare DNS: A `76.76.21.21`, DNS only, plus a
+  `_vercel` TXT verification record). Previews at `bsq.agency/web/<slug>`, portal at
+  `bsq.agency/admin`, bare `bsq.agency` redirects to `brandsquare.agency`. The domain
+  itself stays in the Brandsquare Systems Vercel team, whose projects use its subdomains.
+- **Hosting** — Vercel project `redesign-preview` in the bsqagency team.
+- **Database** — Supabase project "Sales Funnel" (cjairrkqluzvquyledqo, ap-northeast-1).
+
 ## Open decisions
 
-- **Domain** — decided: previews at `bsq.agency/web/<slug>`, portal at
-  `bsq.agency/admin`, bare `bsq.agency` redirects to `brandsquare.agency`. Still to do: remove the
-  Cloudflare redirect on `bsq.agency` and point it at the Vercel project.
-- **Production database** — Supabase project "Sales Funnel" (cjairrkqluzvquyledqo).
-- **Vercel team** — bsqagency is on the Hobby plan (non-commercial use, and it
-  blocks deploys from commit authors outside the team).
+- **Vercel plan** — bsqagency is on the Hobby plan, which Vercel limits to
+  non-commercial use, and it blocks deploys from commit authors outside the team.
 
 ## Roadmap
 
