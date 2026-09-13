@@ -9,7 +9,7 @@ One Next.js app with two audiences:
 | Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]` | Better Auth session |
 | Prospects | `/web/[slug]` | Anyone with the link, published previews only |
 
-`/` redirects to `https://brandsquare.agency` (`ROOT_REDIRECT_URL`): the bare domain belongs to
+`/` and `/web` redirect to `https://brandsquare.agency` (`ROOT_REDIRECT_URL`): the bare domain belongs to
 the agency site, and this app only owns `/web/*` and `/admin/*`. Other paths return
 404. There is no page that lists previews publicly, and every response is `noindex`.
 
