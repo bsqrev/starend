@@ -13,9 +13,8 @@ Bare domain      bsq.agency                  redirects to brandsquare.agency
 
 There is no client login. Prospects only ever open their `/web/<slug>` link.
 
-> **Status:** phase 1 (portal, publishing, open tracking). The production domain
-> and production database are not decided yet — see
-> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#open-decisions).
+> **Status:** phase 1 (portal, publishing, open tracking) is live at
+> **https://bsq.agency/admin**. Production setup: [docs/SETUP.md](docs/SETUP.md#production).
 
 ## Stack
 

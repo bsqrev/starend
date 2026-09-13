@@ -100,16 +100,32 @@ Unit tests live in `scripts/tests/*.test.ts`. There is no test framework — eac
 suite exports `[name, fn]` pairs, `tsc` compiles them and `scripts/run-tests.ts`
 runs them. Files under test must only use relative imports (no `@/`).
 
-## Production (not set up yet)
+## Production
 
-The domain and production database are still open decisions. When they're made:
+| | |
+|---|---|
+| URL | https://bsq.agency/admin (previews at `/web/<slug>`) |
+| Vercel | project `redesign-preview`, team bsqagency |
+| Database | Supabase "Sales Funnel" (cjairrkqluzvquyledqo) |
+| Env vars | `DATABASE_URL` (transaction pooler, 6543), `DIRECT_URL` (session, 5432), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` = `https://bsq.agency` |
 
-- **Database:** a Supabase Postgres. Set `DATABASE_URL` to the **transaction pooler**
-  (port 6543) and `DIRECT_URL` to the session connection (port 5432). Run
-  `pnpm db:deploy` before deploying a build that needs new migrations.
-- **Vercel env vars:** everything in `.env.example`, with `NEXT_PUBLIC_APP_URL` and
-  `BETTER_AUTH_URL` set to the real domain and a fresh `BETTER_AUTH_SECRET`.
-- **Admins:** run `pnpm admin:create` once with production `DATABASE_URL`/`DIRECT_URL`.
+**Deploying:** merge a pull request on GitHub; Vercel deploys `main`. Commits authored
+by an account outside the bsqagency Vercel team are blocked (`TEAM_ACCESS_REQUIRED`),
+so land changes through a PR merged by a team member rather than pushing to `main`.
+Changing an env var on Vercel needs a redeploy to take effect.
+
+**Migrations and admin accounts** use the production connection strings. Pull them,
+use them, then delete the file — it contains the database password:
+
+```bash
+vercel link --project redesign-preview --scope bsqagency
+vercel env pull .env.vercel.local --environment=production --scope bsqagency
+node --env-file=.env.vercel.local node_modules/prisma/build/index.js migrate deploy
+node --env-file=.env.vercel.local scripts/create-admin.mjs someone@bsq.agency
+rm .env.vercel.local
+```
+
+Run migrations **before** merging a PR that depends on them.
 
 ## Troubleshooting
 
