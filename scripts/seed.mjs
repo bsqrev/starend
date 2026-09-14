@@ -6,7 +6,7 @@
  *
  * The findings were measured on guymullerlaw.com on 2026-09-14 (Lighthouse 12.8
  * mobile, headless-Chrome audit of all 40 pages). The headline and lede still
- * need rewriting before this is published — see docs/NEW-PREVIEW.md.
+ * need rewriting before this is published; see docs/NEW-PREVIEW.md.
  */
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
@@ -25,13 +25,13 @@ const guyMuller = {
   currentUrl: "https://guymullerlaw.com/",
   rebuildUrl: "https://guymullerlaw.vercel.app/",
   headline: "You argue cases for a living. <em>The website argues nothing.</em>",
-  lede: "We rebuilt your homepage over a weekend, unasked, because the gap was too wide to ignore. It isn't a stock template — it uses your practice areas, your jurisdiction, your actual intake flow. Here's what we found while we were in there.",
+  lede: "We rebuilt your homepage over a weekend, unasked, because the gap was too wide to ignore. It isn't a stock template. It uses your practice areas, your jurisdiction, your actual intake flow. Here's what we found while we were in there.",
   findings: [
     {
       metric: "1 of 40",
       label: "Pages where someone can write in",
       detail:
-        "Only the contact page has a form. The homepage, all ten practice areas and the oilfield guide offer call or text only — anyone who can't talk right now has to go find that one page.",
+        "Only the contact page has a form. The homepage, all ten practice areas and the oilfield guide offer call or text only, so anyone who can't talk right now has to go find that one page.",
     },
     {
       metric: "17",
@@ -73,7 +73,7 @@ try {
       JSON.stringify(guyMuller.findings),
     ],
   );
-  console.log(result.rowCount ? `Seeded draft /web/${guyMuller.slug}` : `/web/${guyMuller.slug} already exists — left unchanged`);
+  console.log(result.rowCount ? `Seeded draft /web/${guyMuller.slug}` : `/web/${guyMuller.slug} already exists, left unchanged`);
 } finally {
   await db.end();
 }

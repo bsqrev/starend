@@ -1,7 +1,7 @@
 # Redesign Preview
 
 Brandsquare's internal portal for pitching website rebuilds. An admin pastes two
-links — the lead's current website and our rebuild on Vercel — and publishes a
+links (the lead's current website and our rebuild on Vercel) and publishes a
 page where the prospect drags a divider between the two, both sites live and
 interactive, followed by measured findings and a booking link.
 
@@ -33,7 +33,7 @@ The same stack as the other Brandsquare apps (erp.bsq.ltd, chat.bsq.ltd):
 
 ```bash
 pnpm install
-cp .env.example .env        # then fill it in — see docs/SETUP.md
+cp .env.example .env        # then fill it in, see docs/SETUP.md
 pnpm db:migrate
 pnpm db:seed
 pnpm admin:create you@bsq.agency "Your Name"
@@ -72,7 +72,7 @@ src/lib/                prisma, auth, validation, embed check, helpers
 
 ## Docs
 
-- [docs/SETUP.md](docs/SETUP.md) — local setup, environment, migrations, CI
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — routes, data model, auth, decisions
-- [docs/NEW-PREVIEW.md](docs/NEW-PREVIEW.md) — the checklist for making and sending a preview
-- [CLAUDE.md](CLAUDE.md) — rules for AI coding agents working in this repo
+- [docs/SETUP.md](docs/SETUP.md): local setup, environment, migrations, CI
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): routes, data model, auth, decisions
+- [docs/NEW-PREVIEW.md](docs/NEW-PREVIEW.md): the checklist for making and sending a preview
+- [CLAUDE.md](CLAUDE.md): rules for AI coding agents working in this repo

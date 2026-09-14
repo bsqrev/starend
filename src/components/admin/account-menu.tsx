@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const ITEM =
   "flex w-full items-center gap-2.5 rounded-[3px] px-2.5 py-2 text-left text-[13px] text-ev-body outline-none transition-colors hover:bg-ev-hover hover:text-ev-fg focus-visible:bg-ev-hover focus-visible:text-ev-fg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ev-muted";
 
-/** The header's ⋮ menu: who is signed in, Admins, change password, sign out — plus the portal nav on phones, where the header hides it. */
+/** The header's ⋮ menu: who is signed in, Admins, change password, sign out, plus the portal nav on phones, where the header hides it. */
 export default function AccountMenu({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();

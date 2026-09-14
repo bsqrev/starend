@@ -3,7 +3,7 @@ import type { Config } from "tailwindcss";
 /*
  * Two palettes, deliberately separate:
  *
- *   ev-*     The admin portal. Evacor design system v1.3, light theme — the same
+ *   ev-*     The admin portal. Evacor design system v1.3, light theme, the same
  *            monochrome values as erp.bsq.ltd (ink button, 3–4px radii, weights
  *            ≤ 500). Hex here rather than CSS variables so opacity modifiers work.
  *

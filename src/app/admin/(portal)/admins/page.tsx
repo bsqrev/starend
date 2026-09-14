@@ -59,7 +59,7 @@ export default async function AdminsPage() {
                   </td>
                   <td className="px-5 py-3.5">
                     <Badge variant={admin.mustChangePassword ? "emphasis" : "neutral"}>
-                      {admin.mustChangePassword ? "Temporary — not chosen yet" : "Chosen"}
+                      {admin.mustChangePassword ? "Temporary, not chosen yet" : "Chosen"}
                     </Badge>
                   </td>
                   <td className="px-5 py-3.5 text-ev-body">{formatDateTime(admin.sessions[0]?.updatedAt)}</td>
@@ -81,7 +81,7 @@ export default async function AdminsPage() {
       </div>
 
       <p className="mt-4 text-[12.5px] text-ev-muted">
-        New admins are added from the terminal with <code className="font-mono">pnpm admin:create</code> — see
+        New admins are added from the terminal with <code className="font-mono">pnpm admin:create</code>. See
         docs/SETUP.md.
       </p>
     </>

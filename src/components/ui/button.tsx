@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Evacor v1.3 buttons: ink primary with the system's one shadow, a bordered
-// secondary, and a ghost. Destructive actions use `danger` — wording carries the
+// secondary, and a ghost. Destructive actions use `danger`; wording carries the
 // warning, the fill stays neutral.
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ev-fg/20 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",

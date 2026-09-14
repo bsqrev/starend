@@ -9,7 +9,7 @@
  * existing admin issues a new temporary password, signs them out everywhere and
  * asks them to choose a password again.
  *
- * Run it in your own terminal and pass the password on privately — not in a
+ * Run it in your own terminal and pass the password on privately, not in a
  * shared chat.
  */
 import "dotenv/config";
