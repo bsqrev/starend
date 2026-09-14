@@ -13,5 +13,5 @@ const dateTime = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function formatDateTime(date: Date | null | undefined): string {
-  return date ? dateTime.format(date) : "—";
+  return date ? dateTime.format(date) : "-";
 }

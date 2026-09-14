@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const preview = await getPublishedPreview(slug);
   if (!preview) return {};
   return {
-    title: `${preview.company} — a second look at your website`,
+    title: `${preview.company}: a second look at your website`,
     description: "A side-by-side look at your current site and a proposed rebuild.",
     robots: { index: false, follow: false },
   };

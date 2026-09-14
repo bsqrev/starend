@@ -38,10 +38,10 @@ export default function EmbedStatus({ id, sides, checkedAt }: { id: string; side
                 <p className="mt-1 text-[12.5px] text-ev-muted">
                   {side.note}
                   {side.usingScreenshot
-                    ? " — the left side uses a screenshot, so this is fine."
+                    ? ". The left side uses a screenshot, so this is fine."
                     : side.label === "Our rebuild"
-                      ? " — remove that header from the rebuild project."
-                      : " — switch the left side to a screenshot."}
+                      ? ". Remove that header from the rebuild project."
+                      : ". Switch the left side to a screenshot."}
                 </p>
               )}
             </li>

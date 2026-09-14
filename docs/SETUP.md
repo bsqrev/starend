@@ -2,10 +2,10 @@
 
 ## Prerequisites
 
-- **Node.js 22** (20.19+ works) — `.nvmrc` pins 22
-- **pnpm 10** — `corepack enable` or `npm i -g pnpm`
-- **PostgreSQL 17** running locally — `brew install postgresql@17 && brew services start postgresql@17`, or Postgres.app
-- Google Chrome — only for `pnpm capture`
+- **Node.js 22** (20.19+ works): `.nvmrc` pins 22
+- **pnpm 10**: `corepack enable` or `npm i -g pnpm`
+- **PostgreSQL 17** running locally: `brew install postgresql@17 && brew services start postgresql@17`, or Postgres.app
+- Google Chrome: only for `pnpm capture`
 
 Each developer runs their **own local database**. The schema is shared through the
 migration files in `prisma/migrations`; data (previews, admins, opens) is not.
@@ -73,17 +73,17 @@ use the portal until they choose their own password (12+ characters).
 pnpm dev
 ```
 
-- http://localhost:3000/admin — the portal (http://localhost:3000/ redirects to brandsquare.agency)
-- http://localhost:3000/web/guymullerlaw — the seeded preview, once you publish it
+- http://localhost:3000/admin: the portal (http://localhost:3000/ redirects to brandsquare.agency)
+- http://localhost:3000/web/guymullerlaw: the seeded preview, once you publish it
 
 ## Changing the database schema
 
 1. Edit `prisma/schema.prisma`.
-2. `pnpm db:migrate --name short_description` — creates `prisma/migrations/<timestamp>_short_description/`.
+2. `pnpm db:migrate --name short_description`: creates `prisma/migrations/<timestamp>_short_description/`.
 3. Commit the schema **and** the migration folder together.
 
 Teammates pick it up with `pnpm db:migrate` after pulling. Never edit a migration
-that has already been merged — add a new one.
+that has already been merged. Add a new one.
 
 ## Checks
 
@@ -98,7 +98,7 @@ GitHub Actions (`.github/workflows/test.yml`) runs all four on every pull reques
 into `main`, plus `pnpm db:deploy` against an empty Postgres to prove the migrations
 apply cleanly.
 
-Unit tests live in `scripts/tests/*.test.ts`. There is no test framework — each
+Unit tests live in `scripts/tests/*.test.ts`. There is no test framework; each
 suite exports `[name, fn]` pairs, `tsc` compiles them and `scripts/run-tests.ts`
 runs them. Files under test must only use relative imports (no `@/`).
 
@@ -117,7 +117,7 @@ so land changes through a PR merged by a team member rather than pushing to `mai
 Changing an env var on Vercel needs a redeploy to take effect.
 
 **Migrations and admin accounts** use the production connection strings. Pull them,
-use them, then delete the file — it contains the database password:
+use them, then delete the file; it contains the database password:
 
 ```bash
 vercel link --project redesign-preview --scope bsqagency
@@ -137,4 +137,4 @@ Run migrations **before** merging a PR that depends on them.
 | `database "redesign_preview" does not exist` | `createdb redesign_preview` |
 | Build fails with a Better Auth secret error | `BETTER_AUTH_SECRET` is missing from the environment |
 | Signed in but bounced back to /admin/login | `BETTER_AUTH_URL` doesn't match the URL you're browsing |
-| A preview side is blank | That site blocks iframes — the Embedding panel on the edit page says which |
+| A preview side is blank | That site blocks iframes. The Embedding panel on the edit page says which |

@@ -1,10 +1,10 @@
 // Redesign Preview portal.
 //
 // Two groups of models:
-//   · User / Session / Account / Verification — Better Auth's tables. Every user
+//   · User / Session / Account / Verification: Better Auth's tables. Every user
 //     is an admin: sign-up is disabled and accounts are created with
 //     `pnpm admin:create`. There is no client login.
-//   · Preview / PreviewView — one row per lead, and one row per time a published
+//   · Preview / PreviewView: one row per lead, and one row per time a published
 //     preview is opened.
 
 generator client {
@@ -116,11 +116,13 @@ model Preview {
   rebuildFrameable  Boolean?
   rebuildEmbedNote  String?
   embedCheckedAt    DateTime?
+  /// Whether the rebuild's HTML includes our click-tracking snippet (/embed/track.js). null = never checked.
+  rebuildHasSnippet Boolean?
 
   /// May contain <em>…</em>; everything else is escaped when rendered.
   headline   String @default("")
   lede       String @default("")
-  /// Array of { metric, label, detail } — validated by src/lib/validation/preview.ts.
+  /// Array of { metric, label, detail }, validated by src/lib/validation/preview.ts.
   findings   Json   @default("[]")
   turnaround String @default("three weeks")
   calLink    String @default("https://cal.com/brandsquare/15min")
@@ -133,12 +135,14 @@ model Preview {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  views PreviewView[]
+  views  PreviewView[]
+  events PreviewEvent[]
 
   @@index([status])
   @@map("previews")
 }
 
+/// One visit: a published preview opened by someone who isn't a signed-in admin.
 model PreviewView {
   id        String   @id @default(cuid())
   previewId String
@@ -146,7 +150,50 @@ model PreviewView {
   openedAt  DateTime @default(now())
   referer   String?
   userAgent String?
+  /// "phone" | "tablet" | "desktop", from the user agent.
+  device       String?
+  /// Time the page was visible, reported every 15s and when the visitor leaves.
+  activeMs     Int       @default(0)
+  /// Deepest scroll position reached on the preview page, 0–100.
+  maxScrollPct Int       @default(0)
+  lastSeenAt   DateTime?
+  events       PreviewEvent[]
 
   @@index([previewId, openedAt])
   @@map("preview_views")
+}
+
+enum PreviewEventType {
+  /// "Book 15 minutes" on the preview page.
+  CTA_CLICK
+  /// Clicked into one of the two sites. For the lead's own site this is all a browser lets us see.
+  SITE_INTERACTION
+  /// A click on our rebuild with its position and element, reported by /embed/track.js.
+  SITE_CLICK
+  /// Finished moving the divider or slider.
+  DIVIDER_MOVE
+  /// Switched between Desktop and Phone.
+  VIEWPORT_SWITCH
+}
+
+enum CompareSide {
+  BEFORE
+  AFTER
+}
+
+model PreviewEvent {
+  id        String           @id @default(cuid())
+  previewId String
+  preview   Preview          @relation(fields: [previewId], references: [id], onDelete: Cascade)
+  viewId    String
+  view      PreviewView      @relation(fields: [viewId], references: [id], onDelete: Cascade)
+  type      PreviewEventType
+  side      CompareSide?
+  /// Details validated by src/lib/analytics.ts: positions, element label, link, page path, split, mode.
+  data      Json?
+  createdAt DateTime         @default(now())
+
+  @@index([previewId, type, createdAt])
+  @@index([viewId])
+  @@map("preview_events")
 }

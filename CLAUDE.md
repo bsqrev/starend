@@ -10,13 +10,13 @@ pnpm db:migrate          # after editing prisma/schema.prisma; commit the migrat
 pnpm admin:create <email> [name]
 ```
 
-pnpm only — don't add a package-lock.json.
+pnpm only; don't add a package-lock.json.
 
 ## Rules
 
 - **Databases:** only the local Postgres in `.env` without asking. Never connect to,
   migrate, or seed a Supabase or other hosted database without explicit approval.
-- **Deploys:** don't deploy. When asked to, use the Vercel scope the user names —
+- **Deploys:** don't deploy. When asked to, use the Vercel scope the user names,
   never `brandsquare-systems` for this project.
 - **GitHub:** the repo is `thekhaledfarhad/redesign-preview`. Work on a branch and open a PR.
 - **Auth:** every admin page and server action calls `requireAdmin()` first.

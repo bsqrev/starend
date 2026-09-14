@@ -68,7 +68,7 @@ export default function ResetPasswordButton({ userId, email }: { userId: string;
               Temporary password for {issued.email}
             </h2>
             <p className="mt-1.5 text-[13px] text-ev-muted">
-              Shown only once. Send it to them privately — not in a group chat. They&rsquo;ll choose their own password
+              Shown only once. Send it to them privately, not in a group chat. They&rsquo;ll choose their own password
               right after signing in.
             </p>
             <div className="mt-4 flex items-stretch gap-2">

@@ -13,7 +13,7 @@ export default async function ChangePasswordPage() {
       <div className="w-full max-w-sm">
         {!forced && (
           <Link href="/admin" className="text-[13px] text-ev-muted hover:text-ev-fg">
-            ← Previews
+            Back to dashboard
           </Link>
         )}
         <p className="mt-3 text-[12px] font-medium uppercase tracking-[0.12em] text-ev-muted">{session.user.email}</p>
@@ -22,7 +22,7 @@ export default async function ChangePasswordPage() {
         </h1>
         <p className="mt-1.5 text-[14px] text-ev-muted">
           {forced
-            ? "You signed in with a temporary password. Pick your own to continue — at least 12 characters."
+            ? "You signed in with a temporary password. Pick your own to continue. At least 12 characters."
             : "At least 12 characters. You'll stay signed in here and be signed out everywhere else."}
         </p>
         <div className="mt-8 rounded-[8px] border border-ev-panel bg-ev-surface p-6">

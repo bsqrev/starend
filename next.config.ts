@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: "/web/:path*", headers: [noindex] },
+      // The tracking snippet our rebuild sites load; a short cache so fixes roll out quickly.
+      { source: "/embed/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] },
     ];
   },
 };

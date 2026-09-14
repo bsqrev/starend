@@ -16,7 +16,7 @@ import { MAX_FINDINGS, previewInputSchema, type PreviewInput } from "@/lib/valid
 
 type Props = ({ mode: "create" } | { mode: "edit"; id: string }) & {
   defaultValues: PreviewInput;
-  /** e.g. "https://bsq.agency/web/" — shown in front of the slug field. */
+  /** e.g. "https://bsq.agency/web/", shown in front of the slug field. */
   publicBase: string;
 };
 
@@ -189,7 +189,7 @@ export default function PreviewForm(props: Props) {
           <CardTitle>Pitch</CardTitle>
           <CardDescription>
             Wrap the second half of the headline in &lt;em&gt;…&lt;/em&gt; to mute it. Every claim must be true of their
-            site today — see docs/NEW-PREVIEW.md.
+            site today. See docs/NEW-PREVIEW.md.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">

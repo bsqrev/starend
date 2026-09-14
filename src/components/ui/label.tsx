@@ -5,7 +5,7 @@ interface LabelProps extends React.ComponentProps<"label"> {
   required?: boolean;
 }
 
-/** Every input gets a label — no placeholder-only fields. */
+/** Every input gets a label; no placeholder-only fields. */
 function Label({ className, required, children, ...props }: LabelProps) {
   return (
     <label

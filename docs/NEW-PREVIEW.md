@@ -1,7 +1,7 @@
 # Making a new redesign preview
 
 The checklist we follow every time we pitch a rebuild. Everything happens in the
-admin portal — no code changes, no deploys.
+admin portal: no code changes, no deploys.
 
 **Left side:** the lead's current website, live (a screenshot only if their site
 blocks embedding).
@@ -29,10 +29,13 @@ Ours must match or beat theirs, and must have:
 - [ ] no horizontal overflow at 390px wide; tap targets ≥ 44px
 - [ ] no console errors
 - [ ] embedding allowed (no `X-Frame-Options` / `frame-ancestors` header)
+- [ ] the click-tracking snippet in its `<head>`, so we can see where the lead clicks:
+  `<script src="https://bsq.agency/embed/track.js" defer></script>` (copy it from the
+  lead's page → Analytics → Click tracking)
 
 If their site wins on something, fix the rebuild first or don't mention that topic.
 
-## Step 1 — Create the draft
+## Step 1: Create the draft
 
 **Admin → New preview.** Fill in:
 
@@ -46,7 +49,7 @@ If their site wins on something, fix the rebuild first or don't mention that top
 **Create draft** saves it and checks whether both sites can be embedded. Nothing is
 public yet.
 
-## Step 2 — Check the Embedding panel
+## Step 2: Check the Embedding panel
 
 On the edit page:
 
@@ -59,10 +62,10 @@ On the edit page:
   **Left side shows → A screenshot**, and paste its URL. Check the image first:
   no cookie banner or chat bubble over the hero. (Automatic screenshots are on the roadmap.)
 
-## Step 3 — Measure, then write the findings
+## Step 3: Measure, then write the findings
 
 Every finding must be true of their site **today**. A wrong claim in front of a
-lawyer or a dentist loses the deal — and they're looking at their own site right
+lawyer or a dentist loses the deal, and they're looking at their own site right
 next to the claim.
 
 ```bash
@@ -81,15 +84,15 @@ grep -oE '(&copy;|©)[^<]{0,40}' /tmp/site.html          # footer year
 | Mobile | Chrome DevTools at 390px wide: overflow, tiny text, tap targets | You saw it, and ours doesn't have the problem |
 | Ways to enquire | The `tel:`, `sms:` and `<form` checks, on the homepage **and** the contact page | There really is no form / call / text path |
 | Freshness | Footer year, blog dates | The evidence is visible on the site |
-| Their traffic numbers | Their analytics | You actually have their data — otherwise leave it out |
+| Their traffic numbers | Their analytics | You actually have their data; otherwise leave it out |
 
 Four findings work best (up to six). Each has a **number**, **what it measures**, and
 one or two sentences of **detail** specific to their site.
 
 **Headline:** wrap the second half in `<em>…</em>` to mute it. It has to be true
-too — don't call a strong site weak.
+too. Don't call a strong site weak.
 
-## Step 4 — Preview the draft
+## Step 4: Preview the draft
 
 **Preview** opens the page exactly as the prospect will see it (opens there aren't
 counted). Check:
@@ -100,19 +103,20 @@ counted). Check:
 - [ ] Headline, intro and findings read correctly
 - [ ] "Book 15 minutes" opens the right booking link
 
-## Step 5 — Publish and send
+## Step 5: Publish and send
 
 1. **Publish.** The link now works.
 2. **Copy link** and open it on your phone and a laptop.
-3. Send it to the contact personally — email or WhatsApp.
+3. Send it to the contact personally, by email or WhatsApp.
 
 **Unpublish** takes the link offline immediately (it returns "not found"). Don't
-change the link after sending it — the old one stops working.
+change the link after sending it; the old one stops working.
 
-## Step 6 — Follow up
+## Step 6: Follow up
 
-The **Opens** panel on the edit page and the dashboard show when the prospect
-opened the link. Follow up within the hour of the first open.
+The **Dashboard** and the lead's **Analytics** section show when the prospect opened
+the link, how long they stayed, whether they clicked **Book 15 minutes**, and where
+they clicked on our rebuild. Follow up within the hour of the first open.
 
 ---
 
@@ -120,8 +124,8 @@ opened the link. Follow up within the hour of the first open.
 
 | Problem | Fix |
 |---|---|
-| A side is blank | That site blocks embedding — see Step 2 |
+| A side is blank | That site blocks embedding, see Step 2 |
 | "That slug is already used" | Another preview has that link; add something, e.g. `guymullerlaw-tx` |
 | "Add a headline before publishing" | Publishing needs a headline |
 | Link shows "not found" | The preview is still a draft, or the link was changed |
-| Opens stay at 0 after you open it | You're signed in — admin visits aren't counted. Try a private window |
+| Opens stay at 0 after you open it | You're signed in, and admin visits aren't counted. Try a private window |
