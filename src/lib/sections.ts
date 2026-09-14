@@ -3,8 +3,8 @@
 // Only relative imports: this file is also compiled into the plain-node test build.
 
 export const SECTION_KEYS = [
-  "hero",
   "compare",
+  "hero",
   "scorecard",
   "findings",
   "rebuild",

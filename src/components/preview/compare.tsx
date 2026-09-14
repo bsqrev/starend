@@ -1,23 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronsLeftRight, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
+import { ChevronsLeftRight, Maximize2, Minimize2 } from "lucide-react";
 import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
 import { useTrack } from "./tracker";
 
 type Props = { before: Side; after: Side; domain: string };
 
-const RENDER_WIDTHS = { desktop: 1440, phone: 430 } as const;
-type WidthKey = keyof typeof RENDER_WIDTHS;
-const WIDTH_ICONS = { desktop: Monitor, phone: Smartphone } as const;
+/**
+ * Our rebuilds are desktop sites at this stage, so both sides always render the
+ * 1440px desktop layout, on every device. Narrower screens see it scaled down.
+ */
+const RENDER_WIDTH = 1440;
 
 /** Clicking around inside one site counts as one interaction per this window. */
 const INTERACTION_GAP_MS = 5000;
 /** The divider is recorded where it ends up, once it has stopped moving. */
 const DIVIDER_SETTLE_MS = 800;
-/** Below this the 1440px desktop render would shrink to about a quarter, so phones start in phone view. */
-const PHONE_QUERY = "(max-width: 767px)";
 
 export default function Compare({ before, after, domain }: Props) {
   const track = useTrack();
@@ -27,37 +27,29 @@ export default function Compare({ before, after, domain }: Props) {
   const beforeFrameRef = useRef<HTMLIFrameElement>(null);
   const afterFrameRef = useRef<HTMLIFrameElement>(null);
   const [split, setSplit] = useState(50);
-  const [widthKey, setWidthKey] = useState<WidthKey>("desktop");
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
   const [touched, setTouched] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
 
-  // Latest values for listeners that are registered once.
+  // Latest value for listeners that are registered once.
   const splitRef = useRef(split);
-  const modeRef = useRef<WidthKey>(widthKey);
   useEffect(() => {
     splitRef.current = split;
-    modeRef.current = widthKey;
-  }, [split, widthKey]);
+  }, [split]);
 
-  const hasLive = before.kind === "live" || after.kind === "live";
   const afterUrl = after.kind === "live" ? after.url : null;
 
   /*
-   * Live sites never scale up; an enlarged iframe is blurry. Desktop renders
-   * 1:1 when the frame is at least 1440px wide and shrinks the 1440px layout
-   * to fit otherwise. Phone renders at true size, centred (scaled down only on
-   * screens narrower than 430px).
+   * Live sites never scale up; an enlarged iframe is blurry. The desktop layout
+   * renders 1:1 when the frame is at least 1440px wide and is shrunk to fit
+   * otherwise, phones included.
    */
-  const baseWidth = RENDER_WIDTHS[widthKey];
-  const scale = viewport.width ? Math.min(1, viewport.width / baseWidth) : 1;
-  const renderWidth = widthKey === "desktop" ? Math.max(baseWidth, viewport.width) : baseWidth;
-  const offsetX = Math.max(0, (viewport.width - renderWidth * scale) / 2);
+  const scale = viewport.width ? Math.min(1, viewport.width / RENDER_WIDTH) : 1;
+  const renderWidth = Math.max(RENDER_WIDTH, viewport.width);
 
   useEffect(() => {
-    if (window.matchMedia(PHONE_QUERY).matches) setWidthKey("phone");
     setCanFullscreen(Boolean(document.fullscreenEnabled));
     const onChange = () => setFullscreen(document.fullscreenElement === frameRef.current);
     document.addEventListener("fullscreenchange", onChange);
@@ -119,7 +111,7 @@ export default function Compare({ before, after, domain }: Props) {
       const now = Date.now();
       if (now - lastAt[side] < INTERACTION_GAP_MS) return;
       lastAt[side] = now;
-      track({ type: "SITE_INTERACTION", side, data: { split: splitRef.current, mode: modeRef.current } });
+      track({ type: "SITE_INTERACTION", side, data: { split: splitRef.current, mode: "desktop" } });
     };
 
     // Focus lands in the iframe just after the window blurs; the interval catches
@@ -151,7 +143,7 @@ export default function Compare({ before, after, domain }: Props) {
       track({
         type: "SITE_CLICK",
         side: "AFTER",
-        data: { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href, mode: modeRef.current },
+        data: { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href, mode: "desktop" },
       });
     };
     window.addEventListener("message", onMessage);
@@ -201,7 +193,6 @@ export default function Compare({ before, after, domain }: Props) {
         style={{
           width: renderWidth,
           height: (viewport.height || 600) / scale,
-          marginLeft: offsetX,
           transform: scale < 1 ? `scale(${scale})` : undefined,
         }}
       />
@@ -286,31 +277,6 @@ export default function Compare({ before, after, domain }: Props) {
             className="h-8 w-full cursor-pointer accent-[#7ae7cf] sm:w-auto sm:min-w-32 sm:flex-1"
             aria-label="Reveal the redesign from left to right"
           />
-          {hasLive && (
-            <span className="flex rounded-[6px] border border-bsq-line p-0.5">
-              {(Object.keys(RENDER_WIDTHS) as WidthKey[]).map((k) => {
-                const Icon = WIDTH_ICONS[k];
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => {
-                      if (k === widthKey) return;
-                      setWidthKey(k);
-                      track({ type: "VIEWPORT_SWITCH", data: { mode: k } });
-                    }}
-                    aria-pressed={widthKey === k}
-                    className={`flex min-h-9 items-center gap-1.5 rounded-[4px] px-3 text-[13px] capitalize transition-colors ${
-                      widthKey === k ? "bg-bsq-heading text-bsq-page" : "text-bsq-body hover:text-bsq-heading"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden />
-                    {k}
-                  </button>
-                );
-              })}
-            </span>
-          )}
           {canFullscreen && (
             <button
               type="button"
