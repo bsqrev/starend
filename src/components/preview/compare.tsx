@@ -35,6 +35,8 @@ export default function Compare({ before, after, domain }: Props) {
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
+  const [previewNudge, setPreviewNudge] = useState(false);
+  const previewOpenedRef = useRef(false);
 
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
@@ -135,6 +137,33 @@ export default function Compare({ before, after, domain }: Props) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [touched]);
+
+  /*
+   * Once the visitor has spent a while in the sites, the full-preview button starts
+   * to swing as well, so it isn't missed: 8 seconds with the mouse over the sites
+   * (where they scroll; scrolling inside another site's frame can't be seen), or
+   * 20 seconds on the page for touch screens. It stops once the preview is opened.
+   */
+  useEffect(() => {
+    if (!afterUrl) return;
+    const HOVER_MS = 8000;
+    const PAGE_MS = 20000;
+    const started = performance.now();
+    let last = started;
+    let hoverMs = 0;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      if (hoveringRef.current) hoverMs += now - last;
+      last = now;
+      if (previewOpenedRef.current) {
+        window.clearInterval(timer);
+      } else if (hoverMs >= HOVER_MS || now - started >= PAGE_MS) {
+        setPreviewNudge(true);
+        window.clearInterval(timer);
+      }
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [afterUrl]);
 
   // Divider: one event per settled position the visitor chose (the nudge isn't recorded).
   const recordedSplitRef = useRef(50);
@@ -347,8 +376,16 @@ export default function Compare({ before, after, domain }: Props) {
           {afterUrl && (
             <button
               type="button"
-              onClick={() => setFullPreview(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-bsq-line px-3 text-[13px] font-medium text-bsq-heading transition-colors hover:border-bsq-line-strong hover:bg-bsq-glass-hover"
+              onClick={() => {
+                previewOpenedRef.current = true;
+                setPreviewNudge(false);
+                setFullPreview(true);
+              }}
+              className={`inline-flex h-10 items-center gap-2 rounded-[6px] border px-3 text-[13px] font-medium transition-colors hover:bg-bsq-glass-hover ${
+                previewNudge
+                  ? "bsq-preview-nudge border-bsq-accent/60 text-bsq-accent hover:border-bsq-accent"
+                  : "border-bsq-line text-bsq-heading hover:border-bsq-line-strong"
+              }`}
             >
               <Eye className="h-4 w-4" aria-hidden />
               <span className="sm:hidden">Full preview</span>

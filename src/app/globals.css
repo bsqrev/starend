@@ -70,6 +70,39 @@ html:has(.bsq-page) {
   }
 }
 
+/* The full-preview button shakes and pulses every few seconds once the visitor has spent a while in the sites. */
+@media (prefers-reduced-motion: no-preference) {
+  .bsq-preview-nudge {
+    animation: bsq-preview-nudge 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes bsq-preview-nudge {
+  0%,
+  45%,
+  100% {
+    transform: translateX(0);
+    box-shadow: 0 0 0 0 rgba(122, 231, 207, 0);
+  }
+  6% {
+    transform: translateX(-4px);
+    box-shadow: 0 0 0 0 rgba(122, 231, 207, 0.55);
+  }
+  12% {
+    transform: translateX(4px);
+  }
+  18% {
+    transform: translateX(-3px);
+  }
+  24% {
+    transform: translateX(3px);
+  }
+  30% {
+    transform: translateX(0);
+    box-shadow: 0 0 0 12px rgba(122, 231, 207, 0);
+  }
+}
+
 /* The arrows on the divider handle rock sideways until the visitor pulls it. */
 @media (prefers-reduced-motion: no-preference) {
   .bsq-nudge {
