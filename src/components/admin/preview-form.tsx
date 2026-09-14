@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2 } from "lucide-react";
+import { ListPlus, Plus } from "lucide-react";
 import { useFieldArray, useForm, type FieldPath } from "react-hook-form";
 import { createPreview, updatePreview } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { compareRow } from "@/lib/scorecard";
 import { slugFromName } from "@/lib/slug";
-import { MAX_FINDINGS, previewInputSchema, type PreviewInput } from "@/lib/validation/preview";
+import {
+  MAX_FINDINGS,
+  MAX_SCORECARD_ROWS,
+  parseColors,
+  previewInputSchema,
+  STANDARD_SCORECARD_ROWS,
+  type PreviewInput,
+} from "@/lib/validation/preview";
+import { FieldError, ItemActions, SaveBar, selectClass, useUnsavedChangesWarning } from "./form-bits";
 
 type Props = ({ mode: "create" } | { mode: "edit"; id: string }) & {
   defaultValues: PreviewInput;
@@ -20,9 +30,26 @@ type Props = ({ mode: "create" } | { mode: "edit"; id: string }) & {
   publicBase: string;
 };
 
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return <p className="text-[12.5px] text-ev-danger">{message}</p>;
+const PARTS = [
+  { id: "lead", label: "Lead" },
+  { id: "sites", label: "Sites" },
+  { id: "intro", label: "Intro" },
+  { id: "scorecard", label: "Scorecard" },
+  { id: "findings", label: "Findings" },
+  { id: "brand", label: "Brand" },
+  { id: "booking", label: "Booking" },
+] as const;
+
+function Swatches({ value }: { value: string }) {
+  const colors = parseColors(value) ?? [];
+  if (!colors.length) return null;
+  return (
+    <div className="flex gap-1.5">
+      {colors.map((color) => (
+        <span key={color} title={color} className="h-6 w-6 rounded-[3px] border border-ev-panel" style={{ backgroundColor: color }} />
+      ))}
+    </div>
+  );
 }
 
 export default function PreviewForm(props: Props) {
@@ -42,10 +69,16 @@ export default function PreviewForm(props: Props) {
     setValue,
     setError,
     watch,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = form;
   const findings = useFieldArray({ control: form.control, name: "findings" });
+  const scorecard = useFieldArray({ control: form.control, name: "scorecard" });
   const beforeKind = watch("beforeKind");
+  const scorecardValues = watch("scorecard");
+  const brand = watch("brand");
+
+  useUnsavedChangesWarning(isDirty && !pending);
 
   const onSubmit = handleSubmit((values) => {
     setStatus(null);
@@ -62,17 +95,35 @@ export default function PreviewForm(props: Props) {
       }
 
       if (props.mode === "create") {
+        reset(values);
         router.push(`/admin/previews/${result.id}`);
       } else {
+        reset(values);
         setStatus({ kind: "success", text: "Saved." });
         router.refresh();
       }
     });
-  });
+  }, () => setStatus({ kind: "error", text: "Check the highlighted fields." }));
+
+  const addStandardRows = () => {
+    const existing = new Set(scorecardValues.map((row) => row.label));
+    const room = MAX_SCORECARD_ROWS - scorecard.fields.length;
+    scorecard.append(STANDARD_SCORECARD_ROWS.filter((row) => !existing.has(row.label)).slice(0, room));
+  };
 
   return (
     <form onSubmit={onSubmit} className="space-y-6" noValidate>
-      <Card>
+      {props.mode === "edit" && (
+        <nav aria-label="Form sections" className="flex flex-wrap gap-1 text-[13px]">
+          {PARTS.map((part) => (
+            <a key={part.id} href={`#form-${part.id}`} className="rounded-[3px] border border-ev-panel bg-ev-surface px-2.5 py-1 text-ev-muted hover:border-ev-fg hover:text-ev-fg">
+              {part.label}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <Card id="form-lead" className="scroll-mt-6">
         <CardHeader>
           <CardTitle>Lead</CardTitle>
           <CardDescription>Who the page is for, and its link.</CardDescription>
@@ -121,7 +172,7 @@ export default function PreviewForm(props: Props) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="form-sites" className="scroll-mt-6">
         <CardHeader>
           <CardTitle>The two sites</CardTitle>
           <CardDescription>Their current website shows on the left, our rebuild on the right. Both load live.</CardDescription>
@@ -184,12 +235,12 @@ export default function PreviewForm(props: Props) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="form-intro" className="scroll-mt-6">
         <CardHeader>
-          <CardTitle>Pitch</CardTitle>
+          <CardTitle>Intro</CardTitle>
           <CardDescription>
-            Wrap the second half of the headline in &lt;em&gt;…&lt;/em&gt; to mute it. Every claim must be true of their
-            site today — see docs/NEW-PREVIEW.md.
+            The first thing they read. Wrap the second half of the headline in &lt;em&gt;…&lt;/em&gt; to mute it. Every
+            claim must be true of their site today — see docs/NEW-PREVIEW.md.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -208,26 +259,116 @@ export default function PreviewForm(props: Props) {
             <Textarea id="lede" rows={4} aria-invalid={!!errors.lede} {...register("lede")} />
             <FieldError message={errors.lede?.message} />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="turnaround" required>
-                Turnaround
-              </Label>
-              <Input id="turnaround" aria-invalid={!!errors.turnaround} {...register("turnaround")} />
-              <FieldError message={errors.turnaround?.message} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="calLink" required>
-                Booking link
-              </Label>
-              <Input id="calLink" type="url" aria-invalid={!!errors.calLink} {...register("calLink")} />
-              <FieldError message={errors.calLink?.message} />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="form-scorecard" className="scroll-mt-6">
+        <CardHeader className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <CardTitle>Scorecard</CardTitle>
+            <CardDescription className="max-w-xl">
+              The same test on both sites, the same day — PageSpeed Insights or Lighthouse, mobile. The three biggest wins
+              also show beside the headline. Up to {MAX_SCORECARD_ROWS} rows.
+            </CardDescription>
+          </div>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={scorecard.fields.length >= MAX_SCORECARD_ROWS} onClick={addStandardRows}>
+              <ListPlus /> Standard rows
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={scorecard.fields.length >= MAX_SCORECARD_ROWS}
+              onClick={() => scorecard.append({ label: "", theirs: "", ours: "", better: "lower" })}
+            >
+              <Plus /> Add row
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {scorecard.fields.length === 0 ? (
+            <p className="text-[13px] text-ev-muted">No rows yet. The section is hidden on the page until you add one.</p>
+          ) : (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="scorecardNote" required>
+                  How and when you measured
+                </Label>
+                <Input
+                  id="scorecardNote"
+                  placeholder="PageSpeed Insights, mobile, 14 Sep 2026"
+                  aria-invalid={!!errors.scorecardNote}
+                  {...register("scorecardNote")}
+                />
+                <FieldError message={errors.scorecardNote?.message} />
+              </div>
+              <div className="hidden grid-cols-[minmax(0,1fr)_96px_96px_120px_112px] gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted md:grid">
+                <span>Metric</span>
+                <span>Their site</span>
+                <span>Rebuild</span>
+                <span>Better when</span>
+                <span />
+              </div>
+              {scorecard.fields.map((field, index) => {
+                const rowErrors = errors.scorecard?.[index];
+                const row = scorecardValues[index];
+                const view = row?.theirs && row?.ours ? compareRow(row.theirs, row.ours, row.better) : null;
+                return (
+                  <div key={field.id} className="rounded-[4px] border border-ev-panel p-3 md:border-0 md:p-0">
+                    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_96px_96px_120px_112px] md:items-start">
+                      <div className="space-y-1">
+                        <Label htmlFor={`scorecard.${index}.label`} className="md:sr-only">
+                          Metric
+                        </Label>
+                        <Input id={`scorecard.${index}.label`} placeholder="Largest content on a phone" aria-invalid={!!rowErrors?.label} {...register(`scorecard.${index}.label`)} />
+                        <FieldError message={rowErrors?.label?.message} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor={`scorecard.${index}.theirs`} className="md:sr-only">
+                          Their site
+                        </Label>
+                        <Input id={`scorecard.${index}.theirs`} placeholder="2.7s" aria-invalid={!!rowErrors?.theirs} {...register(`scorecard.${index}.theirs`)} />
+                        <FieldError message={rowErrors?.theirs?.message} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor={`scorecard.${index}.ours`} className="md:sr-only">
+                          Rebuild
+                        </Label>
+                        <Input id={`scorecard.${index}.ours`} placeholder="0.8s" aria-invalid={!!rowErrors?.ours} {...register(`scorecard.${index}.ours`)} />
+                        <FieldError message={rowErrors?.ours?.message} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor={`scorecard.${index}.better`} className="md:sr-only">
+                          Better when
+                        </Label>
+                        <select id={`scorecard.${index}.better`} className={selectClass} {...register(`scorecard.${index}.better`)}>
+                          <option value="lower">Lower</option>
+                          <option value="higher">Higher</option>
+                        </select>
+                      </div>
+                      <ItemActions index={index} count={scorecard.fields.length} noun="row" onMove={scorecard.move} onRemove={scorecard.remove} />
+                    </div>
+                    {view && (
+                      <p
+                        className={`mt-1.5 text-[12.5px] ${
+                          view.oursWins === true ? "text-ev-success" : view.oursWins === false ? "text-ev-danger" : "text-ev-muted"
+                        }`}
+                      >
+                        {view.oursWins === true && `Rebuild wins${view.delta ? ` (${view.delta})` : ""}`}
+                        {view.oursWins === false && "Their site wins this one — fix the rebuild or remove the row."}
+                        {view.oursWins === null && (view.theirsPct === null ? "Couldn't read a number, so no bars or change will show." : "A tie — no change will show.")}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card id="form-findings" className="scroll-mt-6">
         <CardHeader className="flex items-start justify-between gap-4">
           <div>
             <CardTitle>Findings</CardTitle>
@@ -273,15 +414,7 @@ export default function PreviewForm(props: Props) {
                     <FieldError message={fieldErrors?.label?.message} />
                   </div>
                   <div className="flex items-end">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Remove finding ${index + 1}`}
-                      onClick={() => findings.remove(index)}
-                    >
-                      <Trash2 />
-                    </Button>
+                    <ItemActions index={index} count={findings.fields.length} noun="finding" onMove={findings.move} onRemove={findings.remove} />
                   </div>
                 </div>
                 <div className="mt-3 space-y-1.5">
@@ -300,16 +433,76 @@ export default function PreviewForm(props: Props) {
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="lg" loading={pending}>
-          {props.mode === "create" ? "Create draft" : "Save changes"}
-        </Button>
-        {status && (
-          <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? "text-[13px] text-ev-danger" : "text-[13px] text-ev-success"}>
-            {status.text}
-          </p>
-        )}
-      </div>
+      <Card id="form-brand" className="scroll-mt-6">
+        <CardHeader>
+          <CardTitle>Brand</CardTitle>
+          <CardDescription>
+            Their palette and type next to the rebuild&rsquo;s, under &ldquo;Why the rebuild&rdquo;. Sample colours from
+            the live sites (DevTools or a colour picker). Leave empty to hide.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="brand.theirColors">Their colours</Label>
+            <Input id="brand.theirColors" placeholder="#1f3a5f, #c9a227, #ffffff" className="font-mono text-[13px]" aria-invalid={!!errors.brand?.theirColors} {...register("brand.theirColors")} />
+            <Swatches value={brand.theirColors} />
+            <FieldError message={errors.brand?.theirColors?.message} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="brand.ourColors">Rebuild colours</Label>
+            <Input id="brand.ourColors" placeholder="#0b1f33, #d4af37, #f7f6f2" className="font-mono text-[13px]" aria-invalid={!!errors.brand?.ourColors} {...register("brand.ourColors")} />
+            <Swatches value={brand.ourColors} />
+            <FieldError message={errors.brand?.ourColors?.message} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="brand.theirFont">Their typefaces</Label>
+            <Input id="brand.theirFont" placeholder="Five typefaces incl. Oswald, Lato" aria-invalid={!!errors.brand?.theirFont} {...register("brand.theirFont")} />
+            <FieldError message={errors.brand?.theirFont?.message} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="brand.ourFont">Rebuild typefaces</Label>
+            <Input id="brand.ourFont" placeholder="Inter Display" aria-invalid={!!errors.brand?.ourFont} {...register("brand.ourFont")} />
+            <FieldError message={errors.brand?.ourFont?.message} />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="brand.note">Note</Label>
+            <Textarea id="brand.note" rows={2} aria-invalid={!!errors.brand?.note} {...register("brand.note")} />
+            <FieldError message={errors.brand?.note?.message} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card id="form-booking" className="scroll-mt-6">
+        <CardHeader>
+          <CardTitle>Booking</CardTitle>
+          <CardDescription>
+            Used in &ldquo;What you get&rdquo; and the final call to action. Proof, pillars, what&rsquo;s included, the
+            process and FAQ are shared by every preview — edit them in{" "}
+            <Link href="/admin/library" className="text-ev-fg underline underline-offset-2">
+              Library
+            </Link>
+            .
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="turnaround" required>
+              Turnaround
+            </Label>
+            <Input id="turnaround" aria-invalid={!!errors.turnaround} {...register("turnaround")} />
+            <FieldError message={errors.turnaround?.message} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="calLink" required>
+              Booking link
+            </Label>
+            <Input id="calLink" type="url" aria-invalid={!!errors.calLink} {...register("calLink")} />
+            <FieldError message={errors.calLink?.message} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <SaveBar dirty={isDirty} pending={pending} status={status} label={props.mode === "create" ? "Create draft" : "Save changes"} />
     </form>
   );
 }

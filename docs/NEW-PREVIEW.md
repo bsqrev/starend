@@ -86,6 +86,16 @@ grep -oE '(&copy;|©)[^<]{0,40}' /tmp/site.html          # footer year
 Four findings work best (up to six). Each has a **number**, **what it measures**, and
 one or two sentences of **detail** specific to their site.
 
+**Scorecard:** run [PageSpeed Insights](https://pagespeed.web.dev/) (mobile) on **their site
+and our rebuild, the same day**. **Standard rows** in the Scorecard card adds the usual
+metrics; copy the numbers in and say how you measured in the note, e.g. "PageSpeed Insights,
+mobile, 14 Sep 2026". Each row tells you who wins. If their site wins a row, fix the rebuild
+or delete the row. The three biggest wins also appear beside the headline.
+
+**Brand:** sample their main colours from the live site (DevTools → Elements → Styles, or a
+colour picker) and list their typefaces (DevTools → Network → Font). Do the same for the
+rebuild. Leave it empty if the difference isn't obvious at a glance.
+
 **Headline:** wrap the second half in `<em>…</em>` to mute it. It has to be true
 too — don't call a strong site weak.
 
@@ -97,7 +107,9 @@ counted). Check:
 - [ ] Left is their site, right is our rebuild, both scroll and click
 - [ ] The divider and slider work; Desktop and Phone views are sharp
 - [ ] "Prepared for {contact} at {company}" is right
-- [ ] Headline, intro and findings read correctly
+- [ ] Headline, intro, scorecard and findings read correctly
+- [ ] Anything tagged **SAMPLE** is filler from the Library — it won't show on the live
+      link. If a section looks empty without it, write real entries in **Library**
 - [ ] "Book 15 minutes" opens the right booking link
 
 ## Step 5 — Publish and send
@@ -111,8 +123,14 @@ change the link after sending it — the old one stops working.
 
 ## Step 6 — Follow up
 
-The **Opens** panel on the edit page and the dashboard show when the prospect
-opened the link. Follow up within the hour of the first open.
+The dashboard sorts leads by interest — **Hot**, **Warm**, **Cold**, **Not opened** — with the
+reason beside each badge. A preview's **Engagement** tab shows every visit: device, active
+time, how far they scrolled, where they stopped, time per section and a click-by-click
+timeline.
+
+- **Hot** (booked, came back, or stayed 3+ minutes): follow up the same day.
+- **Warm**: follow up within a day, referencing what they looked at.
+- **Cold / not opened** after two days: a short nudge with the link again.
 
 ---
 
@@ -124,4 +142,5 @@ opened the link. Follow up within the hour of the first open.
 | "That slug is already used" | Another preview has that link; add something, e.g. `guymullerlaw-tx` |
 | "Add a headline before publishing" | Publishing needs a headline |
 | Link shows "not found" | The preview is still a draft, or the link was changed |
-| Opens stay at 0 after you open it | You're signed in — admin visits aren't counted. Try a private window |
+| Visits stay at 0 after you open it | You're signed in — admin visits aren't tracked. Try a private window |
+| Proof / offer / FAQ missing on the live link | Those entries are still marked Sample in **Library** |

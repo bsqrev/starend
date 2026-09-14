@@ -78,7 +78,7 @@ export default function StatusControls({ id, published, publicUrl, publishedAt }
             size="sm"
             disabled={pending}
             onClick={() => {
-              if (!window.confirm("Delete this preview and its open history? The link stops working. This can't be undone.")) return;
+              if (!window.confirm("Delete this preview and its visit history? The link stops working. This can't be undone.")) return;
               run(() => deletePreview(id), () => router.replace("/admin"));
             }}
           >

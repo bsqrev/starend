@@ -7,9 +7,9 @@ import type { Config } from "tailwindcss";
  *            monochrome values as erp.bsq.ltd (ink button, 3–4px radii, weights
  *            ≤ 500). Hex here rather than CSS variables so opacity modifiers work.
  *
- *   paper, ink, moss, gold, dust, rule
- *            The prospect-facing preview page. Its own pitch design; do not mix
- *            ev-* into it.
+ *   bsq-*    The prospect-facing preview page. The Brandsquare web system used on
+ *            careers.bsq.agency: near-black page, mint accent, glass cards with
+ *            10% borders, Inter Display, 6–8px radii. Do not mix ev-* into it.
  */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
@@ -17,8 +17,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
-        body: ["var(--font-body)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-display)", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
         ev: {
@@ -37,13 +36,28 @@ const config: Config = {
           btn: { DEFAULT: "#111111", hover: "#000000", fg: "#FFFFFF" },
           danger: "#DC2626",
           success: "#15803D",
+          warning: "#B45309",
         },
-        paper: "#EFEDE6",
-        ink: "#15201C",
-        moss: "#2E4A40",
-        gold: "#B58A13",
-        dust: "#9B9287",
-        rule: "rgba(21, 32, 28, 0.16)",
+        bsq: {
+          page: "#0A0A0A",
+          panel: "#101211",
+          heading: "#F7F6F2",
+          body: "#9DA3A4",
+          accent: "#7AE7CF",
+          "on-accent": "#062A27",
+          dark: "#062A27",
+          deep: "#08084D",
+          success: "#3DD68C",
+          warning: "#F78F1E",
+          error: "#FF5C7A",
+          line: "rgba(247, 246, 242, 0.1)",
+          "line-strong": "rgba(247, 246, 242, 0.2)",
+          glass: "rgba(247, 246, 242, 0.04)",
+          "glass-hover": "rgba(247, 246, 242, 0.07)",
+        },
+      },
+      maxWidth: {
+        page: "1200px",
       },
     },
   },

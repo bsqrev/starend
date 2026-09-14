@@ -1,13 +1,28 @@
 // No test framework, same as the other Brandsquare apps: each suite exports
 // [name, fn] pairs, tsc compiles them, node runs this file.
 import { tests as embedCheck } from "./tests/embed-check.test";
+import { tests as engagement } from "./tests/engagement.test";
 import { tests as headline } from "./tests/headline.test";
+import { tests as library } from "./tests/library.test";
 import { tests as passwordValidation } from "./tests/password-validation.test";
 import { tests as previewValidation } from "./tests/preview-validation.test";
+import { tests as scorecard } from "./tests/scorecard.test";
 import { tests as slug } from "./tests/slug.test";
 import { tests as temporaryPassword } from "./tests/temporary-password.test";
+import { tests as trackValidation } from "./tests/track-validation.test";
 
-const suites = { slug, headline, embedCheck, previewValidation, passwordValidation, temporaryPassword };
+const suites = {
+  slug,
+  headline,
+  embedCheck,
+  previewValidation,
+  passwordValidation,
+  temporaryPassword,
+  scorecard,
+  engagement,
+  trackValidation,
+  library,
+};
 
 let failed = 0;
 let passed = 0;

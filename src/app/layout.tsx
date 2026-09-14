@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter, Public_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 // Admin portal.
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
-// Prospect-facing preview page.
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" });
-const body = Public_Sans({ subsets: ["latin"], variable: "--font-body" });
+// Prospect-facing preview page: Inter with its optical-size axis, which renders the
+// Inter Display cut at heading sizes — the typeface careers.bsq.agency uses.
+const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   title: "Brandsquare · Redesign previews",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${display.variable} ${body.variable} antialiased`}>{children}</body>
+      <body className={`${sans.variable} ${display.variable} antialiased`}>{children}</body>
     </html>
   );
 }

@@ -6,7 +6,7 @@ One Next.js app with two audiences:
 
 | Audience | Routes | Access |
 |---|---|---|
-| Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]`, `/admin/admins`, `/admin/change-password` | Better Auth session |
+| Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]` (`?tab=engagement`), `/admin/view/[id]`, `/admin/library`, `/admin/admins`, `/admin/change-password` | Better Auth session |
 | Prospects | `/web/[slug]` | Anyone with the link, published previews only |
 
 `/` and `/web` redirect to `https://brandsquare.agency` (`ROOT_REDIRECT_URL`): the bare domain belongs to
@@ -19,9 +19,10 @@ the agency site, and this app only owns `/web/*` and `/admin/*`. Other paths ret
 Admin creates a preview ──► server action validates (zod) ──► embed check on both URLs
                                                           └─► Preview row (DRAFT)
 Admin publishes          ──► status = PUBLISHED
-Prospect opens /web/slug ──► page reads the row at request time (no redeploy)
-                          └─► TrackOpen posts /api/track ──► PreviewView row
-Admin dashboard          ──► previews + open counts + last opened
+Prospect opens /web/slug ──► page reads the row + the pitch library at request time
+                          └─► <Tracker> posts /api/track start ──► PreviewVisit row
+                              then a beat every 10s and on hide ──► totals + PreviewEvent rows
+Admin dashboard          ──► previews sorted by interest (hot/warm/cold), visits, time, last seen
 ```
 
 Previews are stored in the database and rendered on request, so publishing a new
@@ -34,9 +35,21 @@ lead never needs a deploy.
 - **Preview** — one per lead. `slug` (unique, public URL), `company`, `contactName`,
   `currentUrl` (their site, left), `rebuildUrl` (our Vercel build, right),
   `beforeKind` LIVE | IMAGE with `beforeImageUrl`, embed-check results,
-  `headline`, `lede`, `findings` (JSON array of `{ metric, label, detail }`),
-  `turnaround`, `calLink`, `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
-- **PreviewView** — one row per open of a published preview: time, referer, user agent.
+  `headline`, `lede`, `scorecard` (JSON `{ label, theirs, ours, better }[]`) with
+  `scorecardNote`, `findings` (JSON `{ metric, label, detail }[]`), `brand` (JSON
+  `{ theirColors, ourColors, theirFont, ourFont, note }`), `turnaround`, `calLink`,
+  `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
+- **PreviewVisit** — one page load of a published preview (a reload in the same tab within
+  30 minutes continues it): anonymous `visitorId` from localStorage, `startedAt`,
+  `lastSeenAt`, `activeMs`, `maxScroll`, `lastSection` (where they stopped), `sectionMs`
+  (active ms per section), `device`, `referer` (`document.referrer`), user agent.
+- **PreviewEvent** — what happened during a visit: `section_view`, `click`, `cta`,
+  `compare_drag`, `compare_view`, `site_interact`, `faq_open`, with section and label.
+- **PitchLibrary** — one row (`id = "default"`), `content` JSON validated by
+  `src/lib/validation/library.ts`: pillars, case studies, testimonials, included, process,
+  guarantee, FAQ. Until saved, pages use the sample entries in `src/lib/library-defaults.ts`.
+- **PreviewView** — legacy one-row-per-open table. Its rows were copied into
+  `preview_visits` by the migration that added visits; nothing writes to it now.
 - **User / Session / Account / Verification** — Better Auth's tables.
 
 ## Auth
@@ -62,7 +75,24 @@ lead never needs a deploy.
 ## The preview page
 
 `src/components/preview/preview-page.tsx` renders both `/web/[slug]` and the
-admin draft view, from a plain `PreviewModel` (`src/lib/preview-model.ts`).
+admin draft view, from a plain `PreviewModel` (`src/lib/preview-model.ts`). The structure
+is fixed; admins only change content. Sections, in order (`src/lib/sections.ts`), each
+hidden while it has nothing to show:
+
+| Key | Section | Content from |
+|---|---|---|
+| `hero` | Intro, with the three biggest scorecard wins | Preview |
+| `compare` | Side by side | Preview |
+| `scorecard` | Their site vs the rebuild, with bars and change | Preview |
+| `findings` | Where the current site loses people | Preview |
+| `rebuild` | Why the rebuild: pillars, then brand palette and type | Library + Preview |
+| `proof` | Case studies and testimonials | Library |
+| `offer` | Included, process, guarantee | Library + Preview turnaround |
+| `faq` | Questions | Library |
+| `cta` | Book a call (plus a sticky bar on phones) | Preview |
+
+Library entries with `sample: true` are filler: `visibleLibrary()` keeps them in the admin
+draft view (tagged SAMPLE) and drops them from public pages.
 
 `compare.tsx`:
 
@@ -73,6 +103,28 @@ admin draft view, from a plain `PreviewModel` (`src/lib/preview-model.ts`).
 - Live sites never scale **up** (that blurs): desktop renders at 1440px, 1:1 when
   the frame is wide enough and scaled down otherwise; phone renders at 430px, true
   size, centred.
+
+## Engagement tracking
+
+`src/components/preview/tracker.tsx`, mounted only on `/web/[slug]`:
+
+- **Active time** ticks each second while the tab is visible and focused and the visitor
+  scrolled, moved or typed in the last 60s — or focused one of the live-site iframes in the
+  last 5 minutes (activity inside a cross-origin iframe is invisible, so focus stands in).
+- **Section** is the `[data-section]` block with the most pixels on screen; active time is
+  credited to it, its first appearance logs `section_view`, and the last one reported is
+  where the visitor stopped.
+- **Clicks** on links and buttons are logged with their `data-track` name and section;
+  `data-cta` marks booking links and sends immediately. Components report other events with
+  `track()` (`src/components/preview/track.ts`).
+- **Beats** carry cumulative totals, so a lost or repeated beat is harmless. The route caps
+  active time at the visit's real age and only writes totals that don't go backwards. The
+  last beat goes out with `sendBeacon` on page hide.
+- Signed-in admins get no visit. No IP address is stored.
+
+Interest (`heatOf`, `src/lib/engagement.ts`): **hot** = clicked a booking link, or came back
+with 2+ minutes in total, or 3+ minutes in one go; **warm** = clicked into a live site, 45s+,
+or scrolled 60%+; **cold** = opened and left. The reason is shown next to the badge.
 
 ## Embed check
 
@@ -99,7 +151,11 @@ The result is shown on the edit page; it doesn't block saving.
 |---|---|
 | Database rows instead of `leads.json` + per-lead Vercel projects | Publishing without a deploy; the earlier approach hit Vercel permission blocks and needed a project per lead |
 | Slug defaults to the lead's name (`guymullerlaw`), editable | Readable links. Trade-off: guessable. Mitigated by drafts being unreachable, no public index, and `noindex` |
-| Tailwind 3 + Evacor tokens for the portal, separate `paper/ink` palette for the preview page | Portal matches the other internal apps; the pitch page keeps its own design |
+| Tailwind 3 + Evacor tokens for the portal, `bsq-*` tokens for the preview page | Portal matches the other internal apps; the pitch page uses the public Brandsquare look from careers.bsq.agency |
+| Fixed page structure, content-only editing | A proven order is faster to fill and harder to break than a per-lead page builder |
+| Shared library as one JSON row | Edited as one form, read in one query; it is agency-wide, not per lead |
+| Sample flag on library entries instead of empty sections | The page can be designed and reviewed with filler without any of it reaching a prospect |
+| Own visit tracking instead of an analytics product | Per-lead timelines tied to the preview row, no third-party script or cookie banner on the pitch page |
 | No test framework | Same convention as erp.bsq.ltd and chat.bsq.ltd |
 
 ## Production
@@ -119,6 +175,7 @@ The result is shown on the edit page; it doesn't block saving.
 ## Roadmap
 
 1. **Done (phase 1):** login, dashboard, create/edit/publish, public page, open tracking, embed check.
+   **Done (phase 1.5):** sales-funnel page (scorecard, brand, pillars, proof, offer, FAQ), pitch library, engagement tracking and interest levels.
 2. Screenshot fallback: capture and store a screenshot automatically when a lead's site blocks embedding.
-3. First-open alerts (email or Slack).
-4. Suggested findings from automated checks (Lighthouse, forms, tap targets) — always reviewed by an admin before publishing.
+3. First-open and hot-lead alerts (email or Slack).
+4. Suggested findings and scorecard rows from automated checks (PageSpeed Insights API on both sites, forms, tap targets) — always reviewed by an admin before publishing.

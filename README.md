@@ -3,7 +3,9 @@
 Brandsquare's internal portal for pitching website rebuilds. An admin pastes two
 links — the lead's current website and our rebuild on Vercel — and publishes a
 page where the prospect drags a divider between the two, both sites live and
-interactive, followed by measured findings and a booking link.
+interactive, followed by a measured scorecard, findings, why the rebuild is better, proof,
+the offer, FAQ and a booking link. Every visit is tracked: time per section, scroll depth,
+where they stopped and what they clicked.
 
 ```
 Admin portal     bsq.agency/admin            login required, admins only
@@ -61,9 +63,9 @@ Full instructions: **[docs/SETUP.md](docs/SETUP.md)**.
 ```
 prisma/                 schema + migrations
 scripts/                admin/seed/capture scripts, unit tests
-src/app/admin/          portal: login, dashboard, create/edit, draft view, server actions
+src/app/admin/          portal: login, dashboard, create/edit, engagement, library, draft view, actions
 src/app/web/[slug]/     public preview page
-src/app/api/            Better Auth handler, open tracking
+src/app/api/            Better Auth handler, engagement tracking
 src/components/preview/ the prospect-facing page and the compare frame
 src/components/admin/   portal components
 src/components/ui/      design-system primitives

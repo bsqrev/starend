@@ -22,7 +22,10 @@ function columnsFrom(input: PreviewInput) {
     beforeImageUrl: input.beforeImageUrl || null,
     headline: input.headline,
     lede: input.lede,
+    scorecard: input.scorecard,
+    scorecardNote: input.scorecardNote,
     findings: input.findings,
+    brand: input.brand,
     turnaround: input.turnaround,
     calLink: input.calLink,
   };

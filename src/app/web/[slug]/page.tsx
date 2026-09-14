@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PreviewPage from "@/components/preview/preview-page";
+import { getLibrary } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
 import { toPreviewModel } from "@/lib/preview-model";
 import { isValidSlug } from "@/lib/slug";
@@ -32,5 +33,6 @@ export default async function PublicPreviewPage({ params }: Params) {
   const preview = await getPublishedPreview(slug);
   if (!preview) notFound();
 
-  return <PreviewPage model={toPreviewModel(preview)} track />;
+  const library = await getLibrary();
+  return <PreviewPage model={toPreviewModel(preview, library, { showSamples: false })} track />;
 }

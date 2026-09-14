@@ -120,8 +120,14 @@ model Preview {
   /// May contain <em>…</em>; everything else is escaped when rendered.
   headline   String @default("")
   lede       String @default("")
+  /// Array of { label, theirs, ours, better } measured on both sites — src/lib/validation/preview.ts.
+  scorecard     Json   @default("[]")
+  /// When and how the scorecard was measured, shown under it.
+  scorecardNote String @default("")
   /// Array of { metric, label, detail } — validated by src/lib/validation/preview.ts.
   findings   Json   @default("[]")
+  /// { theirColors, ourColors, theirFont, ourFont, note } — src/lib/validation/preview.ts.
+  brand      Json   @default("{}")
   turnaround String @default("three weeks")
   calLink    String @default("https://cal.com/brandsquare/15min")
 
@@ -133,12 +139,15 @@ model Preview {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  views PreviewView[]
+  views  PreviewView[]
+  visits PreviewVisit[]
 
   @@index([status])
   @@map("previews")
 }
 
+/// Legacy: one row per open, written before visit tracking existed. The migration
+/// that added PreviewVisit copied these rows into preview_visits; nothing writes here now.
 model PreviewView {
   id        String   @id @default(cuid())
   previewId String
@@ -149,4 +158,62 @@ model PreviewView {
 
   @@index([previewId, openedAt])
   @@map("preview_views")
+}
+
+/// One page load of a published preview (a reload within 30 minutes in the same tab
+/// continues the visit). Totals are cumulative and sent by the page every few seconds.
+model PreviewVisit {
+  id         String   @id @default(cuid())
+  previewId  String
+  preview    Preview  @relation(fields: [previewId], references: [id], onDelete: Cascade)
+  /// Anonymous random id kept in the browser's localStorage, to tell returning visitors apart.
+  visitorId  String
+  startedAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  /// Time the tab was visible and the visitor was active (scrolling, moving, or inside a live site).
+  activeMs   Int      @default(0)
+  /// Deepest scroll, 0–100.
+  maxScroll  Int      @default(0)
+  /// Section on screen at the last report: where they stopped.
+  lastSection String?
+  /// Active milliseconds per section key (src/lib/sections.ts).
+  sectionMs  Json     @default("{}")
+  device     String   @default("desktop")
+  referer    String?
+  userAgent  String?
+
+  events PreviewEvent[]
+
+  @@index([previewId, startedAt])
+  @@index([previewId, visitorId])
+  @@map("preview_visits")
+}
+
+/// Something a visitor did during a visit: a click, a section coming into view, a divider drag.
+model PreviewEvent {
+  id        String       @id @default(cuid())
+  visitId   String
+  visit     PreviewVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  previewId String
+  /// One of EVENT_TYPES in src/lib/validation/track.ts.
+  type      String
+  section   String?
+  label     String?
+  at        DateTime     @default(now())
+
+  @@index([visitId, at])
+  @@index([previewId, type])
+  @@map("preview_events")
+}
+
+/// The shared pitch library — proof, pillars, offer, FAQ. A single row with id "default";
+/// `content` is validated by src/lib/validation/library.ts. Until it's saved once, pages
+/// use the sample entries in src/lib/library-defaults.ts.
+model PitchLibrary {
+  id          String   @id @default("default")
+  content     Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("pitch_library")
 }
