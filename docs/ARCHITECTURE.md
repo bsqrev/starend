@@ -88,7 +88,7 @@ Each section is hidden while it has nothing to show:
 
 | Key | Section | Content from |
 |---|---|---|
-| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens). Page scrolling is locked on load, so the wheel scrolls the site under the mouse; a click below the box (or "See the rest of the page") unlocks the page for the visit, and the mouse over the sites still keeps the wheel inside them. Until the visitor pulls it, the divider keeps swinging left and right (paused while hovering the sites, off with reduced motion). "Full preview of the rebuild" opens the rebuild alone, filling the window; its close button appears only when the mouse reaches the top edge (always shown on touch), and Escape closes it. After 8s with the mouse over the sites (or 20s on the page on touch screens) its button shakes and pulses until the preview is opened | Lead |
+| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens). Page scrolling is locked on load, so the wheel scrolls the site under the mouse; a click below the box (or "See the rest of the page") unlocks the page for the visit, and the mouse over the sites still keeps the wheel inside them. Until the visitor pulls it, the divider keeps swinging left and right (paused while hovering the sites, off with reduced motion). "Full preview of the rebuild" opens the rebuild alone, like a Figma prototype: a toolbar that appears when the mouse reaches the top edge (always shown on touch) with close, device (desktop, laptop 1280, tablet 768, phone 390 in a frame), fit or 100%, restart, open in a new tab, full screen and shortcuts (Esc, R, Z, F, 1-4, ?). After 8s with the mouse over the sites (or 20s on the page on touch screens) its button shakes and pulses until the preview is opened | Lead |
 | `hero` | Intro, with the three biggest scorecard wins | Lead |
 | `scorecard` | Their site vs the rebuild, with bars and change | Lead |
 | `findings` | Where the current site loses people | Lead |
@@ -124,6 +124,7 @@ visit id from `POST /api/track` and then reports:
 | Divider | settled divider position | DIVIDER_MOVE (VIEWPORT_SWITCH is no longer sent: the side-by-side is desktop only) |
 | Time per section, where they stopped | the `[data-section]` block with most pixels on screen, sampled each second while visible, sent with pings | `sectionMs`, `lastSection` on the visit; SECTION_VIEW the first time each section appears |
 | FAQ | opening a question | FAQ_OPEN with the question |
+| Full preview | opening the full preview of the rebuild | FULL_PREVIEW_OPEN |
 | Returning visitors | an anonymous id in the visitor's localStorage, sent when the visit opens | `visitorId` on the visit |
 | Exact clicks on **our** rebuild | `public/embed/track.js` on the rebuild posts each click to the preview page, which accepts it only from the rebuild's origin and frame | SITE_CLICK with position, page size, path, element label and link |
 
@@ -133,8 +134,8 @@ never reads typed values. Events are validated with zod (`src/lib/analytics.ts`)
 capped at 500 per visit, and only accepted for 24 hours after the visit opened.
 
 **Interest** (`heatOf` in `src/lib/analytics.ts`, all time per lead): **hot** = clicked Book,
-or came back with 2+ minutes in total, or 3+ minutes on the page; **warm** = clicked into a
-site, 45s+, or scrolled 60%+; **cold** = opened and left. The reason is shown next to the badge,
+or came back with 2+ minutes in total, or 3+ minutes on the page; **warm** = opened the full
+preview, clicked into a site, 45s+, or scrolled 60%+; **cold** = opened and left. The reason is shown next to the badge,
 and Leads and the dashboard sort hottest first.
 
 `/admin` is the dashboard (7/30 days/all time); each lead's page has its own

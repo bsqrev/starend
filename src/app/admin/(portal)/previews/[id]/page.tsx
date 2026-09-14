@@ -35,7 +35,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
   await requireAdmin();
   const { id } = await params;
 
-  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows] = await Promise.all([
+  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows, fullPreviewVisits] = await Promise.all([
     prisma.preview.findUnique({ where: { id } }),
     prisma.previewView.count({ where: { previewId: id } }),
     prisma.previewView.aggregate({ where: { previewId: id, activeMs: { gt: 0 } }, _avg: { activeMs: true } }),
@@ -63,6 +63,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
     }),
     heatByLead([id]),
     prisma.previewView.findMany({ where: { previewId: id }, orderBy: { openedAt: "desc" }, take: 2000, select: { sectionMs: true, lastSection: true } }),
+    prisma.previewEvent.findMany({ where: { previewId: id, type: "FULL_PREVIEW_OPEN" }, distinct: ["viewId"], select: { viewId: true } }),
   ]);
   if (!preview) notFound();
   const heat = leadHeatFor(heatMap, id);
@@ -152,7 +153,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         <h2 className="text-[20px] font-medium tracking-[-0.02em]">Analytics</h2>
         <p className="mt-1 text-[13px] text-ev-muted">All time. Visits by signed-in admins aren&rsquo;t counted.</p>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
           <StatCard label="Opens" value={String(visitCount)} />
           <StatCard label="Avg. time on page" value={formatDuration(timed._avg.activeMs)} />
           <StatCard
@@ -162,6 +163,11 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
           />
           <StatCard label="Clicks on our rebuild" value={String(countEvents("SITE_CLICK"))} />
           <StatCard label="Clicks into their site" value={String(countEvents("SITE_INTERACTION", "BEFORE"))} />
+          <StatCard
+            label="Visits that opened full preview"
+            value={String(fullPreviewVisits.length)}
+            hint={visitCount > 0 ? `${formatShare(fullPreviewVisits.length, visitCount)} of opens` : undefined}
+          />
         </div>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">

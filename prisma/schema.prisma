@@ -191,6 +191,8 @@ enum PreviewEventType {
   SECTION_VIEW
   /// Opened a question in the FAQ.
   FAQ_OPEN
+  /// Opened the full preview of the rebuild.
+  FULL_PREVIEW_OPEN
 }
 
 enum CompareSide {

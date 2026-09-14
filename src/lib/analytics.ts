@@ -61,6 +61,7 @@ export const eventInputSchema = z.discriminatedUnion("type", [
   z.object({ viewId, type: z.literal("VIEWPORT_SWITCH"), data: z.object({ mode }) }),
   z.object({ viewId, type: z.literal("SECTION_VIEW"), data: z.object({ section: z.enum(SECTION_KEYS) }) }),
   z.object({ viewId, type: z.literal("FAQ_OPEN"), data: z.object({ question: text(160) }) }),
+  z.object({ viewId, type: z.literal("FULL_PREVIEW_OPEN"), data: z.object({}) }),
 ]);
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type TrackableEvent = EventInput extends infer E ? (E extends { viewId: string } ? Omit<E, "viewId"> : never) : never;
@@ -141,6 +142,7 @@ export type VisitEventSummary = {
   triedOurSite: boolean;
   dividerMoves: number;
   viewedOnPhoneMode: boolean;
+  openedFullPreview: boolean;
 };
 
 /** What one visit did, from its events. */
@@ -152,6 +154,7 @@ export function summarizeVisit(events: { type: string; side?: string | null }[])
     triedOurSite: false,
     dividerMoves: 0,
     viewedOnPhoneMode: false,
+    openedFullPreview: false,
   };
   for (const event of events) {
     if (event.type === "CTA_CLICK") summary.clickedCta = true;
@@ -163,6 +166,7 @@ export function summarizeVisit(events: { type: string; side?: string | null }[])
       if (event.side === "AFTER") summary.triedOurSite = true;
     } else if (event.type === "DIVIDER_MOVE") summary.dividerMoves += 1;
     else if (event.type === "VIEWPORT_SWITCH") summary.viewedOnPhoneMode = true;
+    else if (event.type === "FULL_PREVIEW_OPEN") summary.openedFullPreview = true;
   }
   return summary;
 }
@@ -193,6 +197,8 @@ export type LeadTotals = {
   ctaClicks: number;
   /** Clicks into either live site, plus exact clicks on our rebuild. */
   siteInteractions: number;
+  /** Times the full preview of the rebuild was opened. */
+  fullPreviewOpens: number;
 };
 
 export const HOT_ACTIVE_MS = 3 * 60_000;
@@ -210,6 +216,7 @@ export function heatOf(t: LeadTotals): { heat: Heat; reason: string } {
   }
   if (t.activeMs >= HOT_ACTIVE_MS) return { heat: "hot", reason: `${time} on the page` };
 
+  if (t.fullPreviewOpens > 0) return { heat: "warm", reason: "Opened the full preview" };
   if (t.siteInteractions > 0) return { heat: "warm", reason: "Clicked around inside the sites" };
   if (t.activeMs >= WARM_ACTIVE_MS) return { heat: "warm", reason: `${time} on the page` };
   if (t.maxScrollPct >= 60) return { heat: "warm", reason: `Scrolled ${t.maxScrollPct}% of the page` };
