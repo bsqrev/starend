@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronsLeftRight, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronDown, ChevronsLeftRight, Eye, Maximize2, Minimize2 } from "lucide-react";
 import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
+import RebuildPreview from "./rebuild-preview";
 import { useTrack } from "./tracker";
 
 type Props = { before: Side; after: Side; domain: string };
@@ -32,6 +33,8 @@ export default function Compare({ before, after, domain }: Props) {
   const [touched, setTouched] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
+  const [fullPreview, setFullPreview] = useState(false);
+  const previewFrameRef = useRef<HTMLIFrameElement>(null);
 
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
@@ -172,7 +175,10 @@ export default function Compare({ before, after, domain }: Props) {
       return;
     }
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== origin || event.source !== afterFrameRef.current?.contentWindow) return;
+      // The rebuild in the side-by-side, or the same rebuild in the full preview.
+      const fromRebuild =
+        event.source === afterFrameRef.current?.contentWindow || event.source === previewFrameRef.current?.contentWindow;
+      if (event.origin !== origin || !fromRebuild) return;
       const parsed = snippetClickSchema.safeParse(event.data);
       if (!parsed.success) return;
       const { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href } = parsed.data;
@@ -321,6 +327,17 @@ export default function Compare({ before, after, domain }: Props) {
             className="h-8 w-full cursor-pointer accent-[#7ae7cf] sm:w-auto sm:min-w-32 sm:flex-1"
             aria-label="Reveal the redesign from left to right"
           />
+          {afterUrl && (
+            <button
+              type="button"
+              onClick={() => setFullPreview(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-bsq-line px-3 text-[13px] font-medium text-bsq-heading transition-colors hover:border-bsq-line-strong hover:bg-bsq-glass-hover"
+            >
+              <Eye className="h-4 w-4" aria-hidden />
+              <span className="sm:hidden">Full preview</span>
+              <span className="hidden sm:inline">Full preview of the rebuild</span>
+            </button>
+          )}
           {canFullscreen && (
             <button
               type="button"
@@ -347,6 +364,10 @@ export default function Compare({ before, after, domain }: Props) {
           See the rest of the page <ChevronDown className="h-4 w-4" aria-hidden />
         </button>
       </div>
+
+      {fullPreview && afterUrl && (
+        <RebuildPreview url={afterUrl} frameRef={previewFrameRef} onClose={() => setFullPreview(false)} />
+      )}
     </>
   );
 }

@@ -88,7 +88,7 @@ Each section is hidden while it has nothing to show:
 
 | Key | Section | Content from |
 |---|---|---|
-| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens). Page scrolling is locked on load, so the wheel scrolls the site under the mouse; a click below the box (or "See the rest of the page") unlocks the page for the visit, and the mouse over the sites still keeps the wheel inside them | Lead |
+| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens). Page scrolling is locked on load, so the wheel scrolls the site under the mouse; a click below the box (or "See the rest of the page") unlocks the page for the visit, and the mouse over the sites still keeps the wheel inside them. "Full preview of the rebuild" opens the rebuild alone, filling the window; its close button appears only when the mouse reaches the top edge (always shown on touch), and Escape closes it | Lead |
 | `hero` | Intro, with the three biggest scorecard wins | Lead |
 | `scorecard` | Their site vs the rebuild, with bars and change | Lead |
 | `findings` | Where the current site loses people | Lead |
