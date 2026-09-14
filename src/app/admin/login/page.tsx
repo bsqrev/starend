@@ -12,7 +12,7 @@ export default async function LoginPage() {
     <div className="grid min-h-screen place-items-center bg-ev-page px-6 font-sans text-ev-fg">
       <div className="w-full max-w-sm">
         <BrandMark size={48} />
-        <h1 className="mt-4 text-[26px] font-medium tracking-[-0.03em]">Redesign previews</h1>
+        <h1 className="mt-4 text-[26px] font-medium tracking-[-0.03em]">Brandsquare Agency</h1>
         <p className="mt-1.5 text-[14px] text-ev-muted">Admin sign-in. Accounts are created by an admin.</p>
         <div className="mt-8 rounded-[8px] border border-ev-panel bg-ev-surface p-6">
           <LoginForm />

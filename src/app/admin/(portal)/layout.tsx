@@ -14,7 +14,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <div className="flex items-center gap-5">
             <Link href="/admin" className="flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ev-fg/20">
               <BrandMark size={32} />
-              <span className="text-[14px] font-medium tracking-[-0.01em]">Redesign previews</span>
+              <span className="text-[14px] font-medium tracking-[-0.01em]">Brandsquare Agency</span>
             </Link>
             <span aria-hidden="true" className="hidden h-5 w-px bg-ev-panel sm:block" />
             <PortalNav />
