@@ -90,7 +90,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         <h1 className="text-[26px] font-medium tracking-[-0.03em]">{preview.company}</h1>
         <Badge variant={published ? "emphasis" : "neutral"}>{published ? "Published" : "Draft"}</Badge>
         <a href="#analytics" className="ml-auto text-[13px] text-ev-muted underline-offset-2 hover:text-ev-fg hover:underline">
-          Analytics ↓
+          Jump to analytics
         </a>
       </div>
 
