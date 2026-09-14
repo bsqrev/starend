@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { deviceFromUserAgent } from "@/lib/analytics";
+import { deviceFromUserAgent, startInputSchema } from "@/lib/analytics";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isValidSlug } from "@/lib/slug";
@@ -11,15 +11,17 @@ export const dynamic = "force-dynamic";
  * for events and time-on-page pings. Signed-in admins aren't counted.
  */
 export async function POST(req: Request) {
-  let slug: unknown;
+  let body: unknown;
   try {
-    ({ slug } = await req.json());
+    body = await req.json();
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  if (typeof slug !== "string" || !isValidSlug(slug)) {
+  const parsed = startInputSchema.safeParse(body);
+  if (!parsed.success || !isValidSlug(parsed.data.slug)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+  const { slug, visitorId } = parsed.data;
 
   const session = await auth.api.getSession({ headers: req.headers });
   if (session) return NextResponse.json({ ok: true, counted: false });
@@ -37,6 +39,7 @@ export async function POST(req: Request) {
       referer: req.headers.get("referer")?.slice(0, 500) ?? null,
       userAgent,
       device: deviceFromUserAgent(userAgent),
+      visitorId: visitorId ?? null,
     },
     select: { id: true },
   });

@@ -4,6 +4,7 @@ import { StatCard, VisitActivity, deviceLabel } from "@/components/admin/analyti
 import ClickMap, { type ClickMapPage } from "@/components/admin/click-map";
 import CopyButton from "@/components/admin/copy-button";
 import EmbedStatus from "@/components/admin/embed-status";
+import { HeatBadge } from "@/components/admin/heat-badge";
 import PreviewForm from "@/components/admin/preview-form";
 import StatusControls from "@/components/admin/status-controls";
 import { Badge } from "@/components/ui/badge";
@@ -11,15 +12,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import {
   formatDuration,
   formatShare,
+  parseSectionMs,
   siteClickDataSchema,
   summarizeVisit,
   topClicks,
   type SiteClickData,
 } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth-guard";
+import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
 import { prisma } from "@/lib/prisma";
 import { displayDomain, toFormValues } from "@/lib/preview-model";
 import { appOrigin, publicPreviewUrl } from "@/lib/public-url";
+import { SECTION_KEYS, sectionLabel } from "@/lib/sections";
 import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +35,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
   await requireAdmin();
   const { id } = await params;
 
-  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits] = await Promise.all([
+  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows] = await Promise.all([
     prisma.preview.findUnique({ where: { id } }),
     prisma.previewView.count({ where: { previewId: id } }),
     prisma.previewView.aggregate({ where: { previewId: id, activeMs: { gt: 0 } }, _avg: { activeMs: true } }),
@@ -53,11 +57,32 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         device: true,
         activeMs: true,
         maxScrollPct: true,
+        lastSection: true,
         events: { select: { type: true, side: true } },
       },
     }),
+    heatByLead([id]),
+    prisma.previewView.findMany({ where: { previewId: id }, orderBy: { openedAt: "desc" }, take: 2000, select: { sectionMs: true, lastSection: true } }),
   ]);
   if (!preview) notFound();
+  const heat = leadHeatFor(heatMap, id);
+
+  // Per section: how many visits got there, time spent, and how many ended there.
+  // Visits from before section tracking have no section data and are left out.
+  const sectionVisits = sectionRows.filter((row) => row.lastSection);
+  const sections = SECTION_KEYS.map((key) => {
+    let reached = 0;
+    let ms = 0;
+    let stopped = 0;
+    for (const row of sectionVisits) {
+      const time = parseSectionMs(row.sectionMs)[key] ?? 0;
+      if (time > 0 || row.lastSection === key) reached += 1;
+      ms += time;
+      if (row.lastSection === key) stopped += 1;
+    }
+    return { key, reached, ms, stopped };
+  }).filter((s) => s.reached > 0);
+  const maxSectionMs = Math.max(1, ...sections.map((s) => s.ms));
 
   const published = preview.status === "PUBLISHED";
   const countEvents = (type: string, side?: string) =>
@@ -87,8 +112,10 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         Back to leads
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] font-medium tracking-[-0.03em]">{preview.company}</h1>
+        <h1 className="text-[22px] font-medium tracking-[-0.03em] sm:text-[26px]">{preview.company}</h1>
         <Badge variant={published ? "emphasis" : "neutral"}>{published ? "Published" : "Draft"}</Badge>
+        <HeatBadge heat={heat.heat} reason={heat.reason} />
+        {heat.heat !== "unopened" && <span className="text-[13px] text-ev-muted">{heat.reason}</span>}
         <a href="#analytics" className="ml-auto text-[13px] text-ev-muted underline-offset-2 hover:text-ev-fg hover:underline">
           Jump to analytics
         </a>
@@ -102,7 +129,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
           publicBase={`${appOrigin()}/web/`}
         />
 
-        <aside className="space-y-6 lg:sticky lg:top-6">
+        <aside className="order-first space-y-6 lg:sticky lg:top-6 lg:order-none">
           <StatusControls
             id={preview.id}
             published={published}
@@ -125,7 +152,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         <h2 className="text-[20px] font-medium tracking-[-0.02em]">Analytics</h2>
         <p className="mt-1 text-[13px] text-ev-muted">All time. Visits by signed-in admins aren&rsquo;t counted.</p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
           <StatCard label="Opens" value={String(visitCount)} />
           <StatCard label="Avg. time on page" value={formatDuration(timed._avg.activeMs)} />
           <StatCard
@@ -211,6 +238,46 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
           </div>
         </div>
 
+        {sections.length > 0 && (
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>By section</CardTitle>
+              <CardDescription>
+                In page order. Reached is the share of visits that got to a section; Left here is where visits ended.
+              </CardDescription>
+            </CardHeader>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-ev-panel text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">
+                    <th className="px-5 py-3 font-medium">Section</th>
+                    <th className="px-5 py-3 font-medium">Reached</th>
+                    <th className="w-[35%] px-5 py-3 font-medium">Time spent</th>
+                    <th className="px-5 py-3 font-medium">Left here</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sections.map((s) => (
+                    <tr key={s.key} className="border-b border-ev-panel last:border-0">
+                      <td className="px-5 py-3 font-medium">{sectionLabel(s.key)}</td>
+                      <td className="px-5 py-3 tabular-nums">{formatShare(s.reached, sectionVisits.length)}</td>
+                      <td className="px-5 py-3 tabular-nums">
+                        <span className="flex items-center gap-3">
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ev-fill">
+                            <span className="block h-full bg-ev-body" style={{ width: `${(s.ms / maxSectionMs) * 100}%` }} />
+                          </span>
+                          <span className="w-16 text-right">{formatDuration(s.ms)}</span>
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 tabular-nums">{s.stopped || "-"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+
         <Card className="mt-6">
           <CardHeader>
             <CardTitle>
@@ -233,6 +300,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
                     <th className="px-5 py-3 font-medium">Device</th>
                     <th className="px-5 py-3 font-medium">Time on page</th>
                     <th className="px-5 py-3 font-medium">Scrolled</th>
+                    <th className="px-5 py-3 font-medium">Left at</th>
                     <th className="px-5 py-3 font-medium">What they did</th>
                   </tr>
                 </thead>
@@ -243,6 +311,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
                       <td className="px-5 py-3.5 text-ev-body">{deviceLabel(visit.device)}</td>
                       <td className="px-5 py-3.5 tabular-nums">{formatDuration(visit.activeMs)}</td>
                       <td className="px-5 py-3.5 tabular-nums">{visit.maxScrollPct > 0 ? `${visit.maxScrollPct}%` : "-"}</td>
+                      <td className="px-5 py-3.5 text-ev-body">{visit.lastSection ? sectionLabel(visit.lastSection) : "-"}</td>
                       <td className="px-5 py-3.5">
                         <VisitActivity summary={summarizeVisit(visit.events)} />
                       </td>

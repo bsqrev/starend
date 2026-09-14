@@ -9,7 +9,7 @@ export default async function ChangePasswordPage() {
   const forced = session.user.mustChangePassword;
 
   return (
-    <div className="grid min-h-screen place-items-center bg-ev-page px-6 py-12 font-sans text-ev-fg">
+    <div className="grid min-h-screen place-items-center bg-ev-page px-4 sm:px-6 py-12 font-sans text-ev-fg">
       <div className="w-full max-w-sm">
         {!forced && (
           <Link href="/admin" className="text-[13px] text-ev-muted hover:text-ev-fg">

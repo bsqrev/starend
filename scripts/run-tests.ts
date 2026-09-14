@@ -7,8 +7,20 @@ import { tests as previewValidation } from "./tests/preview-validation.test";
 import { tests as slug } from "./tests/slug.test";
 import { tests as temporaryPassword } from "./tests/temporary-password.test";
 import { tests as analytics } from "./tests/analytics.test";
+import { tests as library } from "./tests/library.test";
+import { tests as scorecard } from "./tests/scorecard.test";
 
-const suites = { slug, headline, embedCheck, previewValidation, passwordValidation, temporaryPassword, analytics };
+const suites = {
+  slug,
+  headline,
+  embedCheck,
+  previewValidation,
+  passwordValidation,
+  temporaryPassword,
+  analytics,
+  scorecard,
+  library,
+};
 
 let failed = 0;
 let passed = 0;

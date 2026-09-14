@@ -2,6 +2,7 @@
 // dashboards. Only relative imports: this file is compiled into the plain-node
 // test build.
 import { z } from "zod";
+import { SECTION_KEYS } from "./sections";
 
 /** How often the preview page reports time on page while it's visible. */
 export const HEARTBEAT_MS = 15_000;
@@ -58,15 +59,48 @@ export const eventInputSchema = z.discriminatedUnion("type", [
   z.object({ viewId, type: z.literal("SITE_CLICK"), side: z.literal("AFTER"), data: siteClickDataSchema }),
   z.object({ viewId, type: z.literal("DIVIDER_MOVE"), data: z.object({ split: percent }) }),
   z.object({ viewId, type: z.literal("VIEWPORT_SWITCH"), data: z.object({ mode }) }),
+  z.object({ viewId, type: z.literal("SECTION_VIEW"), data: z.object({ section: z.enum(SECTION_KEYS) }) }),
+  z.object({ viewId, type: z.literal("FAQ_OPEN"), data: z.object({ question: text(160) }) }),
 ]);
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type TrackableEvent = EventInput extends infer E ? (E extends { viewId: string } ? Omit<E, "viewId"> : never) : never;
+
+const sectionMsSchema = z.partialRecord(
+  z.enum(SECTION_KEYS),
+  z.number().min(0).max(VIEW_TTL_MS).transform((value) => Math.round(value)),
+);
+export type SectionMs = z.infer<typeof sectionMsSchema>;
 
 export const pingInputSchema = z.object({
   viewId,
   activeMs: z.number().min(0).max(VIEW_TTL_MS).transform((value) => Math.round(value)),
   maxScrollPct: percent,
+  /** The section on screen when the ping was sent: where the visitor is, or where they stopped. */
+  section: z.enum(SECTION_KEYS).nullable().optional(),
+  /** Visible time per section so far. Cumulative, like activeMs. */
+  sectionMs: sectionMsSchema.optional(),
 });
+
+/** What the preview page sends to open a visit. A malformed visitor id is dropped, not rejected. */
+export const startInputSchema = z.object({
+  slug: z.string().max(80),
+  visitorId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/).optional().catch(undefined),
+});
+
+/** Keeps the larger value per section, so pings that arrive out of order never lower a total. */
+export function mergeSectionMs(existing: SectionMs, incoming: SectionMs, capMs: number): SectionMs {
+  const out: SectionMs = { ...existing };
+  for (const key of SECTION_KEYS) {
+    const next = Math.min(incoming[key] ?? 0, capMs);
+    if (next > (out[key] ?? 0)) out[key] = next;
+  }
+  return out;
+}
+
+export function parseSectionMs(value: unknown): SectionMs {
+  const parsed = sectionMsSchema.safeParse(value);
+  return parsed.success ? parsed.data : {};
+}
 
 export const RANGES = [
   { key: "7d", label: "7 days", days: 7 },
@@ -146,4 +180,39 @@ export function topClicks(clicks: Pick<SiteClickData, "label" | "tag" | "href" |
     else counts.set(key, { label, href: click.href, path: click.path, count: 1 });
   }
   return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, limit);
+}
+
+export type Heat = "hot" | "warm" | "cold" | "unopened";
+
+export type LeadTotals = {
+  visits: number;
+  /** Visits coming back from a browser that opened the link before. */
+  returningVisits: number;
+  activeMs: number;
+  maxScrollPct: number;
+  ctaClicks: number;
+  /** Clicks into either live site, plus exact clicks on our rebuild. */
+  siteInteractions: number;
+};
+
+export const HOT_ACTIVE_MS = 3 * 60_000;
+export const HOT_RETURNING_ACTIVE_MS = 2 * 60_000;
+export const WARM_ACTIVE_MS = 45_000;
+
+/** How interested a lead is. The rules are few on purpose, so the reason explains the level completely. */
+export function heatOf(t: LeadTotals): { heat: Heat; reason: string } {
+  if (t.visits === 0) return { heat: "unopened", reason: "Not opened yet" };
+  const time = formatDuration(t.activeMs);
+
+  if (t.ctaClicks > 0) return { heat: "hot", reason: t.ctaClicks > 1 ? `Clicked Book ${t.ctaClicks} times` : "Clicked Book" };
+  if (t.returningVisits > 0 && t.activeMs >= HOT_RETURNING_ACTIVE_MS) {
+    return { heat: "hot", reason: `Came back, ${time} on the page` };
+  }
+  if (t.activeMs >= HOT_ACTIVE_MS) return { heat: "hot", reason: `${time} on the page` };
+
+  if (t.siteInteractions > 0) return { heat: "warm", reason: "Clicked around inside the sites" };
+  if (t.activeMs >= WARM_ACTIVE_MS) return { heat: "warm", reason: `${time} on the page` };
+  if (t.maxScrollPct >= 60) return { heat: "warm", reason: `Scrolled ${t.maxScrollPct}% of the page` };
+
+  return { heat: "cold", reason: t.activeMs >= 1000 ? `Opened, left after ${time}` : "Opened, left right away" };
 }
