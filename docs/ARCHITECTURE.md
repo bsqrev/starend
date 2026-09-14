@@ -99,8 +99,8 @@ Each section is hidden while it has nothing to show:
 | `cta` | Book a call, plus a sticky bar on phones | Lead |
 
 Library entries with `sample: true` are filler: `visibleLibrary()` keeps them in the admin draft
-view (tagged SAMPLE) and drops them from public pages. The page opens on the side-by-side, and
-there is no text below the final call to action. The page uses the `bsq-*` palette from
+view (tagged SAMPLE) and drops them from public pages. The side-by-side box is the first thing on
+the page (no header or heading above it), and there is no text below the final call to action. The page uses the `bsq-*` palette from
 careers.bsq.agency.
 
 ## Embed check
