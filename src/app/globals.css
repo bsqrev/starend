@@ -26,6 +26,12 @@ html.bsq-scroll-lock body {
   overscroll-behavior: none;
 }
 
+/* Set while the full preview of the rebuild is open: the page underneath doesn't scroll. */
+html.bsq-overlay-open,
+html.bsq-overlay-open body {
+  overflow: hidden;
+}
+
 /* Keep room for the scrollbar, so locking page scroll doesn't shift the layout where scrollbars take space. */
 html:has(.bsq-page) {
   scrollbar-gutter: stable;
