@@ -9,7 +9,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-disp
 const body = Public_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "Brandsquare · Redesign previews",
+  title: "Brandsquare Agency",
   // Nothing in this app should be indexed: the portal is private and previews are
   // shared by link only.
   robots: { index: false, follow: false },
