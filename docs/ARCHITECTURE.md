@@ -34,9 +34,16 @@ lead never needs a deploy.
 - **Preview**: one per lead. `slug` (unique, public URL), `company`, `contactName`,
   `currentUrl` (their site, left), `rebuildUrl` (our Vercel build, right),
   `beforeKind` LIVE | IMAGE with `beforeImageUrl`, embed-check results,
-  `headline`, `lede`, `findings` (JSON array of `{ metric, label, detail }`),
+  `headline`, `lede`, `scorecard` (JSON `{ label, theirs, ours, better }[]`) with `scorecardNote`,
+  `findings` (JSON array of `{ metric, label, detail }`), `brand` (JSON palette and type for both sites),
   `turnaround`, `calLink`, `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
-- **PreviewView**: one row per open of a published preview: time, referer, user agent.
+- **PreviewView**: one row per open of a published preview (a visit): time, referer, user agent,
+  device, `activeMs`, `maxScrollPct`, `lastSeenAt`, anonymous `visitorId`, `lastSection` (where
+  they stopped) and `sectionMs` (visible time per section).
+- **PreviewEvent**: what happened during a visit; see Analytics.
+- **PitchLibrary**: one row (`id = "default"`), `content` JSON validated by
+  `src/lib/validation/library.ts`: pillars, case studies, testimonials, included, process,
+  guarantee, FAQ. Until saved, pages use the sample entries in `src/lib/library-defaults.ts`.
 - **User / Session / Account / Verification**: Better Auth's tables.
 
 ## Auth
@@ -74,6 +81,27 @@ admin draft view, from a plain `PreviewModel` (`src/lib/preview-model.ts`).
   the frame is wide enough and scaled down otherwise; phone renders at 430px, true
   size, centred.
 
+## The page sections
+
+The prospect page has a fixed structure (`src/lib/sections.ts`); admins only change content.
+Each section is hidden while it has nothing to show:
+
+| Key | Section | Content from |
+|---|---|---|
+| `hero` | Intro, with the three biggest scorecard wins | Lead |
+| `compare` | Side by side | Lead |
+| `scorecard` | Their site vs the rebuild, with bars and change | Lead |
+| `findings` | Where the current site loses people | Lead |
+| `rebuild` | Why the rebuild: pillars, then brand palette and type | Library + lead |
+| `proof` | Case studies and testimonials | Library |
+| `offer` | Included, process, guarantee | Library + lead turnaround |
+| `faq` | Questions | Library |
+| `cta` | Book a call, plus a sticky bar on phones | Lead |
+
+Library entries with `sample: true` are filler: `visibleLibrary()` keeps them in the admin draft
+view (tagged SAMPLE) and drops them from public pages. The page uses the `bsq-*` palette from
+careers.bsq.agency.
+
 ## Embed check
 
 `src/lib/embed-check.ts` decides from response headers whether a site can be
@@ -93,12 +121,20 @@ visit id from `POST /api/track` and then reports:
 | "Book 15 minutes" clicks | click handler on the CTA | `PreviewEvent` CTA_CLICK |
 | Clicking into either site | focus moving into that iframe | SITE_INTERACTION with side BEFORE/AFTER |
 | Divider and Desktop/Phone | settled divider position, mode switches | DIVIDER_MOVE, VIEWPORT_SWITCH |
+| Time per section, where they stopped | the `[data-section]` block with most pixels on screen, sampled each second while visible, sent with pings | `sectionMs`, `lastSection` on the visit; SECTION_VIEW the first time each section appears |
+| FAQ | opening a question | FAQ_OPEN with the question |
+| Returning visitors | an anonymous id in the visitor's localStorage, sent when the visit opens | `visitorId` on the visit |
 | Exact clicks on **our** rebuild | `public/embed/track.js` on the rebuild posts each click to the preview page, which accepts it only from the rebuild's origin and frame | SITE_CLICK with position, page size, path, element label and link |
 
 Browsers don't let a page see inside another origin's iframe, so clicks on the
 **lead's own site** can't be located, only that they clicked into it. The snippet
 never reads typed values. Events are validated with zod (`src/lib/analytics.ts`),
 capped at 500 per visit, and only accepted for 24 hours after the visit opened.
+
+**Interest** (`heatOf` in `src/lib/analytics.ts`, all time per lead): **hot** = clicked Book,
+or came back with 2+ minutes in total, or 3+ minutes on the page; **warm** = clicked into a
+site, 45s+, or scrolled 60%+; **cold** = opened and left. The reason is shown next to the badge,
+and Leads and the dashboard sort hottest first.
 
 `/admin` is the dashboard (7/30 days/all time); each lead's page has its own
 analytics with a click map (desktop clicks drawn over the rebuild at 1440px).

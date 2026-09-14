@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LayoutList, type LucideIcon } from "lucide-react";
+import { BookOpen, LayoutDashboard, LayoutList, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Shared with the account menu, which lists these on phones (icons are only shown there).
@@ -10,6 +10,7 @@ export const LINKS: { href: string; label: string; icon: LucideIcon; isActive: (
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, isActive: (p) => p === "/admin" },
   // A lead's own page and the new-lead form live under /admin/previews.
   { href: "/admin/leads", label: "Leads", icon: LayoutList, isActive: (p) => p.startsWith("/admin/leads") || p.startsWith("/admin/previews") },
+  { href: "/admin/library", label: "Library", icon: BookOpen, isActive: (p) => p.startsWith("/admin/library") },
 ];
 // Admins lives in the account menu (account-menu.tsx), not the header nav.
 

@@ -9,7 +9,7 @@ export default async function LoginPage() {
   if (await getAdminSession()) redirect("/admin");
 
   return (
-    <div className="grid min-h-screen place-items-center bg-ev-page px-6 font-sans text-ev-fg">
+    <div className="grid min-h-screen place-items-center bg-ev-page px-4 sm:px-6 font-sans text-ev-fg">
       <div className="w-full max-w-sm">
         <BrandMark size={48} />
         <h1 className="mt-4 text-[26px] font-medium tracking-[-0.03em]">Brandsquare Agency</h1>

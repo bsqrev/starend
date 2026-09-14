@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { RangeTabs, StatCard, VisitActivity, deviceLabel } from "@/components/admin/analytics-bits";
+import { HeatBadge } from "@/components/admin/heat-badge";
 import { Badge } from "@/components/ui/badge";
-import { formatDuration, formatShare, parseRange, rangeStart, summarizeVisit } from "@/lib/analytics";
+import { formatDuration, formatShare, parseRange, rangeStart, summarizeVisit, type Heat } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth-guard";
+import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
 import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+const HEAT_ORDER: Record<Heat, number> = { hot: 0, warm: 1, cold: 2, unopened: 3 };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ range?: string | string[] }> }) {
   await requireAdmin();
@@ -15,7 +19,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const inViews = since ? { openedAt: { gte: since } } : {};
   const inEvents = since ? { createdAt: { gte: since } } : {};
 
-  const [leads, opens, timed, visitsByLead, timedByLead, eventsByLead, ctaVisits, recentVisits] = await Promise.all([
+  const [leads, opens, timed, visitsByLead, timedByLead, eventsByLead, ctaVisits, recentVisits, heat] = await Promise.all([
     prisma.preview.findMany({ select: { id: true, company: true, status: true }, orderBy: { company: "asc" } }),
     prisma.previewView.count({ where: inViews }),
     // Visits from before time tracking existed have 0ms; leave them out of averages.
@@ -37,6 +41,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         events: { select: { type: true, side: true } },
       },
     }),
+    // Interest is all time, whatever range is selected: a lead that was hot last month still is.
+    heatByLead(),
   ]);
 
   const countEvents = (type: string, options: { previewId?: string; side?: string } = {}) =>
@@ -61,9 +67,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ctaVisits: ctaByLead.get(lead.id) ?? 0,
       rebuildClicks: countEvents("SITE_CLICK", { previewId: lead.id }),
       theirSite: countEvents("SITE_INTERACTION", { previewId: lead.id, side: "BEFORE" }),
+      heat: leadHeatFor(heat, lead.id),
     }))
     .filter((row) => row.status === "PUBLISHED" || row.opens > 0)
-    .sort((a, b) => b.opens - a.opens || a.company.localeCompare(b.company));
+    .sort((a, b) => HEAT_ORDER[a.heat.heat] - HEAT_ORDER[b.heat.heat] || b.opens - a.opens || a.company.localeCompare(b.company));
+  const hotLeads = [...heat.values()].filter((h) => h.heat === "hot").length;
 
   return (
     <>
@@ -77,9 +85,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <RangeTabs current={range} basePath="/admin" />
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-3">
         <StatCard label="Opens" value={String(opens)} hint="Times a lead's link was opened" />
-        <StatCard label="Leads that opened" value={String(visitsByLead.length)} hint={`of ${published} published`} />
+        <StatCard label="Leads that opened" value={String(visitsByLead.length)} hint={`of ${published} published · ${hotLeads} hot`} />
         <StatCard
           label="Visits that clicked Book"
           value={String(ctaVisits.length)}
@@ -97,11 +105,41 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             No published leads yet. <Link href="/admin/leads" className="underline underline-offset-2">Go to Leads</Link>
           </p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-[8px] border border-ev-panel bg-ev-surface">
+          <>
+          {/* Phones: cards instead of a table that scrolls sideways. */}
+          <ul className="mt-3 space-y-3 md:hidden">
+            {rows.map((row) => (
+              <li key={row.id}>
+                <Link href={`/admin/previews/${row.id}#analytics`} className="block rounded-[8px] border border-ev-panel bg-ev-surface p-4 active:bg-ev-hover">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[15px] font-medium">{row.company}</span>
+                    <HeatBadge heat={row.heat.heat} reason={row.heat.reason} />
+                  </div>
+                  {row.heat.heat !== "unopened" && <p className="mt-1 text-[12.5px] text-ev-muted">{row.heat.reason}</p>}
+                  <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-ev-panel pt-3 text-[12.5px]">
+                    <div>
+                      <dt className="text-ev-muted">Opens</dt>
+                      <dd className="mt-0.5 tabular-nums">{row.opens}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-ev-muted">Avg. time</dt>
+                      <dd className="mt-0.5 tabular-nums">{formatDuration(row.avgMs)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-ev-muted">Clicked Book</dt>
+                      <dd className="mt-0.5 tabular-nums">{row.ctaVisits}</dd>
+                    </div>
+                  </dl>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 hidden overflow-x-auto rounded-[8px] border border-ev-panel bg-ev-surface md:block">
             <table className="w-full min-w-[820px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-ev-panel text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">
                   <th className="px-5 py-3 font-medium">Lead</th>
+                  <th className="px-5 py-3 font-medium">Interest</th>
                   <th className="px-5 py-3 font-medium">Opens</th>
                   <th className="px-5 py-3 font-medium">Last opened</th>
                   <th className="px-5 py-3 font-medium">Avg. time</th>
@@ -123,6 +161,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                         </Badge>
                       )}
                     </td>
+                    <td className="px-5 py-3.5">
+                      <HeatBadge heat={row.heat.heat} reason={row.heat.reason} />
+                    </td>
                     <td className="px-5 py-3.5 tabular-nums">{row.opens}</td>
                     <td className="px-5 py-3.5 text-ev-body">{formatDateTime(row.lastOpened)}</td>
                     <td className="px-5 py-3.5 tabular-nums">{formatDuration(row.avgMs)}</td>
@@ -136,6 +177,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

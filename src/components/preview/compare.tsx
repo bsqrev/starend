@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronsLeftRight, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
 import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
 import { useTrack } from "./tracker";
@@ -9,22 +10,29 @@ type Props = { before: Side; after: Side; domain: string };
 
 const RENDER_WIDTHS = { desktop: 1440, phone: 430 } as const;
 type WidthKey = keyof typeof RENDER_WIDTHS;
+const WIDTH_ICONS = { desktop: Monitor, phone: Smartphone } as const;
 
 /** Clicking around inside one site counts as one interaction per this window. */
 const INTERACTION_GAP_MS = 5000;
 /** The divider is recorded where it ends up, once it has stopped moving. */
 const DIVIDER_SETTLE_MS = 800;
+/** Below this the 1440px desktop render would shrink to about a quarter, so phones start in phone view. */
+const PHONE_QUERY = "(max-width: 767px)";
 
 export default function Compare({ before, after, domain }: Props) {
   const track = useTrack();
   const frameRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const beforeFrameRef = useRef<HTMLIFrameElement>(null);
   const afterFrameRef = useRef<HTMLIFrameElement>(null);
   const [split, setSplit] = useState(50);
   const [widthKey, setWidthKey] = useState<WidthKey>("desktop");
-  const [viewportWidth, setViewportWidth] = useState(0);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
 
   // Latest values for listeners that are registered once.
   const splitRef = useRef(split);
@@ -40,31 +48,61 @@ export default function Compare({ before, after, domain }: Props) {
   /*
    * Live sites never scale up; an enlarged iframe is blurry. Desktop renders
    * 1:1 when the frame is at least 1440px wide and shrinks the 1440px layout
-   * to fit otherwise. Phone renders at true size, centred.
+   * to fit otherwise. Phone renders at true size, centred (scaled down only on
+   * screens narrower than 430px).
    */
   const baseWidth = RENDER_WIDTHS[widthKey];
-  const scale = viewportWidth ? Math.min(1, viewportWidth / baseWidth) : 1;
-  const renderWidth = widthKey === "desktop" ? Math.max(baseWidth, viewportWidth) : baseWidth;
-  const offsetX = Math.max(0, (viewportWidth - renderWidth * scale) / 2);
+  const scale = viewport.width ? Math.min(1, viewport.width / baseWidth) : 1;
+  const renderWidth = widthKey === "desktop" ? Math.max(baseWidth, viewport.width) : baseWidth;
+  const offsetX = Math.max(0, (viewport.width - renderWidth * scale) / 2);
 
+  useEffect(() => {
+    if (window.matchMedia(PHONE_QUERY).matches) setWidthKey("phone");
+    setCanFullscreen(Boolean(document.fullscreenEnabled));
+    const onChange = () => setFullscreen(document.fullscreenElement === frameRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  // Width and height both matter: rotation, full screen and resizes change the iframe size.
   useEffect(() => {
     const el = viewportRef.current;
-    if (!hasLive || !el) return;
-    const observer = new ResizeObserver(() => setViewportWidth(el.clientWidth));
+    if (!el) return;
+    const observer = new ResizeObserver(() => setViewport({ width: el.clientWidth, height: el.clientHeight }));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasLive]);
+  }, []);
 
-  // Divider: one event per settled position.
+  // A first-visit nudge: the divider sways once so it's obvious it moves.
+  useEffect(() => {
+    if (touched || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const timeout = window.setTimeout(() => {
+      const start = performance.now();
+      const duration = 1600;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        setSplit(50 + Math.sin(t * Math.PI * 2) * 12 * (1 - t));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    }, 1400);
+    return () => {
+      window.clearTimeout(timeout);
+      cancelAnimationFrame(frame);
+    };
+  }, [touched]);
+
+  // Divider: one event per settled position the visitor chose (the nudge isn't recorded).
   const recordedSplitRef = useRef(50);
   useEffect(() => {
-    if (dragging || split === recordedSplitRef.current) return;
+    if (!touched || dragging || split === recordedSplitRef.current) return;
     const timer = window.setTimeout(() => {
       recordedSplitRef.current = split;
       track({ type: "DIVIDER_MOVE", data: { split } });
     }, DIVIDER_SETTLE_MS);
     return () => window.clearTimeout(timer);
-  }, [split, dragging, track]);
+  }, [split, dragging, touched, track]);
 
   // Clicking into a site moves focus into its iframe. That's all a browser
   // reveals about the lead's own site; our rebuild reports details itself.
@@ -121,7 +159,7 @@ export default function Compare({ before, after, domain }: Props) {
   }, [afterUrl, track]);
 
   const pctFrom = useCallback((clientX: number) => {
-    const rect = frameRef.current?.getBoundingClientRect();
+    const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return 50;
     return Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
   }, []);
@@ -129,6 +167,7 @@ export default function Compare({ before, after, domain }: Props) {
   const onPointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    setTouched(true);
     setDragging(true);
     setSplit(pctFrom(e.clientX));
   };
@@ -142,12 +181,16 @@ export default function Compare({ before, after, domain }: Props) {
     }
   };
 
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void frameRef.current?.requestFullscreen();
+  };
+
   const renderSide = (side: Side, alt: string, ref: React.RefObject<HTMLIFrameElement | null>) => {
     if (side.kind === "image") {
       // eslint-disable-next-line @next/next/no-img-element
       return <img src={side.src} alt={alt} className="block w-full" draggable={false} />;
     }
-    const height = viewportRef.current?.clientHeight ?? 600;
     return (
       <iframe
         ref={ref}
@@ -157,7 +200,7 @@ export default function Compare({ before, after, domain }: Props) {
         className={`block origin-top-left border-0 bg-white ${dragging ? "pointer-events-none" : ""}`}
         style={{
           width: renderWidth,
-          height: height / scale,
+          height: (viewport.height || 600) / scale,
           marginLeft: offsetX,
           transform: scale < 1 ? `scale(${scale})` : undefined,
         }}
@@ -172,85 +215,117 @@ export default function Compare({ before, after, domain }: Props) {
     <>
       <div
         ref={frameRef}
-        className={`relative border border-rule bg-white shadow-[0_30px_60px_-40px_rgba(21,32,28,0.55)] ${
-          dragging ? "cursor-ew-resize select-none" : ""
-        }`}
+        className={`flex flex-col overflow-hidden border border-bsq-line bg-bsq-panel shadow-[0_40px_100px_-24px_rgba(0,0,0,0.72)] ${
+          fullscreen ? "h-screen" : "rounded-[8px]"
+        } ${dragging ? "cursor-ew-resize select-none" : ""}`}
       >
-        <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-sm bg-ink/85 px-2 py-1 font-display text-xs font-semibold text-paper">
-          Your site today
-        </span>
-        <span className="pointer-events-none absolute right-3 top-3 z-20 rounded-sm bg-gold px-2 py-1 font-display text-xs font-semibold text-[#1a1405]">
-          What we&rsquo;d build
-        </span>
+        {/* The stage holds both sites and the divider; the controls sit below it, so the handle never covers them. */}
+        <div ref={stageRef} className={`relative ${fullscreen ? "min-h-0 flex-1" : ""}`}>
+          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2 py-1 text-[11.5px] font-medium text-bsq-heading backdrop-blur sm:left-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
+            Your site today
+          </span>
+          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-[4px] bg-bsq-accent px-2 py-1 text-[11.5px] font-semibold text-bsq-on-accent sm:right-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
+            The rebuild
+          </span>
 
-        <div
-          ref={viewportRef}
-          className={`relative h-[75vh] min-h-[420px] bg-[#f4f4f2] ${
-            scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"
-          }`}
-        >
-          <div className="relative w-full">
-            <div>{renderSide(before, "Current website", beforeFrameRef)}</div>
-            {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
-            <div className="split-after absolute inset-0 bg-[#f4f4f2]" style={{ ["--split" as string]: `${split}%` }}>
-              {renderSide(after, "Proposed redesign", afterFrameRef)}
+          <div
+            ref={viewportRef}
+            className={`relative bg-[#161817] ${
+              // svh: the height with the phone's browser bars showing, so the frame never hides behind them.
+              fullscreen ? "h-full" : "h-[72vh] min-h-[min(420px,85vh)] supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)]"
+            } ${scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"}`}
+          >
+            <div className="relative w-full">
+              <div>{renderSide(before, "Current website", beforeFrameRef)}</div>
+              {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
+              <div className="split-after absolute inset-0 bg-[#161817]" style={{ ["--split" as string]: `${split}%` }}>
+                {renderSide(after, "Proposed redesign", afterFrameRef)}
+              </div>
             </div>
+          </div>
+
+          {/* Only the divider drags; both sites stay interactive. Wide enough for a thumb. */}
+          <div
+            className="absolute inset-y-0 z-40 w-11 -translate-x-1/2 cursor-ew-resize touch-none"
+            style={{ left: `${split}%` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          >
+            <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-px bg-bsq-accent shadow-[0_0_24px_rgba(122,231,207,0.6)]" />
+            <span
+              className={`absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-bsq-accent text-bsq-on-accent ${
+                touched ? "" : "bsq-pulse"
+              }`}
+            >
+              <ChevronsLeftRight className="h-5 w-5" aria-hidden />
+            </span>
+            {!touched && (
+              <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-bsq-page/90 px-2.5 py-1 text-[12px] font-medium text-bsq-heading">
+                Drag to compare
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Only the divider drags; both sites stay interactive. */}
-        <div
-          className="absolute inset-y-0 z-40 w-6 -translate-x-3 cursor-ew-resize touch-none"
-          style={{ left: `${split}%` }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        >
-          <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-px bg-ink" />
-          <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-paper font-display text-sm font-extrabold">
-            ◀▶
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 border-t border-rule px-4 py-2.5 text-sm text-moss">
-          <label htmlFor="compare">Compare</label>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bsq-line bg-bsq-page px-3 py-2.5 text-sm text-bsq-body sm:px-4">
+          <label htmlFor="compare" className="sr-only text-[13px] sm:not-sr-only">
+            Compare
+          </label>
           <input
             id="compare"
             type="range"
             min={0}
             max={100}
-            value={split}
-            onChange={(e) => setSplit(Number(e.target.value))}
-            className="min-w-36 flex-1 accent-ink"
+            value={Math.round(split)}
+            onChange={(e) => {
+              setTouched(true);
+              setSplit(Number(e.target.value));
+            }}
+            className="h-8 w-full cursor-pointer accent-[#7ae7cf] sm:w-auto sm:min-w-32 sm:flex-1"
             aria-label="Reveal the redesign from left to right"
           />
           {hasLive && (
-            <span className="flex gap-1.5">
-              {(Object.keys(RENDER_WIDTHS) as WidthKey[]).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => {
-                    if (k === widthKey) return;
-                    setWidthKey(k);
-                    track({ type: "VIEWPORT_SWITCH", data: { mode: k } });
-                  }}
-                  aria-pressed={widthKey === k}
-                  className={`rounded-sm border px-3 py-1 text-[13px] capitalize ${
-                    widthKey === k ? "border-ink bg-ink text-paper" : "border-rule text-moss"
-                  }`}
-                >
-                  {k}
-                </button>
-              ))}
+            <span className="flex rounded-[6px] border border-bsq-line p-0.5">
+              {(Object.keys(RENDER_WIDTHS) as WidthKey[]).map((k) => {
+                const Icon = WIDTH_ICONS[k];
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      if (k === widthKey) return;
+                      setWidthKey(k);
+                      track({ type: "VIEWPORT_SWITCH", data: { mode: k } });
+                    }}
+                    aria-pressed={widthKey === k}
+                    className={`flex min-h-9 items-center gap-1.5 rounded-[4px] px-3 text-[13px] capitalize transition-colors ${
+                      widthKey === k ? "bg-bsq-heading text-bsq-page" : "text-bsq-body hover:text-bsq-heading"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden />
+                    {k}
+                  </button>
+                );
+              })}
             </span>
+          )}
+          {canFullscreen && (
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+              className="ml-auto grid h-10 w-10 place-items-center rounded-[6px] border border-bsq-line text-bsq-body transition-colors hover:border-bsq-line-strong hover:text-bsq-heading sm:ml-0"
+            >
+              {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
           )}
         </div>
       </div>
-      <p className="mt-2.5 text-sm text-moss">
-        Drag the divider, or use the slider.
-        {after.kind === "live" && " Both sides are live: scroll them, click around, try them."} Left is {domain}
+      <p className="mt-3 px-1 text-[13.5px] leading-relaxed text-bsq-body sm:text-[14px]">
+        Drag the divider or use the slider.
+        {after.kind === "live" && " Both sides are live: scroll them, click around, try the forms."} Left is {domain}
         {before.kind === "live" ? ", loading live right now." : " as captured this week."}
       </p>
     </>

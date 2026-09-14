@@ -10,7 +10,7 @@ export default async function PortalLayout({ children }: { children: React.React
   return (
     <div className="min-h-screen bg-ev-page font-sans text-ev-fg">
       <header className="border-b border-ev-panel bg-ev-surface">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6">
           <div className="flex items-center gap-5">
             <Link href="/admin" className="flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ev-fg/20">
               <BrandMark size={32} />
@@ -22,7 +22,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <AccountMenu email={session.user.email} />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   );
 }

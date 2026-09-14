@@ -122,8 +122,14 @@ model Preview {
   /// May contain <em>…</em>; everything else is escaped when rendered.
   headline   String @default("")
   lede       String @default("")
+  /// Array of { label, theirs, ours, better } measured on both sites, validated by src/lib/validation/preview.ts.
+  scorecard     Json   @default("[]")
+  /// When and how the scorecard was measured, shown under it.
+  scorecardNote String @default("")
   /// Array of { metric, label, detail }, validated by src/lib/validation/preview.ts.
   findings   Json   @default("[]")
+  /// { theirColors, ourColors, theirFont, ourFont, note }, validated by src/lib/validation/preview.ts.
+  brand      Json   @default("{}")
   turnaround String @default("three weeks")
   calLink    String @default("https://cal.com/brandsquare/15min")
 
@@ -157,9 +163,16 @@ model PreviewView {
   /// Deepest scroll position reached on the preview page, 0–100.
   maxScrollPct Int       @default(0)
   lastSeenAt   DateTime?
+  /// Anonymous id kept in the visitor's browser, so a lead coming back shows as returning. null for visits before it existed.
+  visitorId    String?
+  /// Section on screen at the last ping: where the visitor stopped. Keys from src/lib/sections.ts.
+  lastSection  String?
+  /// Visible milliseconds per section key.
+  sectionMs    Json      @default("{}")
   events       PreviewEvent[]
 
   @@index([previewId, openedAt])
+  @@index([previewId, visitorId])
   @@map("preview_views")
 }
 
@@ -174,6 +187,10 @@ enum PreviewEventType {
   DIVIDER_MOVE
   /// Switched between Desktop and Phone.
   VIEWPORT_SWITCH
+  /// A page section came on screen for the first time in the visit.
+  SECTION_VIEW
+  /// Opened a question in the FAQ.
+  FAQ_OPEN
 }
 
 enum CompareSide {
@@ -196,4 +213,16 @@ model PreviewEvent {
   @@index([previewId, type, createdAt])
   @@index([viewId])
   @@map("preview_events")
+}
+
+/// The shared pitch library (pillars, proof, offer, FAQ). A single row with id "default";
+/// `content` is validated by src/lib/validation/library.ts. Until it's saved once, pages
+/// use the sample entries in src/lib/library-defaults.ts.
+model PitchLibrary {
+  id          String   @id @default("default")
+  content     Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("pitch_library")
 }

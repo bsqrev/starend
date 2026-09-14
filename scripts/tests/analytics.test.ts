@@ -4,12 +4,17 @@ import {
   eventInputSchema,
   formatDuration,
   formatShare,
+  heatOf,
+  mergeSectionMs,
   parseRange,
+  parseSectionMs,
   pingInputSchema,
   rangeStart,
   snippetClickSchema,
+  startInputSchema,
   summarizeVisit,
   topClicks,
+  type LeadTotals,
 } from "../../src/lib/analytics";
 
 const VIEW = "cmabc123def456ghi789";
@@ -120,5 +125,42 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(formatDuration(4_000_000), "1h 6m");
     assert.equal(formatShare(1, 4), "25%");
     assert.equal(formatShare(0, 0), "-");
+  }],
+  ["accepts section views and FAQ opens, and only known sections", () => {
+    assert.ok(eventInputSchema.safeParse({ viewId: VIEW, type: "SECTION_VIEW", data: { section: "scorecard" } }).success);
+    assert.equal(eventInputSchema.safeParse({ viewId: VIEW, type: "SECTION_VIEW", data: { section: "pricing" } }).success, false);
+    const faq = eventInputSchema.parse({ viewId: VIEW, type: "FAQ_OPEN", data: { question: "  Do we have to change hosts?  " } });
+    assert.deepEqual(faq.data, { question: "Do we have to change hosts?" });
+  }],
+  ["pings can carry the current section and time per section", () => {
+    const parsed = pingInputSchema.parse({ viewId: VIEW, activeMs: 30_000, maxScrollPct: 40, section: "compare", sectionMs: { hero: 12_000.4, compare: 18_000 } });
+    assert.equal(parsed.section, "compare");
+    assert.deepEqual(parsed.sectionMs, { hero: 12_000, compare: 18_000 });
+    assert.equal(pingInputSchema.safeParse({ viewId: VIEW, activeMs: 1, maxScrollPct: 1, sectionMs: { pricing: 5 } }).success, false);
+  }],
+  ["merging section time keeps the larger value and applies the cap", () => {
+    assert.deepEqual(mergeSectionMs({ hero: 20_000, faq: 5_000 }, { hero: 12_000, compare: 900_000 }, 60_000), {
+      hero: 20_000,
+      faq: 5_000,
+      compare: 60_000,
+    });
+    assert.deepEqual(parseSectionMs({ hero: "a lot" }), {});
+  }],
+  ["a malformed visitor id is dropped, not rejected", () => {
+    assert.deepEqual(startInputSchema.parse({ slug: "guymullerlaw", visitorId: "<script>" }), { slug: "guymullerlaw", visitorId: undefined });
+    assert.equal(startInputSchema.parse({ slug: "guymullerlaw", visitorId: "3f2a9c1e-4b7d-4e8f-9a0b-1c2d3e4f5a6b" }).visitorId, "3f2a9c1e-4b7d-4e8f-9a0b-1c2d3e4f5a6b");
+  }],
+  ["rates interest from visits", () => {
+    const none: LeadTotals = { visits: 0, returningVisits: 0, activeMs: 0, maxScrollPct: 0, ctaClicks: 0, siteInteractions: 0 };
+    const opened = (over: Partial<LeadTotals>): LeadTotals => ({ ...none, visits: 1, ...over });
+    assert.equal(heatOf(none).heat, "unopened");
+    assert.deepEqual(heatOf(opened({ activeMs: 5_000, ctaClicks: 1 })), { heat: "hot", reason: "Clicked Book" });
+    assert.equal(heatOf(opened({ visits: 2, returningVisits: 1, activeMs: 130_000 })).heat, "hot");
+    assert.equal(heatOf(opened({ activeMs: 200_000 })).heat, "hot");
+    assert.equal(heatOf(opened({ activeMs: 130_000 })).heat, "warm");
+    assert.equal(heatOf(opened({ activeMs: 10_000, siteInteractions: 1 })).heat, "warm");
+    assert.equal(heatOf(opened({ activeMs: 10_000, maxScrollPct: 70 })).heat, "warm");
+    assert.deepEqual(heatOf(opened({ activeMs: 8_000 })), { heat: "cold", reason: "Opened, left after 8s" });
+    assert.deepEqual(heatOf(opened({ activeMs: 0 })), { heat: "cold", reason: "Opened, left right away" });
   }],
 ];

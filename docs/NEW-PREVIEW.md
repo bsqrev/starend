@@ -89,6 +89,14 @@ grep -oE '(&copy;|©)[^<]{0,40}' /tmp/site.html          # footer year
 Four findings work best (up to six). Each has a **number**, **what it measures**, and
 one or two sentences of **detail** specific to their site.
 
+**Scorecard:** run [PageSpeed Insights](https://pagespeed.web.dev/) (mobile) on **their site and
+our rebuild, the same day**. **Standard rows** in the Scorecard card adds the usual metrics; copy
+the numbers in and say how you measured, e.g. "PageSpeed Insights, mobile, 14 Sep 2026". Each row
+says who wins. If their site wins a row, fix the rebuild or delete the row.
+
+**Brand:** sample their main colours from the live site (DevTools or a colour picker) and list
+their typefaces. Do the same for the rebuild. Leave it empty if the difference isn't obvious.
+
 **Headline:** wrap the second half in `<em>…</em>` to mute it. It has to be true
 too. Don't call a strong site weak.
 
@@ -100,7 +108,8 @@ counted). Check:
 - [ ] Left is their site, right is our rebuild, both scroll and click
 - [ ] The divider and slider work; Desktop and Phone views are sharp
 - [ ] "Prepared for {contact} at {company}" is right
-- [ ] Headline, intro and findings read correctly
+- [ ] Headline, intro, scorecard and findings read correctly
+- [ ] Anything tagged **SAMPLE** is filler from **Library**; it won't show on the live link
 - [ ] "Book 15 minutes" opens the right booking link
 
 ## Step 5: Publish and send
@@ -116,7 +125,12 @@ change the link after sending it; the old one stops working.
 
 The **Dashboard** and the lead's **Analytics** section show when the prospect opened
 the link, how long they stayed, whether they clicked **Book 15 minutes**, and where
-they clicked on our rebuild. Follow up within the hour of the first open.
+they clicked on our rebuild. **Leads** sorts by interest (Hot, Warm, Cold, Not opened) with the
+reason beside each badge, and the lead's page shows time per section and where each visit stopped.
+
+- **Hot**: follow up the same day.
+- **Warm**: follow up within a day, mentioning what they looked at.
+- **Cold or not opened** after two days: a short nudge with the link again.
 
 ---
 
@@ -128,4 +142,5 @@ they clicked on our rebuild. Follow up within the hour of the first open.
 | "That slug is already used" | Another preview has that link; add something, e.g. `guymullerlaw-tx` |
 | "Add a headline before publishing" | Publishing needs a headline |
 | Link shows "not found" | The preview is still a draft, or the link was changed |
+| Proof, offer or FAQ missing on the live link | Those entries are still marked Sample in **Library** |
 | Opens stay at 0 after you open it | You're signed in, and admin visits aren't counted. Try a private window |

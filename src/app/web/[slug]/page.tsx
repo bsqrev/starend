@@ -1,7 +1,8 @@
 import { cache } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import PreviewPage from "@/components/preview/preview-page";
+import { getLibrary } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
 import { toPreviewModel } from "@/lib/preview-model";
 import { isValidSlug } from "@/lib/slug";
@@ -10,6 +11,9 @@ import { isValidSlug } from "@/lib/slug";
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
+
+// Phone browsers tint their toolbar to match the dark page.
+export const viewport: Viewport = { themeColor: "#0a0a0a" };
 
 const getPublishedPreview = cache(async (slug: string) => {
   if (!isValidSlug(slug)) return null;
@@ -32,5 +36,6 @@ export default async function PublicPreviewPage({ params }: Params) {
   const preview = await getPublishedPreview(slug);
   if (!preview) notFound();
 
-  return <PreviewPage model={toPreviewModel(preview)} track />;
+  const library = await getLibrary();
+  return <PreviewPage model={toPreviewModel(preview, library, { showSamples: false })} track />;
 }

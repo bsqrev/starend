@@ -30,7 +30,46 @@ export default async function AdminsPage() {
         password to sign in with, and choose their own right after.
       </p>
 
-      <div className="mt-8 overflow-x-auto rounded-[8px] border border-ev-panel bg-ev-surface">
+      <ul className="mt-6 space-y-3 md:hidden">
+        {admins.map((admin) => {
+          const isSelf = admin.id === session.user.id;
+          return (
+            <li key={admin.id} className="rounded-[8px] border border-ev-panel bg-ev-surface p-4 text-[13px]">
+              <div className="flex flex-wrap items-center gap-2 font-medium">
+                <span className="break-all">{admin.email}</span>
+                {isSelf && <Badge variant="neutral">You</Badge>}
+              </div>
+              {admin.name && admin.name !== admin.email.split("@")[0] && <div className="text-ev-muted">{admin.name}</div>}
+              <div className="mt-3">
+                <Badge variant={admin.mustChangePassword ? "emphasis" : "neutral"}>
+                  {admin.mustChangePassword ? "Temporary password, not chosen yet" : "Password chosen"}
+                </Badge>
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-ev-panel pt-3 text-[12.5px]">
+                <div>
+                  <dt className="text-ev-muted">Last session</dt>
+                  <dd className="mt-0.5">{formatDateTime(admin.sessions[0]?.updatedAt)}</dd>
+                </div>
+                <div>
+                  <dt className="text-ev-muted">Added</dt>
+                  <dd className="mt-0.5">{formatDateTime(admin.createdAt)}</dd>
+                </div>
+              </dl>
+              <div className="mt-3">
+                {isSelf ? (
+                  <Link href="/admin/change-password" className="text-ev-muted underline underline-offset-2 hover:text-ev-fg">
+                    Change password
+                  </Link>
+                ) : (
+                  <ResetPasswordButton userId={admin.id} email={admin.email} />
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-8 hidden overflow-x-auto rounded-[8px] border border-ev-panel bg-ev-surface md:block">
         <table className="w-full min-w-[720px] text-left text-[13px]">
           <thead>
             <tr className="border-b border-ev-panel text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">
