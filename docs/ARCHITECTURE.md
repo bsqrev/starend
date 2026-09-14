@@ -88,7 +88,7 @@ Each section is hidden while it has nothing to show:
 
 | Key | Section | Content from |
 |---|---|---|
-| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens) | Lead |
+| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens). With the mouse over the sites, the wheel scrolls the site under it and the page stays put | Lead |
 | `hero` | Intro, with the three biggest scorecard wins | Lead |
 | `scorecard` | Their site vs the rebuild, with bars and change | Lead |
 | `findings` | Where the current site loses people | Lead |
