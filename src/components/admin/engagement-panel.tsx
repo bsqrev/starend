@@ -48,7 +48,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 export function EngagementSummary({ totals, lastSeenAt }: { totals: EngagementTotals; lastSeenAt: Date | null }) {
   const avg = totals.visits ? totals.activeMs / totals.visits : 0;
   return (
-    <div className="grid grid-cols-2 gap-6 rounded-[8px] border border-ev-panel bg-ev-surface px-5 py-5 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-5 rounded-[8px] border border-ev-panel bg-ev-surface px-4 py-5 sm:grid-cols-3 sm:gap-6 sm:px-5 lg:grid-cols-6">
       <Stat label="Visits" value={totals.visits} />
       <Stat label="Devices" value={totals.visitors} />
       <Stat label="Total time" value={formatDuration(totals.activeMs)} />
@@ -147,16 +147,16 @@ export function VisitLog({ visits, total }: { visits: VisitWithEvents[]; total: 
                 <li key={visit.id} className="border-t border-ev-panel first:border-0">
                   <details className="group">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 px-5 py-3 text-[13px] hover:bg-ev-hover [&::-webkit-details-marker]:hidden">
-                      <span className="w-40 font-medium">{formatDateTime(visit.startedAt)}</span>
-                      <span className="flex w-24 items-center gap-1.5 capitalize text-ev-body">
+                      <span className="font-medium sm:w-40">{formatDateTime(visit.startedAt)}</span>
+                      <span className="flex items-center gap-1.5 capitalize text-ev-body sm:w-24">
                         <Icon className="h-3.5 w-3.5" aria-hidden /> {device}
                       </span>
                       {legacy ? (
                         <span className="text-ev-muted">Opened (before detailed tracking)</span>
                       ) : (
                         <>
-                          <span className="w-20 tabular-nums">{formatDuration(visit.activeMs)}</span>
-                          <span className="w-24 tabular-nums text-ev-body">{visit.maxScroll}% scrolled</span>
+                          <span className="tabular-nums sm:w-20">{formatDuration(visit.activeMs)}</span>
+                          <span className="tabular-nums text-ev-body sm:w-24">{visit.maxScroll}% scrolled</span>
                           <span className="text-ev-body">
                             Left at <b className="font-medium text-ev-fg">{visit.lastSection ? sectionLabel(visit.lastSection) : "—"}</b>
                           </span>

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import PreviewPage from "@/components/preview/preview-page";
 import { getLibrary } from "@/lib/library.server";
@@ -11,6 +11,9 @@ import { isValidSlug } from "@/lib/slug";
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
+
+// Phone browsers tint their toolbar to match the dark page.
+export const viewport: Viewport = { themeColor: "#0a0a0a" };
 
 const getPublishedPreview = cache(async (slug: string) => {
   if (!isValidSlug(slug)) return null;

@@ -56,7 +56,7 @@ export default function ResetPasswordButton({ userId, email }: { userId: string;
       )}
 
       {issued && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 px-6 text-left" onClick={close}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 px-4 text-left sm:px-6" onClick={close}>
           <div
             role="dialog"
             aria-modal="true"
@@ -71,7 +71,7 @@ export default function ResetPasswordButton({ userId, email }: { userId: string;
               Shown only once. Send it to them privately — not in a group chat. They&rsquo;ll choose their own password
               right after signing in.
             </p>
-            <div className="mt-4 flex items-stretch gap-2">
+            <div className="mt-4 flex flex-col items-stretch gap-2 min-[420px]:flex-row">
               <code className="flex flex-1 items-center break-all rounded-[3px] border border-ev-input bg-ev-subtle px-3 py-2 font-mono text-[14px] text-ev-fg">
                 {issued.password}
               </code>

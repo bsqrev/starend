@@ -17,9 +17,9 @@ const HEAT_ORDER: Record<Heat, number> = { hot: 0, warm: 1, cold: 2, unopened: 3
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="rounded-[8px] border border-ev-panel bg-ev-surface px-5 py-4">
+    <div className="rounded-[8px] border border-ev-panel bg-ev-surface px-4 py-3.5 sm:px-5 sm:py-4">
       <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">{label}</p>
-      <p className="mt-1.5 text-[26px] font-medium tabular-nums tracking-[-0.03em]">{value}</p>
+      <p className="mt-1.5 text-[22px] font-medium tabular-nums tracking-[-0.03em] sm:text-[26px]">{value}</p>
       {hint && <p className="mt-0.5 text-[12.5px] text-ev-muted">{hint}</p>}
     </div>
   );
@@ -68,7 +68,7 @@ export default async function AdminHome() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-4">
         <Stat label="Live previews" value={live} hint={`${previews.length - live} in draft`} />
         <Stat label="Visits · 7 days" value={week._count._all} />
         <Stat label="Time on pages · 7 days" value={formatDuration(week._sum.activeMs ?? 0)} />
@@ -81,8 +81,47 @@ export default async function AdminHome() {
           <p className="mt-1 text-[13px] text-ev-muted">Paste a lead&rsquo;s current site and our Vercel rebuild to make the first one.</p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-[8px] border border-ev-panel bg-ev-surface">
-          <table className="w-full min-w-[900px] text-left text-[13px]">
+        <>
+        <ul className="mt-6 space-y-3 md:hidden">
+          {rows.map(({ preview: p, engagement: e, heat, reason }) => (
+            <li key={p.id}>
+              <Link
+                href={`/admin/previews/${p.id}`}
+                className="block rounded-[8px] border border-ev-panel bg-ev-surface p-4 active:bg-ev-hover"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[15px] font-medium">{p.company}</p>
+                    <p className="truncate text-[12.5px] text-ev-muted">{displayDomain(p.currentUrl)}</p>
+                  </div>
+                  <Badge variant={p.status === "PUBLISHED" ? "emphasis" : "neutral"}>
+                    {p.status === "PUBLISHED" ? "Published" : "Draft"}
+                  </Badge>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <HeatBadge heat={heat} reason={reason} />
+                  {heat !== "unopened" && <span className="text-[12.5px] text-ev-muted">{reason}</span>}
+                </div>
+                <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-ev-panel pt-3 text-[12.5px]">
+                  <div>
+                    <dt className="text-ev-muted">Visits</dt>
+                    <dd className="mt-0.5 tabular-nums">{e.visits}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ev-muted">Time</dt>
+                    <dd className="mt-0.5 tabular-nums">{e.visits ? formatDuration(e.activeMs) : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ev-muted">Last seen</dt>
+                    <dd className="mt-0.5">{e.visits ? formatDateTime(e.lastSeenAt) : "—"}</dd>
+                  </div>
+                </dl>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 hidden overflow-x-auto rounded-[8px] border border-ev-panel bg-ev-surface md:block">
+          <table className="w-full min-w-[720px] text-left text-[13px]">
             <thead>
               <tr className="border-b border-ev-panel text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">
                 <th className="px-5 py-3 font-medium">Lead</th>
@@ -137,6 +176,7 @@ export default async function AdminHome() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );

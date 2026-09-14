@@ -157,8 +157,11 @@ export default function PreviewForm(props: Props) {
               Link
             </Label>
             <div className="flex items-stretch overflow-hidden rounded-[3px] border border-ev-input bg-ev-fill focus-within:border-ev-fg">
-              <span className="flex items-center whitespace-nowrap px-3 font-mono text-[12.5px] text-ev-muted">
+              <span className="hidden items-center whitespace-nowrap px-3 font-mono text-[12.5px] text-ev-muted sm:flex">
                 {props.publicBase}
+              </span>
+              <span className="flex items-center pl-3 font-mono text-[12.5px] text-ev-muted sm:hidden" title={props.publicBase}>
+                /web/
               </span>
               <Input
                 id="slug"

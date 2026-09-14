@@ -398,7 +398,8 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
 
             {model.brand && (
               <div className="mt-4 overflow-hidden rounded-[8px] border border-bsq-line">
-                <div className="grid md:grid-cols-2">
+                {/* minmax(0, …) so a long domain can't widen the column past a phone screen. */}
+                <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                   {(
                     [
                       { title: `Today · ${model.domain}`, colors: model.brand.theirColors, font: model.brand.theirFont, ours: false },
@@ -409,7 +410,9 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       key={side.title}
                       className={`p-6 sm:p-8 ${side.ours ? "bg-bsq-accent/[0.04] md:border-l md:border-bsq-line" : "border-b border-bsq-line md:border-b-0"}`}
                     >
-                      <p className={`text-[12px] font-bold uppercase tracking-[0.18em] ${side.ours ? "text-bsq-accent" : "text-bsq-body"}`}>
+                      <p
+                        className={`text-[12px] font-bold uppercase tracking-[0.18em] [overflow-wrap:anywhere] ${side.ours ? "text-bsq-accent" : "text-bsq-body"}`}
+                      >
                         {side.title}
                       </p>
                       {side.colors.length > 0 && (

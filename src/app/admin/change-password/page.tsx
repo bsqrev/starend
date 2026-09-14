@@ -9,7 +9,7 @@ export default async function ChangePasswordPage() {
   const forced = session.user.mustChangePassword;
 
   return (
-    <div className="grid min-h-screen place-items-center bg-ev-page px-6 py-12 font-sans text-ev-fg">
+    <div className="grid min-h-screen place-items-center bg-ev-page px-4 py-12 font-sans sm:px-6 text-ev-fg">
       <div className="w-full max-w-sm">
         {!forced && (
           <Link href="/admin" className="text-[13px] text-ev-muted hover:text-ev-fg">
@@ -25,7 +25,7 @@ export default async function ChangePasswordPage() {
             ? "You signed in with a temporary password. Pick your own to continue — at least 12 characters."
             : "At least 12 characters. You'll stay signed in here and be signed out everywhere else."}
         </p>
-        <div className="mt-8 rounded-[8px] border border-ev-panel bg-ev-surface p-6">
+        <div className="mt-8 rounded-[8px] border border-ev-panel bg-ev-surface p-5 sm:p-6">
           <ChangePasswordForm />
         </div>
       </div>

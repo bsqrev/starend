@@ -25,7 +25,7 @@ export default function Faq({ items, showSamples }: { items: FaqItem[]; showSamp
               <Plus className="h-4 w-4" aria-hidden />
             </span>
           </summary>
-          <p className="max-w-[70ch] whitespace-pre-line pb-6 pr-12 text-[16px] leading-relaxed text-bsq-body">{item.answer}</p>
+          <p className="max-w-[70ch] whitespace-pre-line pb-6 text-[16px] sm:pr-12 leading-relaxed text-bsq-body">{item.answer}</p>
         </details>
       ))}
     </div>

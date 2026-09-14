@@ -71,13 +71,13 @@ export default async function EditPreviewPage({ params, searchParams }: Props) {
         ← Previews
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] font-medium tracking-[-0.03em]">{preview.company}</h1>
+        <h1 className="text-[22px] font-medium tracking-[-0.03em] sm:text-[26px]">{preview.company}</h1>
         <Badge variant={published ? "emphasis" : "neutral"}>{published ? "Published" : "Draft"}</Badge>
         <HeatBadge heat={heat} reason={reason} />
         {heat !== "unopened" && <span className="text-[13px] text-ev-muted">{reason}</span>}
       </div>
 
-      <nav className="mt-6 flex gap-6 border-b border-ev-panel">
+      <nav className="mt-6 flex gap-6 overflow-x-auto border-b border-ev-panel">
         <Link href={`/admin/previews/${id}`} className={tabClass(!showEngagement)} aria-current={!showEngagement ? "page" : undefined}>
           Content
         </Link>
@@ -92,7 +92,7 @@ export default async function EditPreviewPage({ params, searchParams }: Props) {
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <PreviewForm mode="edit" id={preview.id} defaultValues={toFormValues(preview)} publicBase={`${appOrigin()}/web/`} />
 
-          <aside className="space-y-6 lg:sticky lg:top-6">
+          <aside className="order-first space-y-6 lg:sticky lg:top-6 lg:order-none">
             <StatusControls
               id={preview.id}
               published={published}

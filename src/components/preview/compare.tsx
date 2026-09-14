@@ -11,15 +11,17 @@ const RENDER_WIDTHS = { desktop: 1440, phone: 430 } as const;
 type WidthKey = keyof typeof RENDER_WIDTHS;
 const WIDTH_ICONS = { desktop: Monitor, phone: Smartphone } as const;
 
-const CONTROLS_HEIGHT = 56;
+/** Below this the 1440px desktop layout would shrink to about a quarter, so phones start in phone view. */
+const PHONE_QUERY = "(max-width: 767px)";
 
 export default function Compare({ before, after, domain }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const splitRef = useRef(50);
   const [split, setSplitState] = useState(50);
   const [widthKey, setWidthKey] = useState<WidthKey>("desktop");
-  const [viewportWidth, setViewportWidth] = useState(0);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
   const [touched, setTouched] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -35,26 +37,29 @@ export default function Compare({ before, after, domain }: Props) {
   /*
    * Live sites never scale up — an enlarged iframe is blurry. Desktop renders
    * 1:1 when the frame is at least 1440px wide and shrinks the 1440px layout
-   * to fit otherwise. Phone renders at true size, centred.
+   * to fit otherwise. Phone renders at true size, centred (scaled down only on
+   * screens narrower than 430px).
    */
   const baseWidth = RENDER_WIDTHS[widthKey];
-  const scale = viewportWidth ? Math.min(1, viewportWidth / baseWidth) : 1;
-  const renderWidth = widthKey === "desktop" ? Math.max(baseWidth, viewportWidth) : baseWidth;
-  const offsetX = Math.max(0, (viewportWidth - renderWidth * scale) / 2);
+  const scale = viewport.width ? Math.min(1, viewport.width / baseWidth) : 1;
+  const renderWidth = widthKey === "desktop" ? Math.max(baseWidth, viewport.width) : baseWidth;
+  const offsetX = Math.max(0, (viewport.width - renderWidth * scale) / 2);
 
   useEffect(() => {
-    const el = viewportRef.current;
-    if (!hasLive || !el) return;
-    const observer = new ResizeObserver(() => setViewportWidth(el.clientWidth));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasLive]);
-
-  useEffect(() => {
+    if (window.matchMedia(PHONE_QUERY).matches) setWidthKey("phone");
     setCanFullscreen(Boolean(document.fullscreenEnabled));
     const onChange = () => setFullscreen(document.fullscreenElement === frameRef.current);
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  // Width and height both matter: rotation, full screen and resizes change the iframe size.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setViewport({ width: el.clientWidth, height: el.clientHeight }));
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   /* A first-visit nudge: the divider sways once so it's obvious it moves. */
@@ -80,7 +85,7 @@ export default function Compare({ before, after, domain }: Props) {
   }, [touched]);
 
   const pctFrom = useCallback((clientX: number) => {
-    const rect = frameRef.current?.getBoundingClientRect();
+    const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return 50;
     return Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
   }, []);
@@ -109,14 +114,11 @@ export default function Compare({ before, after, domain }: Props) {
     track("click", fullscreen ? "Exit full screen" : "Full screen", "compare");
   };
 
-  const viewportHeight = fullscreen ? `calc(100vh - ${CONTROLS_HEIGHT}px)` : undefined;
-
   const renderSide = (side: Side, alt: string) => {
     if (side.kind === "image") {
       // eslint-disable-next-line @next/next/no-img-element
       return <img src={side.src} alt={alt} className="block w-full" draggable={false} />;
     }
-    const height = viewportRef.current?.clientHeight ?? 600;
     return (
       <iframe
         src={side.url}
@@ -125,7 +127,7 @@ export default function Compare({ before, after, domain }: Props) {
         className={`block origin-top-left border-0 bg-white ${dragging ? "pointer-events-none" : ""}`}
         style={{
           width: renderWidth,
-          height: height / scale,
+          height: (viewport.height || 600) / scale,
           marginLeft: offsetX,
           transform: scale < 1 ? `scale(${scale})` : undefined,
         }}
@@ -140,63 +142,63 @@ export default function Compare({ before, after, domain }: Props) {
     <>
       <div
         ref={frameRef}
-        className={`relative overflow-hidden rounded-[8px] border border-bsq-line bg-bsq-panel shadow-[0_40px_100px_-24px_rgba(0,0,0,0.72)] ${
-          dragging ? "cursor-ew-resize select-none" : ""
-        }`}
+        className={`flex flex-col overflow-hidden border border-bsq-line bg-bsq-panel shadow-[0_40px_100px_-24px_rgba(0,0,0,0.72)] ${
+          fullscreen ? "h-screen" : "rounded-[8px]"
+        } ${dragging ? "cursor-ew-resize select-none" : ""}`}
       >
-        <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2.5 py-1 text-[12px] font-medium text-bsq-heading backdrop-blur">
-          Your site today
-        </span>
-        <span className="pointer-events-none absolute right-3 top-3 z-20 rounded-[4px] bg-bsq-accent px-2.5 py-1 text-[12px] font-semibold text-bsq-on-accent">
-          The rebuild
-        </span>
+        {/* The stage holds both sites and the divider; the controls sit below it, so the handle can never cover them. */}
+        <div ref={stageRef} className={`relative ${fullscreen ? "min-h-0 flex-1" : ""}`}>
+          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2 py-1 text-[11.5px] font-medium text-bsq-heading backdrop-blur sm:left-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
+            Your site today
+          </span>
+          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-[4px] bg-bsq-accent px-2 py-1 text-[11.5px] font-semibold text-bsq-on-accent sm:right-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
+            The rebuild
+          </span>
 
-        <div
-          ref={viewportRef}
-          className={`relative bg-[#161817] ${fullscreen ? "" : "h-[75vh] min-h-[420px]"} ${
-            scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"
-          }`}
-          style={{ height: viewportHeight }}
-        >
-          <div className="relative w-full">
-            <div>{renderSide(before, "Current website")}</div>
-            {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
-            <div className="split-after absolute inset-0 bg-[#161817]" style={{ ["--split" as string]: `${split}%` }}>
-              {renderSide(after, "Proposed redesign")}
+          <div
+            ref={viewportRef}
+            className={`relative bg-[#161817] ${
+              // svh: the height with the phone's browser bars showing, so the frame never hides behind them.
+              fullscreen ? "h-full" : "h-[72vh] min-h-[min(420px,85vh)] supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)]"
+            } ${scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"}`}
+          >
+            <div className="relative w-full">
+              <div>{renderSide(before, "Current website")}</div>
+              {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
+              <div className="split-after absolute inset-0 bg-[#161817]" style={{ ["--split" as string]: `${split}%` }}>
+                {renderSide(after, "Proposed redesign")}
+              </div>
             </div>
+          </div>
+
+          {/* Only the divider drags; both sites stay interactive. Wide enough for a thumb. */}
+          <div
+            className="absolute inset-y-0 z-40 w-11 -translate-x-1/2 cursor-ew-resize touch-none"
+            style={{ left: `${split}%` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            data-track="Divider"
+          >
+            <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-px bg-bsq-accent shadow-[0_0_24px_rgba(122,231,207,0.6)]" />
+            <span
+              className={`absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-bsq-accent text-bsq-on-accent ${
+                touched ? "" : "bsq-pulse"
+              }`}
+            >
+              <ChevronsLeftRight className="h-5 w-5" aria-hidden />
+            </span>
+            {!touched && (
+              <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-bsq-page/90 px-2.5 py-1 text-[12px] font-medium text-bsq-heading">
+                Drag to compare
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Only the divider drags; both sites stay interactive. */}
-        <div
-          className="absolute top-0 z-40 w-8 -translate-x-4 cursor-ew-resize touch-none"
-          style={{ left: `${split}%`, bottom: CONTROLS_HEIGHT }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          data-track="Divider"
-        >
-          <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-px bg-bsq-accent shadow-[0_0_24px_rgba(122,231,207,0.6)]" />
-          <span
-            className={`absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-bsq-accent text-bsq-on-accent ${
-              touched ? "" : "bsq-pulse"
-            }`}
-          >
-            <ChevronsLeftRight className="h-5 w-5" aria-hidden />
-          </span>
-          {!touched && (
-            <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-bsq-page/90 px-2.5 py-1 text-[12px] font-medium text-bsq-heading">
-              Drag to compare
-            </span>
-          )}
-        </div>
-
-        <div
-          className="flex flex-wrap items-center gap-3 border-t border-bsq-line bg-bsq-page px-4 text-sm text-bsq-body"
-          style={{ minHeight: CONTROLS_HEIGHT }}
-        >
-          <label htmlFor="compare" className="text-[13px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bsq-line bg-bsq-page px-3 py-2.5 text-sm text-bsq-body sm:px-4">
+          <label htmlFor="compare" className="sr-only text-[13px] sm:not-sr-only">
             Compare
           </label>
           <input
@@ -215,7 +217,7 @@ export default function Compare({ before, after, domain }: Props) {
                 track("compare_drag", `${Math.round(splitRef.current)}%`, "compare");
               }
             }}
-            className="min-w-32 flex-1 accent-[#7ae7cf]"
+            className="h-8 w-full cursor-pointer accent-[#7ae7cf] sm:w-auto sm:min-w-32 sm:flex-1"
             aria-label="Reveal the redesign from left to right"
           />
           {hasLive && (
@@ -232,7 +234,7 @@ export default function Compare({ before, after, domain }: Props) {
                       track("compare_view", k, "compare");
                     }}
                     aria-pressed={widthKey === k}
-                    className={`flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-[13px] capitalize transition-colors ${
+                    className={`flex min-h-9 items-center gap-1.5 rounded-[4px] px-3 text-[13px] capitalize transition-colors ${
                       widthKey === k ? "bg-bsq-heading text-bsq-page" : "text-bsq-body hover:text-bsq-heading"
                     }`}
                   >
@@ -248,14 +250,14 @@ export default function Compare({ before, after, domain }: Props) {
               type="button"
               onClick={toggleFullscreen}
               aria-label={fullscreen ? "Exit full screen" : "Full screen"}
-              className="grid h-9 w-9 place-items-center rounded-[6px] border border-bsq-line text-bsq-body transition-colors hover:border-bsq-line-strong hover:text-bsq-heading"
+              className="ml-auto grid h-10 w-10 place-items-center rounded-[6px] border border-bsq-line text-bsq-body transition-colors hover:border-bsq-line-strong hover:text-bsq-heading sm:ml-0"
             >
               {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
           )}
         </div>
       </div>
-      <p className="mt-3 text-[14px] text-bsq-body">
+      <p className="mt-3 px-1 text-[13.5px] leading-relaxed text-bsq-body sm:text-[14px]">
         Drag the divider or use the slider.
         {after.kind === "live" && " Both sides are live — scroll them, click around, try the forms."} Left is {domain}
         {before.kind === "live" ? ", loading live right now." : " as captured this week."}
