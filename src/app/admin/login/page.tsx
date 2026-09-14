@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import BrandMark from "@/components/admin/brand-mark";
 import LoginForm from "@/components/admin/login-form";
 import { getAdminSession } from "@/lib/auth-guard";
 
@@ -10,8 +11,8 @@ export default async function LoginPage() {
   return (
     <div className="grid min-h-screen place-items-center bg-ev-page px-6 font-sans text-ev-fg">
       <div className="w-full max-w-sm">
-        <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-ev-muted">Brandsquare</p>
-        <h1 className="mt-2 text-[26px] font-medium tracking-[-0.03em]">Redesign previews</h1>
+        <BrandMark size={48} />
+        <h1 className="mt-4 text-[26px] font-medium tracking-[-0.03em]">Redesign previews</h1>
         <p className="mt-1.5 text-[14px] text-ev-muted">Admin sign-in. Accounts are created by an admin.</p>
         <div className="mt-8 rounded-[8px] border border-ev-panel bg-ev-surface p-6">
           <LoginForm />
