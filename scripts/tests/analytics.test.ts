@@ -103,7 +103,9 @@ export const tests: Array<[string, () => void]> = [
       triedOurSite: true,
       dividerMoves: 1,
       viewedOnPhoneMode: false,
+      openedFullPreview: false,
     });
+    assert.equal(summarizeVisit([{ type: "FULL_PREVIEW_OPEN" }]).openedFullPreview, true);
     assert.equal(summarizeVisit([]).clickedCta, false);
   }],
   ["ranks the most-clicked elements", () => {
@@ -128,6 +130,7 @@ export const tests: Array<[string, () => void]> = [
   }],
   ["accepts section views and FAQ opens, and only known sections", () => {
     assert.ok(eventInputSchema.safeParse({ viewId: VIEW, type: "SECTION_VIEW", data: { section: "scorecard" } }).success);
+    assert.ok(eventInputSchema.safeParse({ viewId: VIEW, type: "FULL_PREVIEW_OPEN", data: {} }).success);
     assert.equal(eventInputSchema.safeParse({ viewId: VIEW, type: "SECTION_VIEW", data: { section: "pricing" } }).success, false);
     const faq = eventInputSchema.parse({ viewId: VIEW, type: "FAQ_OPEN", data: { question: "  Do we have to change hosts?  " } });
     assert.deepEqual(faq.data, { question: "Do we have to change hosts?" });
@@ -151,7 +154,7 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(startInputSchema.parse({ slug: "guymullerlaw", visitorId: "3f2a9c1e-4b7d-4e8f-9a0b-1c2d3e4f5a6b" }).visitorId, "3f2a9c1e-4b7d-4e8f-9a0b-1c2d3e4f5a6b");
   }],
   ["rates interest from visits", () => {
-    const none: LeadTotals = { visits: 0, returningVisits: 0, activeMs: 0, maxScrollPct: 0, ctaClicks: 0, siteInteractions: 0 };
+    const none: LeadTotals = { visits: 0, returningVisits: 0, activeMs: 0, maxScrollPct: 0, ctaClicks: 0, siteInteractions: 0, fullPreviewOpens: 0 };
     const opened = (over: Partial<LeadTotals>): LeadTotals => ({ ...none, visits: 1, ...over });
     assert.equal(heatOf(none).heat, "unopened");
     assert.deepEqual(heatOf(opened({ activeMs: 5_000, ctaClicks: 1 })), { heat: "hot", reason: "Clicked Book" });
@@ -159,6 +162,7 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(heatOf(opened({ activeMs: 200_000 })).heat, "hot");
     assert.equal(heatOf(opened({ activeMs: 130_000 })).heat, "warm");
     assert.equal(heatOf(opened({ activeMs: 10_000, siteInteractions: 1 })).heat, "warm");
+    assert.deepEqual(heatOf(opened({ activeMs: 10_000, fullPreviewOpens: 1 })), { heat: "warm", reason: "Opened the full preview" });
     assert.equal(heatOf(opened({ activeMs: 10_000, maxScrollPct: 70 })).heat, "warm");
     assert.deepEqual(heatOf(opened({ activeMs: 8_000 })), { heat: "cold", reason: "Opened, left after 8s" });
     assert.deepEqual(heatOf(opened({ activeMs: 0 })), { heat: "cold", reason: "Opened, left right away" });

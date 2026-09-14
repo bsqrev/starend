@@ -55,6 +55,7 @@ export function VisitActivity({ summary }: { summary: VisitEventSummary }) {
   if (summary.triedTheirSite) items.push({ key: "theirs", label: "Tried their site" });
   if (summary.dividerMoves > 0) items.push({ key: "divider", label: "Moved the divider" });
   if (summary.viewedOnPhoneMode) items.push({ key: "phone", label: "Phone view" });
+  if (summary.openedFullPreview) items.push({ key: "full-preview", label: "Opened full preview" });
 
   if (items.length === 0) return <span className="text-ev-faint">Viewed only</span>;
   return (
