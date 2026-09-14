@@ -104,24 +104,36 @@ export default function Compare({ before, after, domain }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  // A first-visit nudge: the divider sways once so it's obvious it moves.
+  /*
+   * Until the visitor moves the divider, it keeps swinging left and right from the
+   * moment the page opens, to show it can be pulled. It holds still while the mouse
+   * is over the sites (reading, or reaching for the handle) and stops for good once
+   * they drag it or use the slider.
+   */
+  const hoveringRef = useRef(false);
   useEffect(() => {
     if (touched || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const SWING_MS = 2400;
+    const REST_MS = 900;
+    const AMPLITUDE = 16;
     let frame = 0;
-    const timeout = window.setTimeout(() => {
-      const start = performance.now();
-      const duration = 1600;
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / duration);
-        setSplit(50 + Math.sin(t * Math.PI * 2) * 12 * (1 - t));
-        if (t < 1) frame = requestAnimationFrame(step);
-      };
+    let elapsed = 0;
+    let last = performance.now();
+    let shown = 50;
+    const step = (now: number) => {
+      if (!hoveringRef.current) elapsed += now - last;
+      last = now;
+      const t = (elapsed % (SWING_MS + REST_MS)) / SWING_MS;
+      // One swing right then left per cycle, easing out of and back into the centre.
+      const next = t < 1 ? 50 + Math.sin(t * Math.PI * 2) * Math.sin(t * Math.PI) * AMPLITUDE : 50;
+      if (Math.abs(next - shown) > 0.05) {
+        shown = next;
+        setSplit(next);
+      }
       frame = requestAnimationFrame(step);
-    }, 1400);
-    return () => {
-      window.clearTimeout(timeout);
-      cancelAnimationFrame(frame);
     };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
   }, [touched]);
 
   // Divider: one event per settled position the visitor chose (the nudge isn't recorded).
@@ -257,10 +269,15 @@ export default function Compare({ before, after, domain }: Props) {
           ref={stageRef}
           className={`relative ${fullscreen ? "min-h-0 flex-1" : ""}`}
           onPointerEnter={(e) => {
-            if (e.pointerType === "mouse") lockPageScroll(true);
+            if (e.pointerType !== "mouse") return;
+            hoveringRef.current = true;
+            lockPageScroll(true);
           }}
-          // Leaving the sites only gives scrolling back once the visitor has clicked below the box.
-          onPointerLeave={() => lockPageScroll(!pageUnlockedRef.current)}
+          onPointerLeave={() => {
+            hoveringRef.current = false;
+            // Leaving the sites only gives scrolling back once the visitor has clicked below the box.
+            lockPageScroll(!pageUnlockedRef.current);
+          }}
         >
           <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2 py-1 text-[11.5px] font-medium text-bsq-heading backdrop-blur sm:left-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
             Your site today
@@ -300,11 +317,11 @@ export default function Compare({ before, after, domain }: Props) {
                 touched ? "" : "bsq-pulse"
               }`}
             >
-              <ChevronsLeftRight className="h-5 w-5" aria-hidden />
+              <ChevronsLeftRight className={`h-5 w-5 ${touched ? "" : "bsq-nudge"}`} aria-hidden />
             </span>
             {!touched && (
               <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-bsq-page/90 px-2.5 py-1 text-[12px] font-medium text-bsq-heading">
-                Drag to compare
+                Pull left and right to compare
               </span>
             )}
           </div>
