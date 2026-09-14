@@ -64,6 +64,23 @@ html:has(.bsq-page) {
   }
 }
 
+/* The arrows on the divider handle rock sideways until the visitor pulls it. */
+@media (prefers-reduced-motion: no-preference) {
+  .bsq-nudge {
+    animation: bsq-nudge 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes bsq-nudge {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
 @keyframes bsq-pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(122, 231, 207, 0.55);
