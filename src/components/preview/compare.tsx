@@ -33,6 +33,17 @@ export default function Compare({ before, after, domain }: Props) {
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
 
+  /*
+   * While a mouse is over the sites, the wheel belongs to the site under it:
+   * the page stops scrolling, so reaching the end of a site doesn't start
+   * scrolling the page instead. Leaving the sites gives scrolling back.
+   * Touch is left alone; there is no hover on a phone.
+   */
+  const lockPageScroll = useCallback((locked: boolean) => {
+    document.documentElement.classList.toggle("bsq-scroll-lock", locked);
+  }, []);
+  useEffect(() => () => lockPageScroll(false), [lockPageScroll]);
+
   // Latest value for listeners that are registered once.
   const splitRef = useRef(split);
   useEffect(() => {
@@ -211,7 +222,14 @@ export default function Compare({ before, after, domain }: Props) {
         } ${dragging ? "cursor-ew-resize select-none" : ""}`}
       >
         {/* The stage holds both sites and the divider; the controls sit below it, so the handle never covers them. */}
-        <div ref={stageRef} className={`relative ${fullscreen ? "min-h-0 flex-1" : ""}`}>
+        <div
+          ref={stageRef}
+          className={`relative ${fullscreen ? "min-h-0 flex-1" : ""}`}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") lockPageScroll(true);
+          }}
+          onPointerLeave={() => lockPageScroll(false)}
+        >
           <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2 py-1 text-[11.5px] font-medium text-bsq-heading backdrop-blur sm:left-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
             Your site today
           </span>

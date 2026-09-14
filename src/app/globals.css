@@ -15,6 +15,16 @@
   box-shadow: inset 5px 5px 40px 0 rgba(255, 255, 255, 0.05);
 }
 
+/* Set by <Compare> while the mouse is over the two sites, so the wheel scrolls them and not the page. */
+html.bsq-scroll-lock {
+  overflow: hidden;
+}
+
+/* Keep room for the scrollbar, so locking page scroll doesn't shift the layout where scrollbars take space. */
+html:has(.bsq-page) {
+  scrollbar-gutter: stable;
+}
+
 .bsq-page ::selection {
   background: rgba(122, 231, 207, 0.3);
   color: #f7f6f2;
