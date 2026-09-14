@@ -15,9 +15,15 @@
   box-shadow: inset 5px 5px 40px 0 rgba(255, 255, 255, 0.05);
 }
 
-/* Set by <Compare> while the mouse is over the two sites, so the wheel scrolls them and not the page. */
-html.bsq-scroll-lock {
+/*
+ * Set by <Compare>: from page load until the visitor clicks below the box, and while
+ * the mouse is over the two sites. The wheel scrolls the sites, not the page.
+ * body too, for iOS Safari, which ignores overflow on html alone for touch scrolling.
+ */
+html.bsq-scroll-lock,
+html.bsq-scroll-lock body {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* Keep room for the scrollbar, so locking page scroll doesn't shift the layout where scrollbars take space. */

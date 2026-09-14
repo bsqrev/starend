@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronsLeftRight, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronDown, ChevronsLeftRight, Maximize2, Minimize2 } from "lucide-react";
 import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
 import { useTrack } from "./tracker";
@@ -34,15 +34,40 @@ export default function Compare({ before, after, domain }: Props) {
   const [canFullscreen, setCanFullscreen] = useState(false);
 
   /*
-   * While a mouse is over the sites, the wheel belongs to the site under it:
-   * the page stops scrolling, so reaching the end of a site doesn't start
-   * scrolling the page instead. Leaving the sites gives scrolling back.
-   * Touch is left alone; there is no hover on a phone.
+   * Scrolling belongs to the side-by-side by default: the page starts locked,
+   * so the wheel scrolls the site under the mouse and the page stays put. A click
+   * anywhere below the box (or "See the rest of the page") hands scrolling to the
+   * page for the rest of the visit. After that, the mouse over the sites still
+   * keeps the wheel inside them.
    */
+  const pageUnlockedRef = useRef(false);
   const lockPageScroll = useCallback((locked: boolean) => {
     document.documentElement.classList.toggle("bsq-scroll-lock", locked);
   }, []);
-  useEffect(() => () => lockPageScroll(false), [lockPageScroll]);
+  const unlockPage = useCallback(() => {
+    pageUnlockedRef.current = true;
+    lockPageScroll(false);
+  }, [lockPageScroll]);
+
+  useEffect(() => {
+    lockPageScroll(true);
+    const onPointerDown = (e: PointerEvent) => {
+      if (pageUnlockedRef.current) return;
+      const box = frameRef.current?.getBoundingClientRect();
+      if (box && e.clientY > box.bottom) unlockPage();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      lockPageScroll(false);
+    };
+  }, [lockPageScroll, unlockPage]);
+
+  const continueToPage = () => {
+    unlockPage();
+    const bottom = frameRef.current?.getBoundingClientRect().bottom ?? 0;
+    window.scrollTo({ top: window.scrollY + bottom, behavior: "smooth" });
+  };
 
   // Latest value for listeners that are registered once.
   const splitRef = useRef(split);
@@ -228,7 +253,8 @@ export default function Compare({ before, after, domain }: Props) {
           onPointerEnter={(e) => {
             if (e.pointerType === "mouse") lockPageScroll(true);
           }}
-          onPointerLeave={() => lockPageScroll(false)}
+          // Leaving the sites only gives scrolling back once the visitor has clicked below the box.
+          onPointerLeave={() => lockPageScroll(!pageUnlockedRef.current)}
         >
           <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2 py-1 text-[11.5px] font-medium text-bsq-heading backdrop-blur sm:left-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
             Your site today
@@ -307,11 +333,20 @@ export default function Compare({ before, after, domain }: Props) {
           )}
         </div>
       </div>
-      <p className="mt-3 px-1 text-[13.5px] leading-relaxed text-bsq-body sm:text-[14px]">
-        Drag the divider or use the slider.
-        {after.kind === "live" && " Both sides are live: scroll them, click around, try the forms."} Left is {domain}
-        {before.kind === "live" ? ", loading live right now." : " as captured this week."}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="max-w-[80ch] text-[13.5px] leading-relaxed text-bsq-body sm:text-[14px]">
+          Scroll inside either site to explore it, and drag the divider to compare.
+          {after.kind === "live" && " Both sides are live: click around, try the forms."} Left is {domain}
+          {before.kind === "live" ? ", loading live right now." : " as captured this week."}
+        </p>
+        <button
+          type="button"
+          onClick={continueToPage}
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[6px] border border-bsq-line bg-bsq-glass px-4 text-[14px] font-medium text-bsq-heading transition-colors hover:border-bsq-line-strong hover:bg-bsq-glass-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bsq-accent max-sm:w-full max-sm:justify-center"
+        >
+          See the rest of the page <ChevronDown className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
     </>
   );
 }
