@@ -3,14 +3,15 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { EllipsisVertical, KeyRound, Loader2, LogOut } from "lucide-react";
+import { EllipsisVertical, KeyRound, Loader2, LogOut, Users } from "lucide-react";
+import { LINKS } from "@/components/admin/portal-nav";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const ITEM =
   "flex w-full items-center gap-2.5 rounded-[3px] px-2.5 py-2 text-left text-[13px] text-ev-body outline-none transition-colors hover:bg-ev-hover hover:text-ev-fg focus-visible:bg-ev-hover focus-visible:text-ev-fg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ev-muted";
 
-/** The header's ⋮ menu: who is signed in, change password, sign out. */
+/** The header's ⋮ menu: who is signed in, Admins, change password, sign out — plus the portal nav on phones, where the header hides it. */
 export default function AccountMenu({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -20,8 +21,11 @@ export default function AccountMenu({ email }: { email: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const adminsActive = pathname.startsWith("/admin/admins");
 
-  const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  // Skip items hidden at this breakpoint (the nav group is phone-only).
+  const items = () =>
+    Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []).filter((el) => el.offsetParent !== null);
 
   function close(returnFocus = false) {
     setOpen(false);
@@ -122,10 +126,43 @@ export default function AccountMenu({ email }: { email: string }) {
             </p>
           </div>
           <div role="separator" className="-mx-1 my-1 h-px bg-ev-panel" />
+          <div role="group" aria-label="Portal" className="sm:hidden">
+            {LINKS.map((link) => {
+              const Icon = link.icon;
+              const active = link.isActive(pathname);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  role="menuitem"
+                  tabIndex={-1}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(ITEM, active && "bg-ev-fill font-medium text-ev-fg [&_svg]:text-ev-fg")}
+                  onClick={() => close()}
+                >
+                  <Icon />
+                  {link.label}
+                </Link>
+              );
+            })}
+            <div role="separator" className="-mx-1 my-1 h-px bg-ev-panel" />
+          </div>
+          <Link
+            href="/admin/admins"
+            role="menuitem"
+            tabIndex={-1}
+            aria-current={adminsActive ? "page" : undefined}
+            className={cn(ITEM, adminsActive && "bg-ev-fill font-medium text-ev-fg [&_svg]:text-ev-fg")}
+            onClick={() => close()}
+          >
+            <Users />
+            Admins
+          </Link>
           <Link href="/admin/change-password" role="menuitem" tabIndex={-1} className={ITEM} onClick={() => close()}>
             <KeyRound />
             Change password
           </Link>
+          <div role="separator" className="-mx-1 my-1 h-px bg-ev-panel" />
           <button type="button" role="menuitem" tabIndex={-1} className={ITEM} disabled={pending} onClick={signOut}>
             {pending ? <Loader2 className="animate-spin" /> : <LogOut />}
             {pending ? "Signing out…" : "Sign out"}

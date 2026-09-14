@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LayoutList, Plus, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
+// Shared with the account menu, which lists these on phones (icons are only shown there).
+export const LINKS: { href: string; label: string; icon: LucideIcon; isActive: (pathname: string) => boolean }[] = [
   // Editing a preview still counts as being in Previews.
-  { href: "/admin", label: "Previews", isActive: (p: string) => p === "/admin" || (p.startsWith("/admin/previews/") && p !== "/admin/previews/new") },
-  { href: "/admin/previews/new", label: "New preview", isActive: (p: string) => p === "/admin/previews/new" },
-  { href: "/admin/admins", label: "Admins", isActive: (p: string) => p.startsWith("/admin/admins") },
+  { href: "/admin", label: "Previews", icon: LayoutList, isActive: (p) => p === "/admin" || (p.startsWith("/admin/previews/") && p !== "/admin/previews/new") },
+  { href: "/admin/previews/new", label: "New preview", icon: Plus, isActive: (p) => p === "/admin/previews/new" },
 ];
+// Admins lives in the account menu (account-menu.tsx), not the header nav.
 
 export default function PortalNav() {
   const pathname = usePathname();
