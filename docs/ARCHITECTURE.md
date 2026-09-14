@@ -88,8 +88,8 @@ Each section is hidden while it has nothing to show:
 
 | Key | Section | Content from |
 |---|---|---|
+| `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens) | Lead |
 | `hero` | Intro, with the three biggest scorecard wins | Lead |
-| `compare` | Side by side | Lead |
 | `scorecard` | Their site vs the rebuild, with bars and change | Lead |
 | `findings` | Where the current site loses people | Lead |
 | `rebuild` | Why the rebuild: pillars, then brand palette and type | Library + lead |
@@ -99,7 +99,8 @@ Each section is hidden while it has nothing to show:
 | `cta` | Book a call, plus a sticky bar on phones | Lead |
 
 Library entries with `sample: true` are filler: `visibleLibrary()` keeps them in the admin draft
-view (tagged SAMPLE) and drops them from public pages. The page uses the `bsq-*` palette from
+view (tagged SAMPLE) and drops them from public pages. The page opens on the side-by-side, and
+there is no text below the final call to action. The page uses the `bsq-*` palette from
 careers.bsq.agency.
 
 ## Embed check
@@ -120,7 +121,7 @@ visit id from `POST /api/track` and then reports:
 | Time on page, scroll depth | `POST /api/track/ping` every 15s while visible and on leaving (sendBeacon) | `activeMs`, `maxScrollPct` on the visit |
 | "Book 15 minutes" clicks | click handler on the CTA | `PreviewEvent` CTA_CLICK |
 | Clicking into either site | focus moving into that iframe | SITE_INTERACTION with side BEFORE/AFTER |
-| Divider and Desktop/Phone | settled divider position, mode switches | DIVIDER_MOVE, VIEWPORT_SWITCH |
+| Divider | settled divider position | DIVIDER_MOVE (VIEWPORT_SWITCH is no longer sent: the side-by-side is desktop only) |
 | Time per section, where they stopped | the `[data-section]` block with most pixels on screen, sampled each second while visible, sent with pings | `sectionMs`, `lastSection` on the visit; SECTION_VIEW the first time each section appears |
 | FAQ | opening a question | FAQ_OPEN with the question |
 | Returning visitors | an anonymous id in the visitor's localStorage, sent when the visit opens | `visitorId` on the visit |

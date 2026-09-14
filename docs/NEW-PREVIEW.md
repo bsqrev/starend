@@ -106,7 +106,7 @@ too. Don't call a strong site weak.
 counted). Check:
 
 - [ ] Left is their site, right is our rebuild, both scroll and click
-- [ ] The divider and slider work; Desktop and Phone views are sharp
+- [ ] The divider and slider work; the desktop layout shows on a phone too (scaled down)
 - [ ] "Prepared for {contact} at {company}" is right
 - [ ] Headline, intro, scorecard and findings read correctly
 - [ ] Anything tagged **SAMPLE** is filler from **Library**; it won't show on the live link

@@ -152,7 +152,7 @@ function ScoreRowView({ row }: { row: ScoreRow }) {
   );
 }
 
-/** The prospect-facing page. Shared by /web/[slug] and the admin's draft view. */
+/** The prospect-facing page, opening on the side-by-side. Shared by /web/[slug] and the admin's draft view. */
 export default function PreviewPage({ model, track }: { model: PreviewModel; track: boolean }) {
   const { library, showSamples } = model;
   const wins = model.scorecard.filter((row) => row.oursWins && row.delta);
@@ -195,8 +195,19 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
         </header>
 
         <main className="relative">
+          {/* Side by side */}
+          <section id="compare" data-section="compare" className="scroll-mt-20 pt-6 sm:pt-8">
+            <div className="mx-auto max-w-[1490px] px-3 sm:px-6">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3 px-2">
+                <Eyebrow>Your site and the rebuild, side by side</Eyebrow>
+                <p className="text-[14px] text-bsq-body">Both are live websites, not screenshots.</p>
+              </div>
+              <Compare before={model.before} after={model.after} domain={model.domain} />
+            </div>
+          </section>
+
           {/* Intro */}
-          <section id="hero" data-section="hero" className="pt-8 sm:pt-12">
+          <section id="hero" data-section="hero" className="pt-16 sm:pt-20">
             <div className={WRAP}>
               <div className="bsq-glass grid gap-10 rounded-[8px] border border-bsq-line p-6 sm:p-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:p-14">
                 <div>
@@ -215,12 +226,6 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                   )}
                   {model.lede && <p className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-bsq-body">{model.lede}</p>}
                   <div className="mt-9 flex flex-wrap items-center gap-3">
-                    <a
-                      href="#compare"
-                      className="inline-flex h-12 items-center rounded-[6px] bg-bsq-heading px-5 text-[15px] font-medium text-bsq-page transition-colors hover:bg-bsq-accent"
-                    >
-                      See it side by side
-                    </a>
                     <BookButton href={model.calLink} />
                   </div>
                 </div>
@@ -279,17 +284,6 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                   )}
                 </aside>
               </div>
-            </div>
-          </section>
-
-          {/* Side by side */}
-          <section id="compare" data-section="compare" className="scroll-mt-20 pt-16 sm:pt-20">
-            <div className="mx-auto max-w-[1490px] px-3 sm:px-6">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3 px-2">
-                <Eyebrow>Your site and the rebuild, side by side</Eyebrow>
-                <p className="text-[14px] text-bsq-body">Both are live websites, not screenshots.</p>
-              </div>
-              <Compare before={model.before} after={model.after} domain={model.domain} />
             </div>
           </section>
 
@@ -575,10 +569,6 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                   </div>
                   <BookButton href={model.calLink} size="lg" />
                 </div>
-              </div>
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-bsq-line pt-6 text-[13.5px] text-bsq-body">
-                <Wordmark />
-                <p>Khaled Shariar · Brandsquare · Dhaka. This preview link is private to {model.company}.</p>
               </div>
             </div>
           </section>
