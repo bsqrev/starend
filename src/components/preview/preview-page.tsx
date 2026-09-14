@@ -1,12 +1,13 @@
 import type { PreviewModel } from "@/lib/preview-model";
 import Compare from "./compare";
-import TrackOpen from "./track-open";
+import CtaLink from "./cta-link";
+import PreviewTracker from "./tracker";
 
 /** The prospect-facing page. Shared by /web/[slug] and the admin's draft view. */
 export default function PreviewPage({ model, track }: { model: PreviewModel; track: boolean }) {
   return (
+    <PreviewTracker slug={model.slug} enabled={track}>
     <div className="min-h-screen bg-paper font-body text-ink">
-      {track && <TrackOpen slug={model.slug} />}
 
       <header className="border-b border-rule py-3.5 text-[13.5px]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-4 px-6">
@@ -63,16 +64,16 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
               </h2>
               <p className="mt-2.5 text-[16.5px] text-moss">
                 What you dragged through is a working build, not a picture. Finished properly it&rsquo;s{" "}
-                <b>{model.turnaround}</b> — copy, photography direction, and a site you can update yourself. Fifteen
+                <b>{model.turnaround}</b>, with copy, photography direction, and a site you can update yourself. Fifteen
                 minutes on a call and we&rsquo;ll walk you through the plan and the number.
               </p>
             </div>
-            <a
+            <CtaLink
               href={model.calLink}
               className="rounded-sm bg-ink px-7 py-4 font-display text-lg font-semibold text-paper hover:bg-moss focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-gold max-sm:w-full max-sm:text-center"
             >
               Book 15 minutes
-            </a>
+            </CtaLink>
           </div>
           <p className="pb-12 text-[13.5px] text-dust">
             Khaled Shariar · Brandsquare · Dhaka. This preview link is private to {model.company}.
@@ -80,5 +81,6 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
         </section>
       </main>
     </div>
+    </PreviewTracker>
   );
 }

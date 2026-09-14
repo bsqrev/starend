@@ -6,8 +6,9 @@ import { tests as passwordValidation } from "./tests/password-validation.test";
 import { tests as previewValidation } from "./tests/preview-validation.test";
 import { tests as slug } from "./tests/slug.test";
 import { tests as temporaryPassword } from "./tests/temporary-password.test";
+import { tests as analytics } from "./tests/analytics.test";
 
-const suites = { slug, headline, embedCheck, previewValidation, passwordValidation, temporaryPassword };
+const suites = { slug, headline, embedCheck, previewValidation, passwordValidation, temporaryPassword, analytics };
 
 let failed = 0;
 let passed = 0;

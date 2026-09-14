@@ -1,25 +1,44 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
+import { useTrack } from "./tracker";
 
 type Props = { before: Side; after: Side; domain: string };
 
 const RENDER_WIDTHS = { desktop: 1440, phone: 430 } as const;
 type WidthKey = keyof typeof RENDER_WIDTHS;
 
+/** Clicking around inside one site counts as one interaction per this window. */
+const INTERACTION_GAP_MS = 5000;
+/** The divider is recorded where it ends up, once it has stopped moving. */
+const DIVIDER_SETTLE_MS = 800;
+
 export default function Compare({ before, after, domain }: Props) {
+  const track = useTrack();
   const frameRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const beforeFrameRef = useRef<HTMLIFrameElement>(null);
+  const afterFrameRef = useRef<HTMLIFrameElement>(null);
   const [split, setSplit] = useState(50);
   const [widthKey, setWidthKey] = useState<WidthKey>("desktop");
   const [viewportWidth, setViewportWidth] = useState(0);
   const [dragging, setDragging] = useState(false);
 
+  // Latest values for listeners that are registered once.
+  const splitRef = useRef(split);
+  const modeRef = useRef<WidthKey>(widthKey);
+  useEffect(() => {
+    splitRef.current = split;
+    modeRef.current = widthKey;
+  }, [split, widthKey]);
+
   const hasLive = before.kind === "live" || after.kind === "live";
+  const afterUrl = after.kind === "live" ? after.url : null;
 
   /*
-   * Live sites never scale up — an enlarged iframe is blurry. Desktop renders
+   * Live sites never scale up; an enlarged iframe is blurry. Desktop renders
    * 1:1 when the frame is at least 1440px wide and shrinks the 1440px layout
    * to fit otherwise. Phone renders at true size, centred.
    */
@@ -35,6 +54,71 @@ export default function Compare({ before, after, domain }: Props) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [hasLive]);
+
+  // Divider: one event per settled position.
+  const recordedSplitRef = useRef(50);
+  useEffect(() => {
+    if (dragging || split === recordedSplitRef.current) return;
+    const timer = window.setTimeout(() => {
+      recordedSplitRef.current = split;
+      track({ type: "DIVIDER_MOVE", data: { split } });
+    }, DIVIDER_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [split, dragging, track]);
+
+  // Clicking into a site moves focus into its iframe. That's all a browser
+  // reveals about the lead's own site; our rebuild reports details itself.
+  useEffect(() => {
+    const lastAt = { BEFORE: 0, AFTER: 0 };
+    let lastActive: Element | null = null;
+
+    const check = () => {
+      const active = document.activeElement;
+      if (active === lastActive) return;
+      lastActive = active;
+      const side = active === beforeFrameRef.current ? "BEFORE" : active === afterFrameRef.current ? "AFTER" : null;
+      if (!side) return;
+      const now = Date.now();
+      if (now - lastAt[side] < INTERACTION_GAP_MS) return;
+      lastAt[side] = now;
+      track({ type: "SITE_INTERACTION", side, data: { split: splitRef.current, mode: modeRef.current } });
+    };
+
+    // Focus lands in the iframe just after the window blurs; the interval catches
+    // moving straight from one site to the other, which doesn't blur the window again.
+    const onBlur = () => window.setTimeout(check, 0);
+    const timer = window.setInterval(check, 1000);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [track]);
+
+  // Exact clicks on our rebuild, posted by /embed/track.js. Only trusted from
+  // that frame and that origin.
+  useEffect(() => {
+    if (!afterUrl) return;
+    let origin: string;
+    try {
+      origin = new URL(afterUrl).origin;
+    } catch {
+      return;
+    }
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== origin || event.source !== afterFrameRef.current?.contentWindow) return;
+      const parsed = snippetClickSchema.safeParse(event.data);
+      if (!parsed.success) return;
+      const { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href } = parsed.data;
+      track({
+        type: "SITE_CLICK",
+        side: "AFTER",
+        data: { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href, mode: modeRef.current },
+      });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [afterUrl, track]);
 
   const pctFrom = useCallback((clientX: number) => {
     const rect = frameRef.current?.getBoundingClientRect();
@@ -58,7 +142,7 @@ export default function Compare({ before, after, domain }: Props) {
     }
   };
 
-  const renderSide = (side: Side, alt: string) => {
+  const renderSide = (side: Side, alt: string, ref: React.RefObject<HTMLIFrameElement | null>) => {
     if (side.kind === "image") {
       // eslint-disable-next-line @next/next/no-img-element
       return <img src={side.src} alt={alt} className="block w-full" draggable={false} />;
@@ -66,6 +150,7 @@ export default function Compare({ before, after, domain }: Props) {
     const height = viewportRef.current?.clientHeight ?? 600;
     return (
       <iframe
+        ref={ref}
         src={side.url}
         title={alt}
         // Don't let the iframe swallow pointer events mid-drag.
@@ -105,10 +190,10 @@ export default function Compare({ before, after, domain }: Props) {
           }`}
         >
           <div className="relative w-full">
-            <div>{renderSide(before, "Current website")}</div>
+            <div>{renderSide(before, "Current website", beforeFrameRef)}</div>
             {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
             <div className="split-after absolute inset-0 bg-[#f4f4f2]" style={{ ["--split" as string]: `${split}%` }}>
-              {renderSide(after, "Proposed redesign")}
+              {renderSide(after, "Proposed redesign", afterFrameRef)}
             </div>
           </div>
         </div>
@@ -146,7 +231,11 @@ export default function Compare({ before, after, domain }: Props) {
                 <button
                   key={k}
                   type="button"
-                  onClick={() => setWidthKey(k)}
+                  onClick={() => {
+                    if (k === widthKey) return;
+                    setWidthKey(k);
+                    track({ type: "VIEWPORT_SWITCH", data: { mode: k } });
+                  }}
                   aria-pressed={widthKey === k}
                   className={`rounded-sm border px-3 py-1 text-[13px] capitalize ${
                     widthKey === k ? "border-ink bg-ink text-paper" : "border-rule text-moss"
@@ -161,7 +250,7 @@ export default function Compare({ before, after, domain }: Props) {
       </div>
       <p className="mt-2.5 text-sm text-moss">
         Drag the divider, or use the slider.
-        {after.kind === "live" && " Both sides are live — scroll them, click around, try them."} Left is {domain}
+        {after.kind === "live" && " Both sides are live: scroll them, click around, try them."} Left is {domain}
         {before.kind === "live" ? ", loading live right now." : " as captured this week."}
       </p>
     </>

@@ -78,11 +78,11 @@ export default function StatusControls({ id, published, publicUrl, publishedAt }
             size="sm"
             disabled={pending}
             onClick={() => {
-              if (!window.confirm("Delete this preview and its open history? The link stops working. This can't be undone.")) return;
-              run(() => deletePreview(id), () => router.replace("/admin"));
+              if (!window.confirm("Delete this lead and its visit history? Its link stops working. This can't be undone.")) return;
+              run(() => deletePreview(id), () => router.replace("/admin/leads"));
             }}
           >
-            Delete preview
+            Delete lead
           </Button>
         </div>
       </CardContent>

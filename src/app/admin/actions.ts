@@ -3,7 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth-guard";
-import { checkEmbed } from "@/lib/embed-check.server";
+import { checkEmbed, checkSnippet } from "@/lib/embed-check.server";
 import { prisma } from "@/lib/prisma";
 import { fieldErrorsFrom, previewInputSchema, type PreviewInput } from "@/lib/validation/preview";
 
@@ -29,13 +29,18 @@ function columnsFrom(input: PreviewInput) {
 }
 
 async function embedColumns(currentUrl: string, rebuildUrl: string) {
-  const [current, rebuild] = await Promise.all([checkEmbed(currentUrl), checkEmbed(rebuildUrl)]);
+  const [current, rebuild, rebuildHasSnippet] = await Promise.all([
+    checkEmbed(currentUrl),
+    checkEmbed(rebuildUrl),
+    checkSnippet(rebuildUrl),
+  ]);
   return {
     currentFrameable: current.frameable,
     currentEmbedNote: current.note,
     rebuildFrameable: rebuild.frameable,
     rebuildEmbedNote: rebuild.note,
     embedCheckedAt: new Date(),
+    rebuildHasSnippet,
   };
 }
 
@@ -45,8 +50,8 @@ function isSlugTaken(error: unknown): boolean {
 
 const SLUG_TAKEN: ActionResult = {
   ok: false,
-  error: "That slug is already used by another preview.",
-  fieldErrors: { slug: "Already used — pick another" },
+  error: "That slug is already used by another lead.",
+  fieldErrors: { slug: "Already used. Pick another" },
 };
 
 export async function createPreview(raw: unknown): Promise<ActionResult> {
@@ -67,6 +72,7 @@ export async function createPreview(raw: unknown): Promise<ActionResult> {
       select: { id: true },
     });
     revalidatePath("/admin");
+  revalidatePath("/admin/leads");
     return { ok: true, id: created.id };
   } catch (error) {
     if (isSlugTaken(error)) return SLUG_TAKEN;
@@ -86,7 +92,7 @@ export async function updatePreview(id: string, raw: unknown): Promise<ActionRes
     where: { id },
     select: { slug: true, currentUrl: true, rebuildUrl: true },
   });
-  if (!existing) return { ok: false, error: "This preview no longer exists." };
+  if (!existing) return { ok: false, error: "This lead no longer exists." };
 
   const urlsChanged = existing.currentUrl !== input.currentUrl || existing.rebuildUrl !== input.rebuildUrl;
 
@@ -104,6 +110,7 @@ export async function updatePreview(id: string, raw: unknown): Promise<ActionRes
   }
 
   revalidatePath("/admin");
+  revalidatePath("/admin/leads");
   revalidatePath(`/admin/previews/${id}`);
   revalidatePath(`/web/${existing.slug}`);
   if (existing.slug !== input.slug) revalidatePath(`/web/${input.slug}`);
@@ -113,7 +120,7 @@ export async function updatePreview(id: string, raw: unknown): Promise<ActionRes
 export async function setPreviewStatus(id: string, status: "DRAFT" | "PUBLISHED"): Promise<ActionResult> {
   await requireAdmin();
   const preview = await prisma.preview.findUnique({ where: { id }, select: { slug: true, headline: true } });
-  if (!preview) return { ok: false, error: "This preview no longer exists." };
+  if (!preview) return { ok: false, error: "This lead no longer exists." };
   if (status === "PUBLISHED" && !preview.headline.trim()) {
     return { ok: false, error: "Add a headline before publishing." };
   }
@@ -123,6 +130,7 @@ export async function setPreviewStatus(id: string, status: "DRAFT" | "PUBLISHED"
     data: { status, publishedAt: status === "PUBLISHED" ? new Date() : null },
   });
   revalidatePath("/admin");
+  revalidatePath("/admin/leads");
   revalidatePath(`/admin/previews/${id}`);
   revalidatePath(`/web/${preview.slug}`);
   return { ok: true, id };
@@ -131,7 +139,7 @@ export async function setPreviewStatus(id: string, status: "DRAFT" | "PUBLISHED"
 export async function recheckEmbeds(id: string): Promise<ActionResult> {
   await requireAdmin();
   const preview = await prisma.preview.findUnique({ where: { id }, select: { currentUrl: true, rebuildUrl: true } });
-  if (!preview) return { ok: false, error: "This preview no longer exists." };
+  if (!preview) return { ok: false, error: "This lead no longer exists." };
 
   await prisma.preview.update({ where: { id }, data: await embedColumns(preview.currentUrl, preview.rebuildUrl) });
   revalidatePath(`/admin/previews/${id}`);
@@ -141,7 +149,8 @@ export async function recheckEmbeds(id: string): Promise<ActionResult> {
 export async function deletePreview(id: string): Promise<ActionResult> {
   await requireAdmin();
   const deleted = await prisma.preview.deleteMany({ where: { id } });
-  if (deleted.count === 0) return { ok: false, error: "This preview no longer exists." };
+  if (deleted.count === 0) return { ok: false, error: "This lead no longer exists." };
   revalidatePath("/admin");
+  revalidatePath("/admin/leads");
   return { ok: true, id };
 }
