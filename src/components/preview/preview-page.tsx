@@ -57,7 +57,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} data-section={id} className="scroll-mt-20 py-20 sm:py-28">
+    <section id={id} data-section={id} className="scroll-mt-6 py-20 sm:py-28">
       <div className={WRAP}>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="mt-4 max-w-[26ch] font-display text-[clamp(30px,4.4vw,44px)] font-medium leading-[1.15] tracking-[-0.025em] text-bsq-heading">
@@ -104,17 +104,6 @@ function BookButton({ href, size = "md" }: { href: string; size?: "sm" | "md" | 
   );
 }
 
-function Wordmark() {
-  return (
-    <span className="flex items-center gap-2 font-display text-[19px] font-semibold lowercase tracking-[-0.03em] text-bsq-heading">
-      <span className="grid h-6 w-6 place-items-center rounded-[4px] bg-bsq-accent" aria-hidden>
-        <span className="h-2.5 w-2.5 rounded-[2px] bg-bsq-on-accent" />
-      </span>
-      brandsquare
-    </span>
-  );
-}
-
 function Bar({ pct, tone }: { pct: number | null; tone: "theirs" | "ours" }) {
   if (pct === null) return null;
   return (
@@ -152,7 +141,7 @@ function ScoreRowView({ row }: { row: ScoreRow }) {
   );
 }
 
-/** The prospect-facing page, opening on the side-by-side. Shared by /web/[slug] and the admin's draft view. */
+/** The prospect-facing page: the side-by-side box is the first thing on it. Shared by /web/[slug] and the admin's draft view. */
 export default function PreviewPage({ model, track }: { model: PreviewModel; track: boolean }) {
   const { library, showSamples } = model;
   const wins = model.scorecard.filter((row) => row.oursWins && row.delta);
@@ -180,28 +169,10 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
           className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(55%_60%_at_88%_-8%,rgba(122,231,207,0.16),transparent_70%),radial-gradient(40%_40%_at_0%_0%,rgba(8,8,77,0.35),transparent_70%)]"
         />
 
-        <header className="sticky top-0 z-50 border-b border-bsq-line bg-bsq-page/75 backdrop-blur-xl">
-          <div className={`${WRAP} flex h-16 items-center justify-between gap-6`}>
-            <Wordmark />
-            <nav aria-label="On this page" className="hidden items-center gap-7 text-[15px] lg:flex">
-              {links.map((item) => (
-                <a key={item.key} href={`#${item.key}`} className="text-bsq-heading/80 transition-colors hover:text-bsq-accent">
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            <BookButton href={model.calLink} size="sm" />
-          </div>
-        </header>
-
         <main className="relative">
           {/* Side by side */}
-          <section id="compare" data-section="compare" className="scroll-mt-20 pt-6 sm:pt-8">
+          <section id="compare" data-section="compare" className="pt-3 sm:pt-4">
             <div className="mx-auto max-w-[1490px] px-3 sm:px-6">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3 px-2">
-                <Eyebrow>Your site and the rebuild, side by side</Eyebrow>
-                <p className="text-[14px] text-bsq-body">Both are live websites, not screenshots.</p>
-              </div>
               <Compare before={model.before} after={model.after} domain={model.domain} />
             </div>
           </section>
@@ -551,7 +522,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
           )}
 
           {/* Book a call */}
-          <section id="cta" data-section="cta" className="scroll-mt-20 pb-28 pt-8 sm:pb-20">
+          <section id="cta" data-section="cta" className="scroll-mt-6 pb-28 pt-8 sm:pb-20">
             <div className={WRAP}>
               <div className="relative overflow-hidden rounded-[8px] border border-bsq-line bg-bsq-dark/50 p-8 sm:p-14">
                 <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_100%_0%,rgba(122,231,207,0.22),transparent_70%)]" />
