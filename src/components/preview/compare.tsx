@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronsLeftRight, Eye, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronsLeftRight, Maximize2 } from "lucide-react";
 import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
 import RebuildPreview from "./rebuild-preview";
@@ -20,7 +20,7 @@ const INTERACTION_GAP_MS = 5000;
 /** The divider is recorded where it ends up, once it has stopped moving. */
 const DIVIDER_SETTLE_MS = 800;
 
-export default function Compare({ before, after, domain }: Props) {
+export default function Compare({ before, after }: Props) {
   const track = useTrack();
   const frameRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -31,8 +31,6 @@ export default function Compare({ before, after, domain }: Props) {
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [canFullscreen, setCanFullscreen] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
   const [previewNudge, setPreviewNudge] = useState(false);
@@ -41,8 +39,7 @@ export default function Compare({ before, after, domain }: Props) {
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
    * so the wheel scrolls the site under the mouse and the page stays put. A click
-   * anywhere below the box (or "See the rest of the page") hands scrolling to the
-   * page for the rest of the visit. After that, the mouse over the sites still
+   * anywhere below the box hands scrolling to the page for the rest of the visit. After that, the mouse over the sites still
    * keeps the wheel inside them.
    */
   const pageUnlockedRef = useRef(false);
@@ -68,12 +65,6 @@ export default function Compare({ before, after, domain }: Props) {
     };
   }, [lockPageScroll, unlockPage]);
 
-  const continueToPage = () => {
-    unlockPage();
-    const bottom = frameRef.current?.getBoundingClientRect().bottom ?? 0;
-    window.scrollTo({ top: window.scrollY + bottom, behavior: "smooth" });
-  };
-
   // Latest value for listeners that are registered once.
   const splitRef = useRef(split);
   useEffect(() => {
@@ -89,13 +80,6 @@ export default function Compare({ before, after, domain }: Props) {
    */
   const scale = viewport.width ? Math.min(1, viewport.width / RENDER_WIDTH) : 1;
   const renderWidth = Math.max(RENDER_WIDTH, viewport.width);
-
-  useEffect(() => {
-    setCanFullscreen(Boolean(document.fullscreenEnabled));
-    const onChange = () => setFullscreen(document.fullscreenElement === frameRef.current);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
 
   // Width and height both matter: rotation, full screen and resizes change the iframe size.
   useEffect(() => {
@@ -256,11 +240,6 @@ export default function Compare({ before, after, domain }: Props) {
     }
   };
 
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void frameRef.current?.requestFullscreen();
-  };
-
   const renderSide = (side: Side, alt: string, ref: React.RefObject<HTMLIFrameElement | null>) => {
     if (side.kind === "image") {
       // eslint-disable-next-line @next/next/no-img-element
@@ -289,14 +268,14 @@ export default function Compare({ before, after, domain }: Props) {
     <>
       <div
         ref={frameRef}
-        className={`flex flex-col overflow-hidden border border-bsq-line bg-bsq-panel shadow-[0_40px_100px_-24px_rgba(0,0,0,0.72)] ${
-          fullscreen ? "h-screen" : "rounded-[8px]"
-        } ${dragging ? "cursor-ew-resize select-none" : ""}`}
+        className={`flex flex-col overflow-hidden rounded-[8px] border border-bsq-line bg-bsq-panel shadow-[0_40px_100px_-24px_rgba(0,0,0,0.72)] ${
+          dragging ? "cursor-ew-resize select-none" : ""
+        }`}
       >
         {/* The stage holds both sites and the divider; the controls sit below it, so the handle never covers them. */}
         <div
           ref={stageRef}
-          className={`relative ${fullscreen ? "min-h-0 flex-1" : ""}`}
+          className="relative"
           onPointerEnter={(e) => {
             if (e.pointerType !== "mouse") return;
             hoveringRef.current = true;
@@ -317,10 +296,10 @@ export default function Compare({ before, after, domain }: Props) {
 
           <div
             ref={viewportRef}
-            className={`relative bg-[#161817] ${
-              // svh: the height with the phone's browser bars showing, so the frame never hides behind them.
-              fullscreen ? "h-full" : "h-[72vh] min-h-[min(420px,85vh)] supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)]"
-            } ${scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"}`}
+            // svh: the height with the phone's browser bars showing, so the frame never hides behind them.
+            className={`relative h-[72vh] min-h-[min(420px,85vh)] bg-[#161817] supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)] ${
+              scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"
+            }`}
           >
             <div className="relative w-full">
               <div>{renderSide(before, "Current website", beforeFrameRef)}</div>
@@ -382,42 +361,18 @@ export default function Compare({ before, after, domain }: Props) {
                 setFullPreview(true);
                 track({ type: "FULL_PREVIEW_OPEN", data: {} });
               }}
-              className={`inline-flex h-10 items-center gap-2 rounded-[6px] border px-3 text-[13px] font-medium transition-colors hover:bg-bsq-glass-hover ${
+              aria-label="Full preview of the rebuild"
+              title="Full preview of the rebuild"
+              className={`ml-auto grid h-10 w-10 place-items-center rounded-[6px] border transition-colors hover:bg-bsq-glass-hover ${
                 previewNudge
                   ? "bsq-preview-nudge border-bsq-accent/60 text-bsq-accent hover:border-bsq-accent"
-                  : "border-bsq-line text-bsq-heading hover:border-bsq-line-strong"
+                  : "border-bsq-line text-bsq-body hover:border-bsq-line-strong hover:text-bsq-heading"
               }`}
             >
-              <Eye className="h-4 w-4" aria-hidden />
-              <span className="sm:hidden">Full preview</span>
-              <span className="hidden sm:inline">Full preview of the rebuild</span>
-            </button>
-          )}
-          {canFullscreen && (
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              aria-label={fullscreen ? "Exit full screen" : "Full screen"}
-              className="ml-auto grid h-10 w-10 place-items-center rounded-[6px] border border-bsq-line text-bsq-body transition-colors hover:border-bsq-line-strong hover:text-bsq-heading sm:ml-0"
-            >
-              {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              <Maximize2 className="h-4 w-4" aria-hidden />
             </button>
           )}
         </div>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
-        <p className="max-w-[80ch] text-[13.5px] leading-relaxed text-bsq-body sm:text-[14px]">
-          Scroll inside either site to explore it, and drag the divider to compare.
-          {after.kind === "live" && " Both sides are live: click around, try the forms."} Left is {domain}
-          {before.kind === "live" ? ", loading live right now." : " as captured this week."}
-        </p>
-        <button
-          type="button"
-          onClick={continueToPage}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[6px] border border-bsq-line bg-bsq-glass px-4 text-[14px] font-medium text-bsq-heading transition-colors hover:border-bsq-line-strong hover:bg-bsq-glass-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bsq-accent max-sm:w-full max-sm:justify-center"
-        >
-          See the rest of the page <ChevronDown className="h-4 w-4" aria-hidden />
-        </button>
       </div>
 
       {fullPreview && afterUrl && (
