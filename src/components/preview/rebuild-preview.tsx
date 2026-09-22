@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
-  ExternalLink,
   Keyboard,
   Laptop,
   Loader2,
@@ -96,13 +95,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [size, setSize] = useState({ w: 0, h: 0 });
-
-  let host = url;
-  try {
-    host = new URL(url).host;
-  } catch {
-    // keep the raw URL
-  }
 
   const showToolbar = useCallback((autoHideMs?: number) => {
     window.clearTimeout(hideTimer.current);
@@ -249,10 +241,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
           <ToolButton label="Close full preview" title="Close (Esc)" onClick={close}>
             <X />
           </ToolButton>
-          <span className="hidden min-w-0 max-w-[260px] truncate px-1 text-[#b3b3b3] md:block" title={url}>
-            {host}
-          </span>
-
           <div role="radiogroup" aria-label="Device" className="mx-auto flex shrink-0 items-center rounded-[6px] bg-black/30 p-0.5">
             {ORDER.map((key) => {
               const d = DEVICES[key];
@@ -289,9 +277,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
           <ToolButton label="Restart" title="Restart from the first page (R)" onClick={restart}>
             <RotateCcw />
           </ToolButton>
-          <a href={url} target="_blank" rel="noreferrer" aria-label="Open in a new tab" title="Open in a new tab" className={TOOL}>
-            <ExternalLink />
-          </a>
           {canFullscreen && (
             <ToolButton label={fullscreen ? "Exit full screen" : "Full screen"} title={fullscreen ? "Exit full screen (F)" : "Full screen (F)"} onClick={toggleFullscreen}>
               {fullscreen ? <Minimize2 /> : <Maximize2 />}
