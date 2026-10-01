@@ -12,11 +12,14 @@ export default async function LibraryPage() {
 
   return (
     <>
-      <SuitePanel title="Shared sections">
+      <SuitePanel title="Library">
         <p className="m-0 max-w-[70ch] text-[14px] leading-normal text-t-body">
-          The sections every preview page shares: why the rebuild is better, proof, what&rsquo;s included, the process, the
-          guarantee and FAQ. Edit them once here. Entries marked <b className="font-medium text-t1">Sample</b> are filler:
-          they show in admin previews so you can see the layout, and never on a prospect&rsquo;s link.
+          Everything reusable, in five categories. <b className="font-medium text-t1">Findings</b> is the audit catalogue you copy
+          from when writing a lead&rsquo;s audit. <b className="font-medium text-t1">Why the rebuild</b>,{" "}
+          <b className="font-medium text-t1">Proof</b>, <b className="font-medium text-t1">Offer</b> and{" "}
+          <b className="font-medium text-t1">Questions</b> are shared by every preview page: edit them once here. Entries marked{" "}
+          <b className="font-medium text-t1">Sample</b> are drafts: they show in admin previews so you can see the layout, and never
+          on a prospect&rsquo;s link until you untick Sample.
         </p>
       </SuitePanel>
       <LibraryForm defaultValues={library} initialSampleCount={countSamples(library)} />

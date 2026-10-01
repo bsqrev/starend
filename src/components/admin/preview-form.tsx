@@ -11,7 +11,9 @@ import { buttonVariants } from "@/components/evacor-ui/button";
 import { Choice, Radio, RadioGroup } from "@/components/evacor-ui/checkbox";
 import { cn } from "@/components/evacor-ui/cn";
 import { Input } from "@/components/evacor-ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/evacor-ui/select";
 import { Textarea } from "@/components/evacor-ui/textarea";
+import { formatPoints } from "@/lib/points";
 import { compareRow } from "@/lib/scorecard";
 import { slugFromName } from "@/lib/slug";
 import {
@@ -23,6 +25,7 @@ import {
   STANDARD_SCORECARD_ROWS,
   type PreviewInput,
 } from "@/lib/validation/preview";
+import { FINDING_TOPIC_LABELS, type LibraryFinding } from "@/lib/validation/library";
 import { BusyButton } from "./busy-button";
 import {
   EntryBlock,
@@ -40,6 +43,8 @@ type Props = ({ mode: "create" } | { mode: "edit"; id: string }) & {
   defaultValues: PreviewInput;
   /** e.g. "https://trybsq.com/web/", shown in front of the slug field. */
   publicBase: string;
+  /** The library's Findings category, to copy from. */
+  libraryFindings?: LibraryFinding[];
 };
 
 const PARTS = [
@@ -74,6 +79,11 @@ function Swatches({ value }: { value: string }) {
 }
 
 export default function PreviewForm(props: Props) {
+  const libraryFindings = props.libraryFindings ?? [];
+  const libraryOptions = libraryFindings.map((finding, i) => ({
+    value: String(i),
+    label: `${FINDING_TOPIC_LABELS[finding.topic]}: ${finding.label} (${formatPoints(finding.points)})`,
+  }));
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<{ kind: "error" | "success"; text: string } | null>(null);
@@ -345,17 +355,44 @@ export default function PreviewForm(props: Props) {
       <FormSection
         id="form-findings"
         title="Findings"
-        description={`What we audited on their site, shown as a list that scrolls on its own. Problems get -1 to -${MAX_POINTS}, strengths +1 to +${MAX_POINTS}: be critical, praise sparingly. Every number must be measured today. Up to ${MAX_FINDINGS}.`}
+        description={`What we audited on their site, shown as a list that scrolls on its own. Problems get -1 to -${MAX_POINTS}, strengths +1 to +${MAX_POINTS}: be critical, praise sparingly. Every number must be measured today, so replace the numbers in anything copied from the library. Up to ${MAX_FINDINGS}.`}
         action={
-          <BusyButton
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={findings.fields.length >= MAX_FINDINGS}
-            onClick={() => findings.append({ metric: "", label: "", detail: "", points: -1 })}
-          >
-            <Plus /> Add finding
-          </BusyButton>
+          <>
+            {libraryFindings.length > 0 && (
+              <div className="w-[420px] max-w-full">
+                <Select
+                  value=""
+                  onValueChange={(value) => {
+                    const picked = libraryFindings[Number(value)];
+                    if (!picked || findings.fields.length >= MAX_FINDINGS) return;
+                    const { metric, label, detail, points } = picked;
+                    findings.append({ metric, label, detail, points });
+                  }}
+                  items={libraryOptions}
+                >
+                  <SelectTrigger aria-label="Add a finding from the library" disabled={findings.fields.length >= MAX_FINDINGS}>
+                    <SelectValue>{() => <span className="text-t-meta">Add from library</span>}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {libraryOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <BusyButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={findings.fields.length >= MAX_FINDINGS}
+              onClick={() => findings.append({ metric: "", label: "", detail: "", points: -1 })}
+            >
+              <Plus /> Add finding
+            </BusyButton>
+          </>
         }
       >
         {findings.fields.length === 0 && (

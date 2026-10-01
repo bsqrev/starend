@@ -1,5 +1,6 @@
-// The shared pitch library: proof, the rebuild's pillars, the offer and FAQ.
-// Stored once, shown on every preview page.
+// The shared pitch library: the audit findings catalogue, the rebuild's pillars, proof, the offer and FAQ.
+// Stored once. All of it but the findings is shown on every preview page; findings are a catalogue
+// to copy from when writing a lead's audit, and never render on a page themselves.
 //
 // Every entry has `sample`. Sample entries are filler: they render in the admin's
 // draft view (tagged SAMPLE) so the page can be designed around them, and never
@@ -7,7 +8,7 @@
 //
 // Only relative imports: compiled into the plain-node test build.
 import { z } from "zod";
-import { isHttpUrl } from "./preview";
+import { isHttpUrl, pointsSchema } from "./preview";
 
 const sample = z.boolean();
 const optionalUrl = z
@@ -18,6 +19,31 @@ const optionalUrl = z
 
 export const PILLAR_ICONS = ["speed", "robust", "ux", "brand", "seo", "mobile"] as const;
 export type PillarIcon = (typeof PILLAR_ICONS)[number];
+
+/** The topics a library finding is filed under. The order is the order they show in the admin. */
+export const FINDING_TOPICS = ["conversion", "trust", "mobile", "speed", "search", "accessibility", "security", "content"] as const;
+export type FindingTopic = (typeof FINDING_TOPICS)[number];
+
+export const FINDING_TOPIC_LABELS: Record<FindingTopic, string> = {
+  conversion: "Conversion",
+  trust: "Trust and proof",
+  mobile: "Mobile",
+  speed: "Speed",
+  search: "Search",
+  accessibility: "Accessibility",
+  security: "Security",
+  content: "Content",
+};
+
+/** The same shape as a lead's finding, filed under a topic. Copy one into a lead, then replace its numbers with what you measured. */
+export const libraryFindingSchema = z.object({
+  topic: z.enum(FINDING_TOPICS),
+  metric: z.string().trim().min(1, "Required").max(16, "16 characters max"),
+  label: z.string().trim().min(1, "Required").max(60, "60 characters max"),
+  detail: z.string().trim().min(1, "Required").max(320, "320 characters max"),
+  points: pointsSchema,
+  sample,
+});
 
 export const testimonialSchema = z.object({
   quote: z.string().trim().min(1, "Required").max(600, "600 characters max"),
@@ -76,6 +102,7 @@ export const guaranteeSchema = z.object({
 });
 
 export const LIBRARY_LIMITS = {
+  findings: 60,
   testimonials: 12,
   caseStudies: 6,
   pillars: 6,
@@ -85,6 +112,7 @@ export const LIBRARY_LIMITS = {
 } as const;
 
 export const libraryInputSchema = z.object({
+  findings: z.array(libraryFindingSchema).max(LIBRARY_LIMITS.findings),
   testimonials: z.array(testimonialSchema).max(LIBRARY_LIMITS.testimonials),
   caseStudies: z.array(caseStudySchema).max(LIBRARY_LIMITS.caseStudies),
   pillars: z.array(pillarSchema).max(LIBRARY_LIMITS.pillars),
@@ -94,6 +122,7 @@ export const libraryInputSchema = z.object({
   guarantee: guaranteeSchema,
 });
 
+export type LibraryFinding = z.infer<typeof libraryFindingSchema>;
 export type Testimonial = z.infer<typeof testimonialSchema>;
 export type CaseStudy = z.infer<typeof caseStudySchema>;
 export type Pillar = z.infer<typeof pillarSchema>;
@@ -113,7 +142,8 @@ export function visibleLibrary(library: LibraryInput, showSamples: boolean): Lib
     (Object.keys(LIBRARY_LIMITS) as ListKey[]).map((key) => [key, real(library[key] as Array<{ sample: boolean }>)]),
   ) as Pick<LibraryInput, ListKey>;
   const guarantee = library.guarantee.sample ? { title: "", body: "", sample: true } : library.guarantee;
-  return { ...lists, guarantee };
+  // The findings catalogue is for writing audits; it is never shown on a page.
+  return { ...lists, findings: [], guarantee };
 }
 
 /** Counts sample entries, for the admin's "N sample entries hidden on live pages" notice. */

@@ -37,12 +37,14 @@ const colorList = z
   .refine((v) => parseColors(v) !== null, "Hex colours like #1f2937, separated by commas")
   .refine((v) => (parseColors(v) ?? []).length <= MAX_BRAND_COLORS, `${MAX_BRAND_COLORS} colours max`);
 
+/** Negative for a problem, positive for a strength; 0 shows no badge. */
+export const pointsSchema = z.number("Whole number").int("Whole number").min(-MAX_POINTS, `${-MAX_POINTS} to ${MAX_POINTS}`).max(MAX_POINTS, `${-MAX_POINTS} to ${MAX_POINTS}`);
+
 export const findingSchema = z.object({
   metric: z.string().trim().min(1, "Required").max(16, "16 characters max"),
   label: z.string().trim().min(1, "Required").max(60, "60 characters max"),
   detail: z.string().trim().min(1, "Required").max(320, "320 characters max"),
-  /** Negative for a problem, positive for a strength; 0 shows no badge. */
-  points: z.number("Whole number").int("Whole number").min(-MAX_POINTS, `${-MAX_POINTS} to ${MAX_POINTS}`).max(MAX_POINTS, `${-MAX_POINTS} to ${MAX_POINTS}`),
+  points: pointsSchema,
 });
 
 /** One measured metric, taken on both sites the same day with the same tool. */

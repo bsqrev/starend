@@ -92,7 +92,10 @@ two sentences of **detail** specific to their site, and **points**. Problems cos
 earn 1 to 3 (be critical, praise sparingly, and only for what is actually good). The page lists them
 as a scrolling feed with the running total, and shows the three biggest problems up top, so put the
 worst first and a strength after every few problems. The Guy Muller audit is in
-`scripts/guymuller-findings.json`, a model of the level of evidence to reach for.
+`src/lib/data/guymuller-audit.json`, a model of the level of evidence to reach for. The same 28 findings are the
+starting entries of **Library, Findings** (grouped by topic: conversion, trust, mobile, speed, search, accessibility,
+security, content). In a lead's Findings, **Add from library** copies one in; then replace its numbers with what you
+measured on their site, the same day. Library findings never show on a page by themselves.
 
 **Scorecard:** run [PageSpeed Insights](https://pagespeed.web.dev/) (mobile) on **their site and
 our rebuild, the same day**. **Standard rows** in the Scorecard card adds the usual metrics; copy

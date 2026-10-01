@@ -1,167 +1,195 @@
 [
   {
+    "topic": "conversion",
     "metric": "1 of 43",
     "label": "Pages where someone can write in",
     "detail": "Only the contact page has a form. The homepage, the ten practice areas and all 18 guide chapters offer call or text only, so anyone who can't talk right now has to hunt for one page.",
     "points": -6
   },
   {
+    "topic": "trust",
     "metric": "0 of 8",
     "label": "Reviews from an injury or wrongful death client",
     "detail": "All 8 reviews on the site are character references or general legal advice. None mentions an injury, a wreck or a death, which is the work the homepage asks people to hire him for.",
     "points": -4
   },
   {
+    "topic": "mobile",
     "metric": "31 of 77",
     "label": "Phone tap targets under 40px",
     "detail": "32 are under 44px and 23 are under the 24px minimum in WCAG 2.2, including the 23×26px menu button and footer links only 16 to 20px tall. Thumbs miss.",
     "points": -4
   },
   {
+    "topic": "speed",
     "metric": "1.3s",
     "label": "Phone load time, measured",
     "detail": "Largest content at 1.3s on a throttled phone (slow 4G, 4x slower CPU), no layout shift, no blocking time, 284 KB over 17 requests. It is genuinely fast, and we won't pretend otherwise.",
     "points": 3
   },
   {
+    "topic": "mobile",
     "metric": "17 screens",
     "label": "Length of the homepage on a phone",
     "detail": "14,432px tall at 390px wide. The sticky Call and Text bar helps, but the case for hiring him is spread over a very long scroll.",
     "points": -3
   },
   {
+    "topic": "content",
     "metric": "0 of 43",
     "label": "Pages that mention Spanish",
     "detail": "No Spanish page, no hreflang, every page is lang=\"en\", on a site for a San Antonio firm that says it serves all of Texas.",
     "points": -3
   },
   {
+    "topic": "trust",
     "metric": "0",
     "label": "Case results anywhere on the site",
     "detail": "The Reviews page says it outright: \"I'm a new firm, so I won't show you a wall of settlement numbers.\" Honest, but a family weighing a catastrophic injury case has no outcome to look at.",
     "points": -3
   },
   {
+    "topic": "content",
     "metric": "Plain English",
     "label": "The writing",
     "detail": "Specific, personal and direct: \"You'll reach me, Guy.\" No call centre, no screener, no legalese. It is the best thing on the site, and it doesn't read like a template.",
     "points": 3
   },
   {
+    "topic": "conversion",
     "metric": "4 required",
     "label": "Fields on the only form",
     "detail": "Name, phone, email and what happened are all required, on a form whose own copy says some things are easier to type than to say. Someone in a hospital room won't give both a phone and an email.",
     "points": -2
   },
   {
+    "topic": "content",
     "metric": "0",
     "label": "Videos of Guy anywhere on the site",
     "detail": "The pitch is \"you get me, personally\", and a YouTube channel is linked in the footer, but across 43 pages there is no video or audio to hear him before you call.",
     "points": -2
   },
   {
+    "topic": "security",
     "metric": "1 of 6",
     "label": "Common security headers on the homepage",
     "detail": "Only Strict-Transport-Security is sent. No CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy or Permissions-Policy, on a site that takes accident details through a form.",
     "points": -2
   },
   {
+    "topic": "conversion",
     "metric": "43 of 43",
     "label": "Pages with a one-tap Call and Text",
     "detail": "Call and text links on every page, a sticky bar on phones, and click events (call, text, form, Google profile) already wired to Plausible. Someone in a hurry always has a next step.",
     "points": 2
   },
   {
+    "topic": "search",
     "metric": "3 pages",
     "label": "Local pages, none for a big market",
     "detail": "Only Cleburne, Dalhart and Helotes, all hometown stories. Nothing for San Antonio itself, Austin, Houston or the Eagle Ford towns, while the homepage says \"Serving all of Texas\".",
     "points": -2
   },
   {
+    "topic": "content",
     "metric": "28 of 43",
     "label": "Pages with no image at all",
     "detail": "That includes all 18 guide chapters, which average 5,139 words each. There are 18 images on the whole site and nothing to break up the long reads.",
     "points": -2
   },
   {
+    "topic": "trust",
     "metric": "On /about/ only",
     "label": "Licence year and law school missing from the homepage",
     "detail": "\"Licensed Texas attorney since 2015\" and the J.D. are on the About page. The homepage, where a worried visitor decides, shows no credential at all.",
     "points": -2
   },
   {
+    "topic": "accessibility",
     "metric": "0 of 159 fail",
     "label": "Text contrast failures on a phone",
     "detail": "159 text elements on solid backgrounds checked. Plus a skip link, alt text on 18 of 18 images, visible focus styles and reduced-motion support: a solid accessibility base.",
     "points": 2
   },
   {
+    "topic": "speed",
     "metric": "9 font files",
     "label": "188 KB of fonts, 65% of the page",
     "detail": "Five families (three Druk cuts, Anton and Jost) make up nearly two thirds of the 284 KB homepage, for a design that uses a handful of them.",
     "points": -1
   },
   {
+    "topic": "speed",
     "metric": "max-age=0",
     "label": "Fonts and CSS re-checked on every visit",
     "detail": "Hashed CSS and font files are served with max-age=0, must-revalidate, so a returning visitor re-checks every file instead of reusing it. A one-line header fix.",
     "points": -1
   },
   {
+    "topic": "accessibility",
     "metric": "aria-label",
     "label": "Menu button never says Close",
     "detail": "The ☰ button turns into × when open, but its label stays \"Open menu\", so a screen reader announces the wrong thing. It is also a 23×26px text character.",
     "points": -1
   },
   {
+    "topic": "search",
     "metric": "79 and 209",
     "label": "Homepage title and description length",
     "detail": "Google typically cuts off at about 60 and 160 characters, so both are truncated on the page that matters most. The other 42 pages are fine except /practice-areas/ (208).",
     "points": -1
   },
   {
+    "topic": "search",
     "metric": "43 of 43",
     "label": "Pages with the SEO basics",
     "detail": "Unique title and description, canonical link and structured data on every page, a sitemap, robots.txt, and clean redirects from http and www to https.",
     "points": 2
   },
   {
+    "topic": "search",
     "metric": "Slogan H1",
     "label": "The H1 doesn't say what he does",
     "detail": "\"For the ones who keep going\" is the H1. \"San Antonio catastrophic injury & wrongful death lawyer\" sits in a paragraph below it, so the headline does no search or clarity work.",
     "points": -1
   },
   {
+    "topic": "content",
     "metric": "230 words",
     "label": "A blog page with no posts",
     "detail": "/blog/ is in the sitemap and says \"New writing is on the way\". None of the 43 sitemap URLs has a lastmod date either.",
     "points": -1
   },
   {
+    "topic": "accessibility",
     "metric": "511 characters",
     "label": "Text under 12px on a phone",
     "detail": "The wordmark's \"Injury Law\" is 8.8px, the Call / Text label 10.9px and the list numbers 11.5px.",
     "points": -1
   },
   {
+    "topic": "content",
     "metric": "\"an book\"",
     "label": "Typo on the About page",
     "detail": "\"General counsel of an book publisher\" is in the short bio. A small slip, but people hire lawyers for care with words.",
     "points": -1
   },
   {
+    "topic": "trust",
     "metric": "8 reviews",
     "label": "Real, dated Google reviews",
     "detail": "Attributed, dated, linked to Google and followed by a note that results vary. Five stars across the board.",
     "points": 1
   },
   {
+    "topic": "speed",
     "metric": "AVIF",
     "label": "Modern image delivery",
     "detail": "AVIF with responsive sizes, the hero image preloaded at high priority and the rest lazy-loaded. Images are only 83 KB of the page.",
     "points": 1
   },
   {
+    "topic": "content",
     "metric": "18 chapters",
     "label": "A free oilfield guide with no email wall",
     "detail": "Chapters average 5,139 words. Real authority content, written to help whether or not anyone ever calls.",

@@ -33,6 +33,7 @@ import {
 } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth-guard";
 import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
+import { getLibrary } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
 import { displayDomain, toFormValues } from "@/lib/preview-model";
 import { appOrigin, publicPreviewUrl } from "@/lib/public-url";
@@ -187,6 +188,7 @@ export default async function EditPreviewPage({
           id={preview.id}
           defaultValues={toFormValues(preview)}
           publicBase={`${appOrigin()}/web/`}
+          libraryFindings={(await getLibrary()).findings}
         />
 
         <aside className="order-first flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:order-none">

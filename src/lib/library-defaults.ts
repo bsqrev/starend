@@ -1,10 +1,14 @@
-// Filler for the pitch library until real entries are written. Every entry is
-// `sample: true`, so none of it appears on a public preview page; see
-// src/lib/validation/library.ts. Names are placeholders on purpose.
+// What the pitch library starts with. The rebuild pillars, what's included and the process are drafts
+// (`sample: true`), so none of them appears on a public preview page until someone vouches for them; see
+// src/lib/validation/library.ts. There are no made-up testimonials, case studies, guarantee or FAQ answers:
+// those stay empty until they are real. The findings are the audit measured on guymullerlaw.com on
+// 2 Oct 2026, kept as a worked example to copy from.
 // Only relative imports: compiled into the plain-node test build.
-import type { LibraryInput } from "./validation/library";
+import audit from "./data/guymuller-audit.json";
+import type { LibraryFinding, LibraryInput } from "./validation/library";
 
 export const DEFAULT_LIBRARY: LibraryInput = {
+  findings: (audit as Array<Omit<LibraryFinding, "sample">>).map((finding) => ({ ...finding, sample: false })),
   pillars: [
     {
       icon: "speed",
@@ -31,53 +35,8 @@ export const DEFAULT_LIBRARY: LibraryInput = {
       sample: true,
     },
   ],
-  testimonials: [
-    {
-      quote:
-        "Sample testimonial. Replace with a real quote from a client, in their words, with their permission: what changed after launch and how the project felt.",
-      name: "Sample Client",
-      role: "Managing Partner, Sample Law Firm",
-      sample: true,
-    },
-    {
-      quote:
-        "Sample testimonial. Short and specific beats long and general: one outcome, one detail about working together.",
-      name: "Sample Client",
-      role: "Practice Owner, Sample Dental",
-      sample: true,
-    },
-    {
-      quote: "Sample testimonial. A third quote from a different industry shows the approach isn't a one-off.",
-      name: "Sample Client",
-      role: "Director, Sample Real Estate",
-      sample: true,
-    },
-  ],
-  caseStudies: [
-    {
-      client: "Sample Law Firm",
-      industry: "Legal",
-      summary:
-        "Sample case study. One or two sentences on where the client started, what we rebuilt, and what happened after launch.",
-      results: [
-        { metric: "0.0×", label: "Sample result" },
-        { metric: "00%", label: "Sample result" },
-      ],
-      url: "",
-      sample: true,
-    },
-    {
-      client: "Sample Dental Practice",
-      industry: "Healthcare",
-      summary: "Sample case study. Replace with a real project and results measured from the client's own analytics.",
-      results: [
-        { metric: "00", label: "Sample result" },
-        { metric: "0.0s", label: "Sample result" },
-      ],
-      url: "",
-      sample: true,
-    },
-  ],
+  testimonials: [],
+  caseStudies: [],
   included: [
     { title: "Copy written for your clients", body: "Page copy written from your practice areas and intake questions.", sample: true },
     { title: "Design system and brand polish", body: "Type, colour and components set up once and used everywhere.", sample: true },
@@ -92,31 +51,7 @@ export const DEFAULT_LIBRARY: LibraryInput = {
     { title: "Build", duration: "Week 2", body: "Every page built, forms connected, old URLs redirected.", sample: true },
     { title: "Launch", duration: "Week 3", body: "Final checks on phones and laptops, then we switch the domain over with no downtime.", sample: true },
   ],
-  guarantee: {
-    title: "Sample guarantee",
-    body: "Sample text. Only publish a guarantee the agency has agreed to honour, for example what happens if the launch date slips.",
-    sample: true,
-  },
-  faqs: [
-    {
-      question: "Do we have to change hosts or domains?",
-      answer: "Sample answer. Explain what happens to their domain, email and hosting during the switch.",
-      sample: true,
-    },
-    {
-      question: "How much of our time does it take?",
-      answer: "Sample answer. Be specific about the calls and reviews needed from them.",
-      sample: true,
-    },
-    {
-      question: "What happens to our Google rankings?",
-      answer: "Sample answer. Describe how old URLs are redirected and what is checked after launch.",
-      sample: true,
-    },
-    {
-      question: "Can we update the site ourselves afterwards?",
-      answer: "Sample answer. Describe how edits work after handover.",
-      sample: true,
-    },
-  ],
+  // Left empty on purpose: only a promise the agency has agreed to honour belongs here.
+  guarantee: { title: "", body: "", sample: true },
+  faqs: [],
 };

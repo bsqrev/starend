@@ -42,8 +42,12 @@ lead never needs a deploy.
   they stopped) and `sectionMs` (visible time per section).
 - **PreviewEvent**: what happened during a visit, one row per interaction; see Analytics.
 - **PitchLibrary**: one row (`id = "default"`), `content` JSON validated by
-  `src/lib/validation/library.ts`: pillars, case studies, testimonials, included, process,
-  guarantee, FAQ. Until saved, pages use the sample entries in `src/lib/library-defaults.ts`.
+  `src/lib/validation/library.ts`, in five admin categories: **Findings** (the audit catalogue, each filed under a
+  topic and scored; a lead copies from it with *Add from library*, and it never renders on a page), **Why the
+  rebuild** (pillars), **Proof** (case studies, testimonials), **Offer** (included, process, guarantee) and
+  **Questions** (FAQ). A row saved before Findings existed reads as having none. Until saved, pages use
+  `src/lib/library-defaults.ts`: the 28 audit findings, draft pillars, included and process (all `sample`), and
+  nothing made up for testimonials, case studies, guarantee or FAQ.
 - **User / Session / Account / Verification**: Better Auth's tables.
 
 ## Auth

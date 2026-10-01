@@ -4,7 +4,7 @@
  *
  *   pnpm db:seed
  *
- * The findings (scripts/guymuller-findings.json) were measured on guymullerlaw.com on 2026-10-02:
+ * The findings (src/lib/data/guymuller-audit.json, which also seeds the library's Findings category) were measured on guymullerlaw.com on 2026-10-02:
  * headless Chrome at 390px (slow 4G, 4x CPU slowdown) and 1440px, all 43 pages in the sitemap
  * fetched and checked, response headers and the page source read. Points are editorial: problems
  * cost 1 to 7, strengths earn 1 to 3. The headline and lede still need rewriting before this is
@@ -30,7 +30,7 @@ const guyMuller = {
   headline: "You argue cases for a living. <em>The website argues nothing.</em>",
   lede: "We rebuilt your homepage over a weekend, unasked, because the gap was too wide to ignore. It isn't a stock template. It uses your practice areas, your jurisdiction, your actual intake flow. Here's what we found while we were in there.",
   // The scored audit, measured 2 Oct 2026: see the header comment.
-  findings: JSON.parse(readFileSync(new URL("./guymuller-findings.json", import.meta.url), "utf8")),
+  findings: JSON.parse(readFileSync(new URL("../src/lib/data/guymuller-audit.json", import.meta.url), "utf8")).map(({ topic: _topic, ...finding }) => finding),
 };
 
 const db = new pg.Client({ connectionString });

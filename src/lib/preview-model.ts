@@ -79,7 +79,9 @@ function parseBrand(value: unknown): BrandInput {
 
 /** The saved library, or the sample entries when it has never been saved or doesn't parse. */
 export function parseLibrary(value: unknown): LibraryInput {
-  const parsed = libraryInputSchema.safeParse(value);
+  // A library saved before the findings category existed has no `findings`: read it as an empty category.
+  const saved = value && typeof value === "object" && !("findings" in value) ? { ...value, findings: [] } : value;
+  const parsed = libraryInputSchema.safeParse(saved);
   return parsed.success ? parsed.data : DEFAULT_LIBRARY;
 }
 
