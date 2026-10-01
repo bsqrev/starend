@@ -4,16 +4,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { createPortal } from "react-dom";
 import {
   Keyboard,
-  Laptop,
   Loader2,
   Maximize2,
   Minimize2,
-  Monitor,
   RotateCcw,
-  Smartphone,
-  Tablet,
   X,
-  type LucideIcon,
 } from "lucide-react";
 
 type Props = {
@@ -23,20 +18,11 @@ type Props = {
   onClose: () => void;
 };
 
-type DeviceKey = "desktop" | "laptop" | "tablet" | "phone";
 type Zoom = "fit" | "actual";
 
-/** Sizes the rebuild renders at. Desktop and laptop fill the window's height; tablet and phone are fixed frames. */
-const DEVICES: Record<DeviceKey, { label: string; width: number; height: number | null; icon: LucideIcon; shortcut: string }> = {
-  desktop: { label: "Desktop", width: 1440, height: null, icon: Monitor, shortcut: "1" },
-  laptop: { label: "Laptop", width: 1280, height: null, icon: Laptop, shortcut: "2" },
-  tablet: { label: "Tablet", width: 768, height: 1024, icon: Tablet, shortcut: "3" },
-  phone: { label: "Phone", width: 390, height: 844, icon: Smartphone, shortcut: "4" },
-};
-const ORDER: DeviceKey[] = ["desktop", "laptop", "tablet", "phone"];
+/** The sites are desktop designs, so the rebuild always renders at desktop width and grows to fill a wider window. */
+const DESKTOP_WIDTH = 1440;
 
-/** Canvas around a framed device, like the space around a frame in Figma. */
-const FRAME_PAD = 40;
 const HIDE_DELAY_MS = 350;
 const HINT_MS = 3500;
 
@@ -45,7 +31,6 @@ const SHORTCUTS: Array<[string, string]> = [
   ["R", "Restart from the first page"],
   ["Z", "Fit to window or actual size"],
   ["F", "Full screen"],
-  ["1-4", "Desktop, laptop, tablet, phone"],
   ["?", "Show shortcuts"],
 ];
 
@@ -84,7 +69,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const [device, setDevice] = useState<DeviceKey>("desktop");
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -152,10 +136,8 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
         else close();
         return;
       }
-      const nextDevice = ORDER.find((key) => DEVICES[key].shortcut === e.key);
       const key = e.key.toLowerCase();
-      if (nextDevice) setDevice(nextDevice);
-      else if (key === "r") restart();
+      if (key === "r") restart();
       else if (key === "z") toggleZoom();
       else if (key === "f" && document.fullscreenEnabled) toggleFullscreen();
       else if (e.key === "?") setShortcutsOpen((open) => !open);
@@ -168,15 +150,10 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [close, restart, showToolbar, shortcutsOpen, toggleFullscreen, toggleZoom]);
 
-  const spec = DEVICES[device];
-  const framed = spec.height !== null;
-  const availW = Math.max(1, size.w - (framed ? FRAME_PAD * 2 : 0));
-  const availH = Math.max(1, size.h - (framed ? FRAME_PAD * 2 : 0));
-  // Desktop grows to fill a wider window; the other devices keep their width.
-  const renderW = device === "desktop" ? Math.max(spec.width, size.w) : spec.width;
-  const fitScale = framed ? Math.min(1, availW / spec.width, availH / (spec.height ?? 1)) : Math.min(1, availW / renderW);
+  const renderW = Math.max(DESKTOP_WIDTH, size.w);
+  const fitScale = Math.min(1, size.w / renderW);
   const scale = zoom === "actual" || !size.w ? 1 : fitScale;
-  const renderH = framed ? (spec.height ?? 0) : size.h / scale;
+  const renderH = size.h / scale;
   const toolbarVisible = touch || toolbar || shortcutsOpen;
 
   return createPortal(
@@ -190,12 +167,9 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
       <div className={`absolute inset-0 ${zoom === "actual" ? "overflow-auto" : "overflow-hidden"}`}>
         <div
           className="flex min-h-full min-w-full [align-items:safe_center] [justify-content:safe_center]"
-          style={{ padding: framed ? FRAME_PAD : 0 }}
         >
           <div
-            className={`relative shrink-0 overflow-hidden bg-white ${
-              framed ? "rounded-[24px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] ring-[6px] ring-[#0b0b0b]" : ""
-            }`}
+            className="relative shrink-0 overflow-hidden bg-white"
             style={{ width: renderW * scale, height: renderH * scale }}
           >
             <iframe
@@ -241,30 +215,7 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
           <ToolButton label="Close full preview" title="Close (Esc)" onClick={close}>
             <X />
           </ToolButton>
-          <div role="radiogroup" aria-label="Device" className="mx-auto flex shrink-0 items-center rounded-[6px] bg-black/30 p-0.5">
-            {ORDER.map((key) => {
-              const d = DEVICES[key];
-              const Icon = d.icon;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={device === key}
-                  aria-label={d.label}
-                  title={`${d.label} (${d.shortcut})`}
-                  onClick={() => setDevice(key)}
-                  className={`flex h-9 items-center gap-1.5 rounded-[4px] px-2.5 transition-colors ${
-                    device === key ? "bg-white/15 text-white" : "text-[#b3b3b3] hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden />
-                  <span className="hidden lg:inline">{d.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
+          <div className="flex-1" />
           <button
             type="button"
             onClick={toggleZoom}
