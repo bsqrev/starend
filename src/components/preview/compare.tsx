@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronsLeftRight, Maximize2 } from "lucide-react";
-import { IconButton } from "@/components/evacor-ui/button";
+import { ChevronDown, ChevronsLeftRight, Maximize2 } from "lucide-react";
+import { Button, IconButton } from "@/components/evacor-ui/button";
 import { panelClasses } from "@/components/evacor-ui/card";
 import { cn } from "@/components/evacor-ui/cn";
 import { snippetClickSchema } from "@/lib/analytics";
@@ -53,6 +53,13 @@ export default function Compare({ before, after }: Props) {
     pageUnlockedRef.current = true;
     lockPageScroll(false);
   }, [lockPageScroll]);
+
+  // "More info" hands scrolling to the page and moves down to the intro, which is the next section.
+  const showMoreInfo = useCallback(() => {
+    unlockPage();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("hero")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [unlockPage]);
 
   useEffect(() => {
     lockPageScroll(true);
@@ -360,22 +367,28 @@ export default function Compare({ before, after }: Props) {
             className="h-8 w-full cursor-pointer accent-t1 pointer-coarse:h-11 sm:w-auto sm:min-w-32 sm:flex-1"
             aria-label="Reveal the redesign from left to right"
           />
-          {afterUrl && (
-            <IconButton
-              onClick={() => {
-                previewOpenedRef.current = true;
-                setPreviewNudge(false);
-                setFullPreview(true);
-                track({ type: "FULL_PREVIEW_OPEN", data: {} });
-              }}
-              aria-label="Full preview of the rebuild"
-              title="Full preview of the rebuild"
-              className={cn("relative ml-auto", previewNudge && "pv-shake border-t1 text-t1")}
-            >
-              {previewNudge && <span aria-hidden className="pv-ripple pointer-events-none absolute inset-0 rounded border border-solid border-t1" />}
-              <Maximize2 className="size-4" aria-hidden />
-            </IconButton>
-          )}
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={showMoreInfo} className="pointer-coarse:h-11">
+              More info
+              <ChevronDown className="size-4" aria-hidden />
+            </Button>
+            {afterUrl && (
+              <IconButton
+                onClick={() => {
+                  previewOpenedRef.current = true;
+                  setPreviewNudge(false);
+                  setFullPreview(true);
+                  track({ type: "FULL_PREVIEW_OPEN", data: {} });
+                }}
+                aria-label="Full preview of the rebuild"
+                title="Full preview of the rebuild"
+                className={cn("relative", previewNudge && "pv-shake border-t1 text-t1")}
+              >
+                {previewNudge && <span aria-hidden className="pv-ripple pointer-events-none absolute inset-0 rounded border border-solid border-t1" />}
+                <Maximize2 className="size-4" aria-hidden />
+              </IconButton>
+            )}
+          </div>
         </div>
       </div>
 
