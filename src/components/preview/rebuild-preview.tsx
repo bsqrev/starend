@@ -4,16 +4,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { createPortal } from "react-dom";
 import {
   Keyboard,
-  Laptop,
   Loader2,
   Maximize2,
   Minimize2,
-  Monitor,
   RotateCcw,
-  Smartphone,
-  Tablet,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { Button, IconButton } from "@/components/evacor-ui/button";
 import { cn } from "@/components/evacor-ui/cn";
@@ -27,20 +22,11 @@ type Props = {
   onClose: () => void;
 };
 
-type DeviceKey = "desktop" | "laptop" | "tablet" | "phone";
 type Zoom = "fit" | "actual";
 
-/** Sizes the rebuild renders at. Desktop and laptop fill the window's height; tablet and phone are fixed frames. */
-const DEVICES: Record<DeviceKey, { label: string; width: number; height: number | null; icon: LucideIcon; shortcut: string }> = {
-  desktop: { label: "Desktop", width: 1440, height: null, icon: Monitor, shortcut: "1" },
-  laptop: { label: "Laptop", width: 1280, height: null, icon: Laptop, shortcut: "2" },
-  tablet: { label: "Tablet", width: 768, height: 1024, icon: Tablet, shortcut: "3" },
-  phone: { label: "Phone", width: 390, height: 844, icon: Smartphone, shortcut: "4" },
-};
-const ORDER: DeviceKey[] = ["desktop", "laptop", "tablet", "phone"];
+/** The sites are desktop designs, so the rebuild always renders at desktop width and grows to fill a wider window. */
+const DESKTOP_WIDTH = 1440;
 
-/** Canvas around a framed device, like the space around a frame in Figma. */
-const FRAME_PAD = 40;
 const HIDE_DELAY_MS = 350;
 const HINT_MS = 3500;
 
@@ -49,7 +35,6 @@ const SHORTCUTS: Array<[string, string]> = [
   ["R", "Restart from the first page"],
   ["Z", "Fit to window or actual size"],
   ["F", "Full screen"],
-  ["1-4", "Desktop, laptop, tablet, phone"],
   ["?", "Show shortcuts"],
 ];
 
@@ -83,7 +68,7 @@ function ToolButton({
 /**
  * The rebuild on its own, presented like a Figma prototype: the site on the page's
  * near-black canvas, a toolbar that slides in only when the mouse reaches the top edge
- * (device, zoom, restart, new tab, full screen, shortcuts, close), and keyboard
+ * (zoom, restart, new tab, full screen, shortcuts, close), and keyboard
  * shortcuts. Touch screens have no hover, so there the toolbar stays visible.
  */
 export default function RebuildPreview({ url, frameRef, onClose }: Props) {
@@ -92,7 +77,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const [device, setDevice] = useState<DeviceKey>("desktop");
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -160,10 +144,8 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
         else close();
         return;
       }
-      const nextDevice = ORDER.find((key) => DEVICES[key].shortcut === e.key);
       const key = e.key.toLowerCase();
-      if (nextDevice) setDevice(nextDevice);
-      else if (key === "r") restart();
+      if (key === "r") restart();
       else if (key === "z") toggleZoom();
       else if (key === "f" && document.fullscreenEnabled) toggleFullscreen();
       else if (e.key === "?") setShortcutsOpen((open) => !open);
@@ -176,15 +158,10 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [close, restart, showToolbar, shortcutsOpen, toggleFullscreen, toggleZoom]);
 
-  const spec = DEVICES[device];
-  const framed = spec.height !== null;
-  const availW = Math.max(1, size.w - (framed ? FRAME_PAD * 2 : 0));
-  const availH = Math.max(1, size.h - (framed ? FRAME_PAD * 2 : 0));
-  // Desktop grows to fill a wider window; the other devices keep their width.
-  const renderW = device === "desktop" ? Math.max(spec.width, size.w) : spec.width;
-  const fitScale = framed ? Math.min(1, availW / spec.width, availH / (spec.height ?? 1)) : Math.min(1, availW / renderW);
+  const renderW = Math.max(DESKTOP_WIDTH, size.w);
+  const fitScale = Math.min(1, size.w / renderW);
   const scale = zoom === "actual" || !size.w ? 1 : fitScale;
-  const renderH = framed ? (spec.height ?? 0) : size.h / scale;
+  const renderH = size.h / scale;
   const toolbarVisible = touch || toolbar || shortcutsOpen;
 
   return createPortal(
@@ -200,12 +177,10 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
       <div className={`absolute inset-0 ${zoom === "actual" ? "overflow-auto" : "overflow-hidden"}`}>
         <div
           className="flex min-h-full min-w-full [align-items:safe_center] [justify-content:safe_center]"
-          style={{ padding: framed ? FRAME_PAD : 0 }}
         >
           <div
-            className={cn("relative shrink-0 overflow-hidden", framed && "rounded border border-solid border-bd-active")}
-            // The 1px frame of a device sits outside the site's own pixels.
-            style={{ width: renderW * scale + (framed ? 2 : 0), height: renderH * scale + (framed ? 2 : 0), backgroundColor: "Canvas", colorScheme: "light" }}
+            className="relative shrink-0 overflow-hidden"
+            style={{ width: renderW * scale, height: renderH * scale, backgroundColor: "Canvas", colorScheme: "light" }}
           >
             <iframe
               key={reloadKey}
@@ -259,31 +234,7 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
           <ToolButton label="Close full preview" title="Close (Esc)" onClick={close}>
             <X />
           </ToolButton>
-          <div role="radiogroup" aria-label="Device" className="mx-auto flex shrink-0 items-center rounded border border-solid border-bd-chip bg-subtle p-0.5">
-            {ORDER.map((key) => {
-              const d = DEVICES[key];
-              const Icon = d.icon;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={device === key}
-                  aria-label={d.label}
-                  title={`${d.label} (${d.shortcut})`}
-                  onClick={() => setDevice(key)}
-                  className={cn(
-                    "flex h-9 cursor-pointer items-center gap-1.5 rounded border-0 px-2.5 text-[13px] transition-[background,color] duration-(--dur-1) ease-(--ease) pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center",
-                    device === key ? "bg-fill1 text-t1" : "bg-transparent text-t-muted hover:text-t1",
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden />
-                  <span className="hidden lg:inline">{d.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
+          <div className="flex-1" />
           <Button
             variant="ghost"
             size="sm"
