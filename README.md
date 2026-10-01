@@ -8,15 +8,15 @@ the offer, FAQ and a booking link. Every visit is tracked: time per section, scr
 where they stopped and what they clicked.
 
 ```
-Admin portal     bsq.agency/admin            login required, admins only
-Public preview   bsq.agency/web/<slug>       e.g. /web/guymullerlaw, published previews only
-Bare domain      bsq.agency, bsq.agency/web  redirect to brandsquare.agency
+Admin portal     trybsq.com/admin            login required, admins only
+Public preview   trybsq.com/web/<slug>       e.g. /web/guymullerlaw, published previews only
+Bare domain      trybsq.com, trybsq.com/web  redirect to brandsquare.agency
 ```
 
 There is no client login. Prospects only ever open their `/web/<slug>` link.
 
 > **Status:** phase 1 (portal, publishing, open tracking) is live at
-> **https://bsq.agency/admin**. Production setup: [docs/SETUP.md](docs/SETUP.md#production).
+> **https://trybsq.com/admin**. Production setup: [docs/SETUP.md](docs/SETUP.md#production).
 
 ## Stack
 
@@ -38,7 +38,7 @@ pnpm install
 cp .env.example .env        # then fill it in, see docs/SETUP.md
 pnpm db:migrate
 pnpm db:seed
-pnpm admin:create you@bsq.agency "Your Name"
+pnpm admin:create you@trybsq.com "Your Name"
 pnpm dev
 ```
 

@@ -37,7 +37,7 @@ import {
 
 type Props = ({ mode: "create" } | { mode: "edit"; id: string }) & {
   defaultValues: PreviewInput;
-  /** e.g. "https://bsq.agency/web/", shown in front of the slug field. */
+  /** e.g. "https://trybsq.com/web/", shown in front of the slug field. */
   publicBase: string;
 };
 

@@ -52,7 +52,7 @@ pnpm db:seed         # optional: Guy Muller Law as a draft
 Sign-up is disabled in the app. Create your account from the terminal:
 
 ```bash
-pnpm admin:create you@bsq.agency "Your Name"
+pnpm admin:create you@trybsq.com "Your Name"
 ```
 
 It prints a **temporary** password once. Pass it to the person privately (not in a
@@ -65,7 +65,7 @@ use the portal until they choose their own password (12+ characters).
   for that email does the same from the terminal.)
 - **Changing your own password:** "Change password" in the portal header.
 - To set the temporary password yourself instead of a random one:
-  `ADMIN_PASSWORD='at-least-12-characters' pnpm admin:create you@bsq.agency`.
+  `ADMIN_PASSWORD='at-least-12-characters' pnpm admin:create you@trybsq.com`.
 
 ## 5. Run
 
@@ -106,24 +106,22 @@ runs them. Files under test must only use relative imports (no `@/`).
 
 | | |
 |---|---|
-| URL | https://bsq.agency/admin (previews at `/web/<slug>`) |
-| Vercel | project `redesign-preview`, team bsqagency |
+| URL | https://trybsq.com/admin (previews at `/web/<slug>`) |
+| Vercel | project `starend`, team Revenue Department (`revenuedepartment`) |
 | Database | Supabase "Sales Funnel" (cjairrkqluzvquyledqo) |
-| Env vars | `DATABASE_URL` (transaction pooler, 6543), `DIRECT_URL` (session, 5432), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` = `https://bsq.agency` |
+| Env vars | `DATABASE_URL` (transaction pooler, 6543), `DIRECT_URL` (session, 5432), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` = `https://trybsq.com` |
 
-**Deploying:** merge a pull request on GitHub; Vercel deploys `main`. Commits authored
-by an account outside the bsqagency Vercel team are blocked (`TEAM_ACCESS_REQUIRED`),
-so land changes through a PR merged by a team member rather than pushing to `main`.
-Changing an env var on Vercel needs a redeploy to take effect.
+**Deploying:** push to `main` on GitHub (`thekhaledfarhad/starend`); Vercel deploys it. Changing an env
+var on Vercel needs a redeploy to take effect (`NEXT_PUBLIC_*` values are baked in at build time).
 
 **Migrations and admin accounts** use the production connection strings. Pull them,
 use them, then delete the file; it contains the database password:
 
 ```bash
-vercel link --project redesign-preview --scope bsqagency
-vercel env pull .env.vercel.local --environment=production --scope bsqagency
+vercel link --project starend --scope revenuedepartment
+vercel env pull .env.vercel.local --environment=production --scope revenuedepartment
 node --env-file=.env.vercel.local node_modules/prisma/build/index.js migrate deploy
-node --env-file=.env.vercel.local scripts/create-admin.mjs someone@bsq.agency
+node --env-file=.env.vercel.local scripts/create-admin.mjs someone@trybsq.com
 rm .env.vercel.local
 ```
 

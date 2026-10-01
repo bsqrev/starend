@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// bsq.agency itself belongs to the agency site; this app only owns /web/<slug> (lead
+// trybsq.com itself belongs to the agency site; this app only owns /web/<slug> (lead
 // previews) and /admin/*. Anyone landing on the bare domain, or on /web with no lead,
 // goes to brandsquare.agency.
 const ROOT_REDIRECT_URL = process.env.ROOT_REDIRECT_URL || "https://brandsquare.agency";

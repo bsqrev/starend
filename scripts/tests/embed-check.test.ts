@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { frameableFromHeaders } from "../../src/lib/embed-check";
 
-const ORIGIN = "https://bsq.agency";
+const ORIGIN = "https://trybsq.com";
 
 export const tests: Array<[string, () => void]> = [
   ["no framing headers → frameable", () => {
@@ -22,8 +22,8 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(frameableFromHeaders(null, "frame-ancestors *", ORIGIN).frameable, true);
   }],
   ["frame-ancestors naming our host (exact or wildcard) → frameable", () => {
-    assert.equal(frameableFromHeaders(null, "frame-ancestors https://bsq.agency", ORIGIN).frameable, true);
-    assert.equal(frameableFromHeaders(null, "frame-ancestors *.agency", "https://bsq.agency").frameable, true);
+    assert.equal(frameableFromHeaders(null, "frame-ancestors https://trybsq.com", ORIGIN).frameable, true);
+    assert.equal(frameableFromHeaders(null, "frame-ancestors *.trybsq.com", "https://app.trybsq.com").frameable, true);
   }],
   ["frame-ancestors naming another host → blocked", () => {
     assert.equal(frameableFromHeaders(null, "frame-ancestors https://example.com", ORIGIN).frameable, false);

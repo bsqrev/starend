@@ -2,9 +2,9 @@
  * Brandsquare redesign previews: tracking for OUR rebuild sites.
  *
  * Add once to the rebuild's <head>:
- *   <script src="https://bsq.agency/embed/track.js" defer></script>
+ *   <script src="https://trybsq.com/embed/track.js" defer></script>
  *
- * It does nothing unless the site is shown inside a bsq.agency preview frame.
+ * It does nothing unless the site is shown inside a trybsq.com preview frame.
  * It reports: where a click landed and the clicked element's label and link; how far down each page they
  * scrolled; which page they are on; links and buttons they held the mouse over without clicking; which form
  * fields they started filling (the field's label, never what was typed) and forms they submitted; and text

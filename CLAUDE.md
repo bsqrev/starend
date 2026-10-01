@@ -23,8 +23,8 @@ pnpm only; don't add a package-lock.json.
   migrate, or seed a Supabase or other hosted database without explicit approval.
 - **Deploys:** going live is pre-approved. When the user asks to ship, push straight to `main`
   (Vercel deploys it from there) or, if needed, deploy with the Vercel CLI to production. No PR and
-  no merge step. Use the `bsqagency` scope (or whichever scope the user names), never
-  `brandsquare-systems` for this project. Run `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
+  no merge step. Use the `revenuedepartment` scope (or whichever scope the user names), never
+  `brandsquare-systems` or `bsqagency` for this project. Run `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
   first and stop if anything fails. Pushing live does not extend to databases: the database rule
   above still applies.
 - **GitHub:** the repo is `thekhaledfarhad/starend` (renamed from `redesign-preview`). Commit and push

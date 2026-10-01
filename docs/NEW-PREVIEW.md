@@ -30,7 +30,7 @@ Ours must match or beat theirs, and must have:
 - [ ] no console errors
 - [ ] embedding allowed (no `X-Frame-Options` / `frame-ancestors` header)
 - [ ] the click-tracking snippet in its `<head>`, so we can see where the lead clicks:
-  `<script src="https://bsq.agency/embed/track.js" defer></script>` (copy it from the
+  `<script src="https://trybsq.com/embed/track.js" defer></script>` (copy it from the
   lead's page → Analytics → Click tracking)
 
 If their site wins on something, fix the rebuild first or don't mention that topic.

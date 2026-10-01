@@ -213,17 +213,18 @@ The embed check also records whether the rebuild's HTML includes the snippet.
 
 ## Production
 
-- **Domain**: `bsq.agency` (Cloudflare DNS: A `76.76.21.21`, DNS only, plus a
-  `_vercel` TXT verification record). Previews at `bsq.agency/web/<slug>`, portal at
-  `bsq.agency/admin`, bare `bsq.agency` redirects to `brandsquare.agency`. The domain
-  itself stays in the Brandsquare Systems Vercel team, whose projects use its subdomains.
-- **Hosting**: Vercel project `redesign-preview` in the bsqagency team.
+- **Domain**: `trybsq.com` (DNS at Cloudflare, domain registered at Spaceship; the apex is attached to the Vercel
+  project as a production domain and `www.trybsq.com` redirects to it with a 308, so `www` needs a DNS record
+  pointing at Vercel). Previews at `trybsq.com/web/<slug>`, portal at `trybsq.com/admin`, bare `trybsq.com`
+  redirects to `brandsquare.agency`. It replaced `bsq.agency`, which no longer serves this app.
+- **Hosting**: Vercel project `starend` in the Revenue Department team (`revenuedepartment`). Production env:
+  `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` = `https://trybsq.com`.
 - **Database**: Supabase project "Sales Funnel" (cjairrkqluzvquyledqo, ap-northeast-1).
 
 ## Open decisions
 
-- **Vercel plan**: bsqagency is on the Hobby plan, which Vercel limits to
-  non-commercial use, and it blocks deploys from commit authors outside the team.
+- **Vercel plan**: the old bsqagency team was on the Hobby plan (non-commercial use only). Check the plan of
+  the Revenue Department team.
 
 ## Roadmap
 
