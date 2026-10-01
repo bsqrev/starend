@@ -21,9 +21,14 @@ pnpm only; don't add a package-lock.json.
 
 - **Databases:** only the local Postgres in `.env` without asking. Never connect to,
   migrate, or seed a Supabase or other hosted database without explicit approval.
-- **Deploys:** don't deploy. When asked to, use the Vercel scope the user names,
-  never `brandsquare-systems` for this project.
-- **GitHub:** the repo is `thekhaledfarhad/starend` (renamed from `redesign-preview`). Work on a branch and open a PR.
+- **Deploys:** going live is pre-approved. When the user asks to ship, push straight to `main`
+  (Vercel deploys it from there) or, if needed, deploy with the Vercel CLI to production. No PR and
+  no merge step. Use the `bsqagency` scope (or whichever scope the user names), never
+  `brandsquare-systems` for this project. Run `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
+  first and stop if anything fails. Pushing live does not extend to databases: the database rule
+  above still applies.
+- **GitHub:** the repo is `thekhaledfarhad/starend` (renamed from `redesign-preview`). Commit and push
+  directly to `main` when the user wants a change live; no PR needed. Never force-push `main`.
 - **Auth:** every admin page and server action calls `requireAdmin()` first.
   Middleware is only a cookie-presence redirect.
 - **Findings, scorecard and pitch copy** must come from measurements of the lead's real
