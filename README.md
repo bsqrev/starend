@@ -27,7 +27,7 @@ The same stack as the other Brandsquare apps (erp.bsq.ltd, chat.bsq.ltd):
 | Framework | Next.js 15 (App Router, `src/`), React 19, TypeScript |
 | Database | Postgres via Prisma 7 + `@prisma/adapter-pg` (Supabase in production) |
 | Auth | Better Auth, email + password, sign-up disabled |
-| UI | Tailwind CSS 3, shadcn-style components on Evacor design system v1.3 tokens, lucide icons |
+| UI | Tailwind CSS 4, the Evacor design system v2.15 (vendored tokens, shell and components), lucide icons |
 | Forms | react-hook-form + zod 4 |
 | Tooling | pnpm 10, GitHub Actions, Vercel (`bom1`) |
 

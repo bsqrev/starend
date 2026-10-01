@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Toaster } from "@/components/evacor-ui/toaster";
+import { suiteThemeScript } from "@/components/suite-chrome/suite-theme";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
-// Admin portal.
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
-// Prospect-facing preview page: Inter with its optical-size axis, which renders the
-// Inter Display cut at heading sizes, the typeface careers.bsq.agency uses.
-const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display" });
+// Inter with its optical-size axis renders the Inter Display cut at heading sizes.
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], weight: "variable", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Brandsquare Agency",
@@ -17,8 +17,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${sans.variable} ${display.variable} antialiased`}>{children}</body>
+    <html lang="en" data-theme="brand" className={`dark ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: suiteThemeScript(THEME_STORAGE_KEY) }} />
+      </head>
+      <body className="antialiased">
+        {children}
+        <Toaster position="bottom-center" />
+      </body>
     </html>
   );
 }

@@ -1,0 +1,50 @@
+/**
+ * Evacor shell · BlockNote adapter · vendored from bsqagency/evacor-design-system (shell/).
+ * Do not edit this copy: change the design system and release; the sync updates every app.
+ *
+ * Points BlockNote's own theme variables (blocknotejs.org/docs/react/styling-theming/themes)
+ * at the design tokens, so the editor surface, side menu, formatting toolbar and suggestion
+ * ("/") menu draw the system in all three themes. `--bn-colors-*` are plain custom properties
+ * read by BlockNote's own stylesheet, and Evacor's tokens already vary per [data-theme], so
+ * mapping one to the other once means the editor follows a theme change for free — this file
+ * does not need its own light/dark blocks.
+ *
+ *   @import "../components/suite-chrome/blocknote.css";   (after tokens.css, after "@blocknote/core/style.css")
+ *   <BlockNoteView editor={editor} theme="light" />       (stops BlockNote injecting its own
+ *                                                           dark-variable set on top of this file;
+ *                                                           this file is what actually draws dark)
+ *
+ * Content-level colour — the highlight-colour picker, a code block's language colours — is the
+ * document's own formatting, the same as a font-colour picker in a word processor. It is not UI
+ * chrome, so this file leaves `--bn-color-highlight-colors` and the code block palette alone.
+ *
+ * BlockNote can portal a menu outside the editor's own DOM subtree, but every portal is still
+ * wrapped in its own `.bn-root`, so scoping to `.bn-root` (not `.bn-container`) reaches all of them.
+ */
+
+.bn-root {
+  --bn-font-family: 'Inter Display', 'Inter', sans-serif;
+  --bn-border-radius: var(--r);
+
+  --bn-colors-editor-text: var(--t-body);
+  --bn-colors-editor-background: var(--surface);
+  --bn-colors-menu-text: var(--t-body);
+  --bn-colors-menu-background: var(--raised);
+  --bn-colors-tooltip-text: var(--t1);
+  --bn-colors-tooltip-background: var(--raised);
+  --bn-colors-hovered-text: var(--t1);
+  --bn-colors-hovered-background: var(--fill1);
+  --bn-colors-selected-text: var(--t1);
+  --bn-colors-selected-background: var(--fill1);
+  --bn-colors-disabled-text: var(--t-faint);
+  --bn-colors-disabled-background: var(--fill1);
+  --bn-colors-border: var(--bd-active);
+  --bn-colors-side-menu: var(--t-icon);
+  --bn-colors-shadow: transparent;   /* the system never draws a drop shadow */
+}
+
+/* strong/b default to the browser's 700; the system caps weight at 500. */
+.bn-root strong, .bn-root b { font-weight: 500; }
+
+/* No indicator colours on a link (Never, CLAUDE.md): ink text, underline for affordance. */
+.bn-root a { color: var(--t1); text-decoration: underline; text-underline-offset: 2px; }

@@ -1,0 +1,98 @@
+/**
+ * Evacor shell · Tiptap adapter · vendored from bsqagency/evacor-design-system (shell/).
+ * Do not edit this copy: change the design system and release; the sync updates every app.
+ *
+ * Tiptap ships no default theme — it is headless, so a fresh install draws unstyled black
+ * serif text. This file is the system's own skin for the parts StarterKit renders (paragraphs,
+ * headings, lists, task lists, blockquote, code, hr, links, tables, images), scoped to the
+ * class Tiptap puts on its contenteditable root.
+ *
+ * It does not draw a toolbar or a bubble/floating menu: Tiptap has no built-in UI for either,
+ * so build one from `ui/` (Button, IconButton, Menu) the way any other app toolbar is built —
+ * never restyle `.ev-btn`/`.ev-menu*` from this file, and never a second, differently-drawn
+ * toolbar per app.
+ *
+ *   @import "../components/suite-chrome/tiptap.css";   (after tokens.css)
+ *   <EditorContent editor={editor} />                  (renders .tiptap already; nothing to add)
+ */
+
+.tiptap {
+  font-family: 'Inter Display', 'Inter', sans-serif;
+  color: var(--t-body);
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--t-faint);
+}
+
+.tiptap h1, .tiptap h2, .tiptap h3, .tiptap h4 {
+  color: var(--t1);
+  font-weight: 500;    /* the system caps weight at 500: no browser-default 700 headings */
+  line-height: 1.3;
+}
+.tiptap h1 { font-size: 22px; margin: 24px 0 8px; }
+.tiptap h2 { font-size: 18px; margin: 20px 0 8px; }
+.tiptap h3 { font-size: 15px; margin: 16px 0 6px; }
+.tiptap h4 { font-size: 14px; margin: 14px 0 6px; }
+
+.tiptap strong, .tiptap b { font-weight: 500; }
+
+/* No indicator colours on a link (Never, CLAUDE.md): ink text, underline for affordance. */
+.tiptap a { color: var(--t1); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+.tiptap blockquote {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--bd-active);
+  color: var(--t-meta);
+}
+
+.tiptap hr { border: none; border-top: 1px solid var(--bd-panel); margin: 16px 0; }
+
+.tiptap code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: .9em;
+  background: var(--fill1);
+  color: var(--t1);
+  border-radius: var(--r);
+  padding: 1px 5px;
+}
+.tiptap pre {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+  background: var(--fill1);
+  color: var(--t1);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.tiptap pre code { background: none; padding: 0; border-radius: 0; }
+
+.tiptap ul, .tiptap ol { padding-left: 22px; }
+.tiptap ul[data-type='taskList'] { list-style: none; padding-left: 0; }
+.tiptap ul[data-type='taskList'] li { display: flex; align-items: flex-start; gap: 8px; }
+.tiptap ul[data-type='taskList'] input[type='checkbox'] {
+  margin-top: 4px;
+  accent-color: var(--t1);   /* monochrome: an indicator colour never sits on a control */
+}
+.tiptap ul[data-type='taskList'] li[data-checked='true'] > div { color: var(--t-faint); text-decoration: line-through; }
+
+.tiptap table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.tiptap th, .tiptap td { border: 1px solid var(--bd-panel); padding: 6px 10px; text-align: left; }
+.tiptap th { background: var(--fill1); color: var(--t1); font-weight: 500; }
+.tiptap .selectedCell::after { background: var(--fill1); }
+.tiptap .column-resize-handle { background: var(--bd-active); }
+
+.tiptap img.ProseMirror-selectednode,
+.tiptap .ProseMirror-selectednode {
+  outline: 2px solid var(--t1);
+  outline-offset: 1px;
+  border-radius: var(--r);
+}

@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy } from "lucide-react";
 import { resetAdminPassword } from "@/app/admin/(portal)/admins/actions";
-import { Button } from "@/components/ui/button";
+import { Dialog, DialogActions, DialogContent, DialogDescription, DialogTitle } from "@/components/evacor-ui/dialog";
+import { Input } from "@/components/evacor-ui/input";
+import { BusyButton } from "./busy-button";
 
 export default function ResetPasswordButton({ userId, email }: { userId: string; email: string }) {
   const router = useRouter();
@@ -46,45 +48,45 @@ export default function ResetPasswordButton({ userId, email }: { userId: string;
 
   return (
     <>
-      <Button variant="outline" size="sm" loading={pending} onClick={reset}>
+      <BusyButton variant="secondary" size="sm" loading={pending} onClick={reset}>
         Reset password
-      </Button>
+      </BusyButton>
       {error && (
-        <p role="alert" className="mt-1.5 text-[12.5px] text-ev-danger">
+        <p role="alert" className="m-0 mt-1.5 text-[13px] font-medium text-ind-crimson-b">
           {error}
         </p>
       )}
 
-      {issued && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 px-4 sm:px-6 text-left" onClick={close}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="temporary-password-title"
-            className="w-full max-w-md rounded-[8px] border border-ev-panel bg-ev-surface p-6 shadow-[0_2px_8px_rgba(0,0,0,0.14)]"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h2 id="temporary-password-title" className="text-[16px] font-medium tracking-[-0.01em] text-ev-fg">
-              Temporary password for {issued.email}
-            </h2>
-            <p className="mt-1.5 text-[13px] text-ev-muted">
-              Shown only once. Send it to them privately, not in a group chat. They&rsquo;ll choose their own password
-              right after signing in.
-            </p>
-            <div className="mt-4 flex flex-col items-stretch gap-2 min-[420px]:flex-row">
-              <code className="flex flex-1 items-center break-all rounded-[3px] border border-ev-input bg-ev-subtle px-3 py-2 font-mono text-[14px] text-ev-fg">
-                {issued.password}
-              </code>
-              <Button variant="outline" onClick={copy} autoFocus>
-                {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
-              </Button>
-            </div>
-            <div className="mt-6 flex justify-end">
-              <Button onClick={close}>Done</Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Dialog
+        open={issued !== null}
+        onOpenChange={(open) => {
+          if (!open) close();
+        }}
+      >
+        <DialogContent className="text-left">
+          <DialogTitle>Temporary password for {issued?.email}</DialogTitle>
+          <DialogDescription>
+            Shown only once. Send it to them privately, not in a group chat. They&rsquo;ll choose their own password right
+            after signing in.
+          </DialogDescription>
+          <Input
+            readOnly
+            value={issued?.password ?? ""}
+            aria-label="Temporary password"
+            className="mt-4"
+            inputClassName="font-mono"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <DialogActions>
+            <BusyButton variant="secondary" size="sm" onClick={copy} autoFocus>
+              {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
+            </BusyButton>
+            <BusyButton size="sm" onClick={close}>
+              Done
+            </BusyButton>
+          </DialogActions>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -100,8 +100,8 @@ Each section is hidden while it has nothing to show:
 
 Library entries with `sample: true` are filler: `visibleLibrary()` keeps them in the admin draft
 view (tagged SAMPLE) and drops them from public pages. The side-by-side box is the first thing on
-the page (no header or heading above it), and there is no text below the final call to action. The page uses the `bsq-*` palette from
-careers.bsq.agency.
+the page (no header or heading above it), and there is no text below the final call to action. The page keeps its own layout and is drawn with the Evacor design system in the Brand theme
+(see `CLAUDE.md`, Styling).
 
 ## Embed check
 
@@ -160,7 +160,7 @@ The embed check also records whether the rebuild's HTML includes the snippet.
 |---|---|
 | Database rows instead of `leads.json` + per-lead Vercel projects | Publishing without a deploy; the earlier approach hit Vercel permission blocks and needed a project per lead |
 | Slug defaults to the lead's name (`guymullerlaw`), editable | Readable links. Trade-off: guessable. Mitigated by drafts being unreachable, no public index, and `noindex` |
-| Tailwind 3 + Evacor tokens for the portal, separate `paper/ink` palette for the preview page | Portal matches the other internal apps; the pitch page keeps its own design |
+| Tailwind 4 + the vendored Evacor design system for the portal and the preview page | One visual language across the portal, the pitch page and the other Brandsquare apps; the pitch page keeps its own layout |
 | No test framework | Same convention as erp.bsq.ltd and chat.bsq.ltd |
 
 ## Production

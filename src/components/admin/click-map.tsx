@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/evacor-ui/button";
 
 export type ClickMapPage = {
   path: string;
@@ -49,24 +49,24 @@ export default function ClickMap({ rebuildUrl, pages }: { rebuildUrl: string; pa
   return (
     <div>
       {pages.length > 1 && (
-        <div className="mb-3 flex flex-wrap gap-1.5 text-[12.5px]">
+        <div className="mb-3 flex flex-wrap gap-1.5">
           {pages.map((p) => (
-            <button
+            <Button
               key={p.path}
               type="button"
+              size="sm"
+              variant={p.path === page.path ? "secondary" : "ghost"}
               onClick={() => setPath(p.path)}
               aria-pressed={p.path === page.path}
-              className={cn(
-                "rounded-[3px] border px-2.5 py-1 font-mono",
-                p.path === page.path ? "border-ev-fg bg-ev-fill text-ev-fg" : "border-ev-chip text-ev-muted hover:text-ev-fg",
-              )}
+              className="font-mono"
             >
-              {p.path} <span className="text-ev-faint">· {p.clicks.length}</span>
-            </button>
+              {p.path} <span className="text-t-faint">· {p.clicks.length}</span>
+            </Button>
           ))}
         </div>
       )}
-      <div ref={boxRef} className="relative max-h-[720px] overflow-y-auto overflow-x-hidden rounded-[4px] border border-ev-panel bg-ev-fill">
+      {/* The rebuild is a page of its own, shown in a frame: it keeps a hairline edge. */}
+      <div ref={boxRef} className="relative max-h-[720px] overflow-x-hidden overflow-y-auto rounded border border-solid border-bd-rule bg-fill1">
         {width > 0 && (
           <div className="relative" style={{ height: pageHeight * scale }}>
             <iframe
@@ -74,7 +74,7 @@ export default function ClickMap({ rebuildUrl, pages }: { rebuildUrl: string; pa
               title={`Click map for ${page.path}`}
               tabIndex={-1}
               scrolling="no"
-              className="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-white"
+              className="pointer-events-none absolute top-0 left-0 origin-top-left border-0"
               style={{ width: FRAME_WIDTH, height: pageHeight, transform: `scale(${scale})` }}
             />
             {page.clicks.map((click, i) => {
@@ -84,7 +84,7 @@ export default function ClickMap({ rebuildUrl, pages }: { rebuildUrl: string; pa
                 <span
                   key={i}
                   aria-hidden="true"
-                  className="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ev-danger/70 shadow-[0_1px_4px_rgba(0,0,0,0.3)]"
+                  className="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-solid border-t1 bg-ind-crimson-b/70"
                   style={{ left: (click.x / click.docWidth) * FRAME_WIDTH * scale, top: top * scale }}
                 />
               );

@@ -1,21 +1,12 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/evacor-ui/button";
+import { Status } from "@/components/evacor-ui/status";
 import { RANGES, type RangeKey, type VisitEventSummary } from "@/lib/analytics";
-import { cn } from "@/lib/utils";
 
-export function StatCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="rounded-[8px] border border-ev-panel bg-ev-surface px-5 py-4">
-      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">{label}</p>
-      <p className="mt-2 text-[24px] font-medium tabular-nums tracking-[-0.02em] text-ev-fg">{value}</p>
-      {hint && <p className="mt-1 text-[12.5px] text-ev-muted">{hint}</p>}
-    </div>
-  );
-}
-
+/** The time-period switch. Monochrome: the chosen period is the secondary button, the others are ghosts. */
 export function RangeTabs({ current, basePath }: { current: RangeKey; basePath: string }) {
   return (
-    <div role="tablist" aria-label="Time period" className="inline-flex rounded-[4px] border border-ev-panel bg-ev-surface p-0.5 text-[13px]">
+    <div role="tablist" aria-label="Time period" className="flex flex-wrap items-center gap-1">
       {RANGES.map((range) => {
         const active = range.key === current;
         return (
@@ -24,10 +15,7 @@ export function RangeTabs({ current, basePath }: { current: RangeKey; basePath: 
             role="tab"
             aria-selected={active}
             href={`${basePath}?range=${range.key}`}
-            className={cn(
-              "rounded-[3px] px-3 py-1.5 transition-colors",
-              active ? "bg-ev-fill font-medium text-ev-fg" : "text-ev-muted hover:text-ev-fg",
-            )}
+            className={buttonVariants({ variant: active ? "secondary" : "ghost", size: "sm" })}
           >
             {range.label}
           </Link>
@@ -43,7 +31,7 @@ export function deviceLabel(device: string | null | undefined): string {
   return DEVICE_LABEL[device ?? ""] ?? "Unknown";
 }
 
-/** Badges for what a visit did. Clicking Book is the only one that wants attention. */
+/** Pills for what a visit did. Clicking Book is the only one that wants attention (mint); the rest are plain. */
 export function VisitActivity({ summary }: { summary: VisitEventSummary }) {
   const items: { key: string; label: string; emphasis?: boolean }[] = [];
   if (summary.clickedCta) items.push({ key: "cta", label: "Clicked Book", emphasis: true });
@@ -57,13 +45,13 @@ export function VisitActivity({ summary }: { summary: VisitEventSummary }) {
   if (summary.viewedOnPhoneMode) items.push({ key: "phone", label: "Phone view" });
   if (summary.openedFullPreview) items.push({ key: "full-preview", label: "Opened full preview" });
 
-  if (items.length === 0) return <span className="text-ev-faint">Viewed only</span>;
+  if (items.length === 0) return <span className="text-t-faint">Viewed only</span>;
   return (
     <span className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <Badge key={item.key} variant={item.emphasis ? "emphasis" : "neutral"}>
+        <Status key={item.key} tone={item.emphasis ? "mint" : "slate"}>
           {item.label}
-        </Badge>
+        </Status>
       ))}
     </span>
   );

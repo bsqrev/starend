@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/evacor-ui/button";
+import { Input } from "@/components/evacor-ui/input";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginForm() {
@@ -32,22 +31,23 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required autoFocus />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="password">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
-      </div>
+    <form onSubmit={onSubmit} className="ev-signin-body">
+      <Input name="email" type="email" autoComplete="email" placeholder="Email" aria-label="Email" required autoFocus />
+      <Input
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        placeholder="Password"
+        aria-label="Password"
+        required
+      />
       {error && (
-        <p role="alert" className="text-[13px] text-ev-danger">
+        <p role="alert" className="m-0 text-[13px] text-ind-crimson-b">
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="w-full" loading={pending}>
-        Sign in
+      <Button type="submit" variant="accent" className="ev-signin-block" disabled={pending} aria-busy={pending || undefined}>
+        {pending ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

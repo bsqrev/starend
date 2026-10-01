@@ -5,33 +5,34 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type FieldPath } from "react-hook-form";
 import { changePassword } from "@/app/admin/change-password/actions";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/evacor-ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/evacor-ui/form";
+import { Input } from "@/components/evacor-ui/input";
 import { changePasswordSchema, type ChangePasswordInput } from "@/lib/validation/password";
+
+const FIELDS: { name: FieldPath<ChangePasswordInput>; label: string; autoComplete: string }[] = [
+  { name: "currentPassword", label: "Current password", autoComplete: "current-password" },
+  { name: "newPassword", label: "New password", autoComplete: "new-password" },
+  { name: "confirmPassword", label: "Confirm new password", autoComplete: "new-password" },
+];
 
 export default function ChangePasswordForm() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    setError: setFieldError,
-    formState: { errors },
-  } = useForm<ChangePasswordInput>({
+  const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
 
-  const onSubmit = handleSubmit((values) => {
+  const onSubmit = form.handleSubmit((values) => {
     setError(null);
     startTransition(async () => {
       const result = await changePassword(values);
       if (!result.ok) {
         for (const [path, message] of Object.entries(result.fieldErrors ?? {})) {
-          setFieldError(path as FieldPath<ChangePasswordInput>, { message });
+          form.setError(path as FieldPath<ChangePasswordInput>, { message });
         }
         setError(result.error);
         return;
@@ -42,48 +43,33 @@ export default function ChangePasswordForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <div className="space-y-1.5">
-        <Label htmlFor="currentPassword">Current password</Label>
-        <Input
-          id="currentPassword"
-          type="password"
-          autoComplete="current-password"
-          aria-invalid={!!errors.currentPassword}
-          {...register("currentPassword")}
-        />
-        {errors.currentPassword && <p className="text-[12.5px] text-ev-danger">{errors.currentPassword.message}</p>}
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="newPassword">New password</Label>
-        <Input
-          id="newPassword"
-          type="password"
-          autoComplete="new-password"
-          aria-invalid={!!errors.newPassword}
-          {...register("newPassword")}
-        />
-        {errors.newPassword && <p className="text-[12.5px] text-ev-danger">{errors.newPassword.message}</p>}
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="confirmPassword">Confirm new password</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          aria-invalid={!!errors.confirmPassword}
-          {...register("confirmPassword")}
-        />
-        {errors.confirmPassword && <p className="text-[12.5px] text-ev-danger">{errors.confirmPassword.message}</p>}
-      </div>
-      {error && (
-        <p role="alert" className="text-[13px] text-ev-danger">
-          {error}
-        </p>
-      )}
-      <Button type="submit" size="lg" className="w-full" loading={pending}>
-        Save password
-      </Button>
-    </form>
+    <Form {...form}>
+      <form onSubmit={onSubmit} className="ev-signin-body" noValidate>
+        {FIELDS.map(({ name, label, autoComplete }) => (
+          <FormField
+            key={name}
+            control={form.control}
+            name={name}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{label}</FormLabel>
+                <FormControl>
+                  <Input type="password" autoComplete={autoComplete} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ))}
+        {error && (
+          <p role="alert" className="m-0 text-[13px] text-ind-crimson-b">
+            {error}
+          </p>
+        )}
+        <Button type="submit" variant="accent" className="ev-signin-block" disabled={pending} aria-busy={pending || undefined}>
+          {pending ? "Saving..." : "Save password"}
+        </Button>
+      </form>
+    </Form>
   );
 }
