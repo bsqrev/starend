@@ -5,7 +5,7 @@ import { ChevronDown, ChevronsLeftRight, Maximize2 } from "lucide-react";
 import { Button, IconButton } from "@/components/evacor-ui/button";
 import { panelClasses } from "@/components/evacor-ui/card";
 import { cn } from "@/components/evacor-ui/cn";
-import { snippetClickSchema } from "@/lib/analytics";
+import { snippetMessageSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
 import RebuildPreview from "./rebuild-preview";
 import { useTrack } from "./tracker";
@@ -22,6 +22,12 @@ const RENDER_WIDTH = 1440;
 const INTERACTION_GAP_MS = 5000;
 /** The divider is recorded where it ends up, once it has stopped moving. */
 const DIVIDER_SETTLE_MS = 800;
+/** Resting the mouse on one of the sites for less than this isn't worth recording. */
+const HOVER_MIN_MS = 1500;
+/** Clicking the same spot of our rebuild this often, this close, in a second is a visitor expecting something to happen. */
+const RAGE_CLICKS = 3;
+const RAGE_WINDOW_MS = 1000;
+const RAGE_RADIUS_PX = 60;
 
 export default function Compare({ before, after }: Props) {
   const track = useTrack();
@@ -36,6 +42,7 @@ export default function Compare({ before, after }: Props) {
   const [touched, setTouched] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
+  const previewOpenedAtRef = useRef(0);
   const [previewSeen, setPreviewSeen] = useState(false);
   const [infoSeen, setInfoSeen] = useState(false);
 
@@ -97,9 +104,12 @@ export default function Compare({ before, after }: Props) {
   /** What the full-preview button does, whichever way it is drawn. */
   const fullPreviewProps = {
     onClick: () => {
+      previewOpenedAtRef.current = performance.now();
       setFullPreview(true);
       track({ type: "FULL_PREVIEW_OPEN", data: {} });
     },
+    // It reports itself (FULL_PREVIEW_OPEN), so the page-wide link tracking leaves it out.
+    "data-track-skip": true,
     "aria-label": "Full preview of the rebuild",
     title: "Full preview of the rebuild",
   };
@@ -147,11 +157,12 @@ export default function Compare({ before, after }: Props) {
 
   // Divider: one event per settled position the visitor chose (the nudge isn't recorded).
   const recordedSplitRef = useRef(50);
+  const splitViaRef = useRef<"drag" | "slider">("drag");
   useEffect(() => {
     if (!touched || dragging || split === recordedSplitRef.current) return;
     const timer = window.setTimeout(() => {
       recordedSplitRef.current = split;
-      track({ type: "DIVIDER_MOVE", data: { split } });
+      track({ type: "DIVIDER_MOVE", data: { split, via: splitViaRef.current } });
     }, DIVIDER_SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [split, dragging, touched, track]);
@@ -185,8 +196,8 @@ export default function Compare({ before, after }: Props) {
     };
   }, [track]);
 
-  // Exact clicks on our rebuild, posted by /embed/track.js. Only trusted from
-  // that frame and that origin.
+  // What /embed/track.js reports from inside our rebuild: clicks, scrolling, pages, hovering, forms, selecting
+  // and copying. Only trusted from that frame and that origin.
   useEffect(() => {
     if (!afterUrl) return;
     let origin: string;
@@ -195,23 +206,94 @@ export default function Compare({ before, after }: Props) {
     } catch {
       return;
     }
+    let recentClicks: { t: number; x: number; y: number }[] = [];
+    let lastRageAt = -Infinity;
     const onMessage = (event: MessageEvent) => {
       // The rebuild in the side-by-side, or the same rebuild in the full preview.
       const fromRebuild =
         event.source === afterFrameRef.current?.contentWindow || event.source === previewFrameRef.current?.contentWindow;
       if (event.origin !== origin || !fromRebuild) return;
-      const parsed = snippetClickSchema.safeParse(event.data);
+      const parsed = snippetMessageSchema.safeParse(event.data);
       if (!parsed.success) return;
-      const { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href } = parsed.data;
-      track({
-        type: "SITE_CLICK",
-        side: "AFTER",
-        data: { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href, mode: "desktop" },
-      });
+      const message = parsed.data;
+
+      switch (message.type) {
+        case "click": {
+          const { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href } = message;
+          track({
+            type: "SITE_CLICK",
+            side: "AFTER",
+            data: { x, y, docWidth, docHeight, viewportWidth: clickViewport, path, tag, label, href, mode: "desktop" },
+          });
+          const now = performance.now();
+          recentClicks = recentClicks.filter((c) => now - c.t <= RAGE_WINDOW_MS);
+          recentClicks.push({ t: now, x, y });
+          const cluster = recentClicks.filter((c) => Math.hypot(c.x - x, c.y - y) <= RAGE_RADIUS_PX);
+          if (cluster.length >= RAGE_CLICKS && now - lastRageAt > RAGE_WINDOW_MS * 2) {
+            lastRageAt = now;
+            recentClicks = [];
+            track({ type: "RAGE_CLICK", data: { x, y, clicks: cluster.length, section: "compare", target: "rebuild" } });
+          }
+          break;
+        }
+        case "scroll":
+          track({ type: "REBUILD_SCROLL", side: "AFTER", data: { path: message.path, pct: message.pct } });
+          break;
+        case "page":
+          track({ type: "REBUILD_PAGE", side: "AFTER", data: { path: message.path, title: message.title } });
+          break;
+        case "hover":
+          track({
+            type: "REBUILD_HOVER",
+            side: "AFTER",
+            data: { path: message.path, tag: message.tag, label: message.label, href: message.href, ms: message.ms },
+          });
+          break;
+        case "form":
+          track({ type: "REBUILD_FORM", side: "AFTER", data: { path: message.path, action: message.action, field: message.field, form: message.form } });
+          break;
+        case "copy":
+          track({ type: "TEXT_COPY", data: { where: "rebuild", section: "compare", text: message.text.slice(0, 120), length: message.length } });
+          break;
+        case "select":
+          track({ type: "TEXT_SELECT", data: { where: "rebuild", section: "compare", text: message.text.slice(0, 120), length: message.length } });
+          break;
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [afterUrl, track]);
+
+  // Which site the mouse rests on, and for how long. Each side's layer only receives the pointer where that
+  // site shows (the layer on top is clipped, and clipping clips hit-testing), so entering and leaving a layer
+  // says which site they were looking at, without seeing inside either frame.
+  const hoverRef = useRef<{ side: "BEFORE" | "AFTER"; at: number } | null>(null);
+  const endCompareHover = useCallback(() => {
+    const hover = hoverRef.current;
+    hoverRef.current = null;
+    if (!hover) return;
+    const ms = performance.now() - hover.at;
+    if (ms >= HOVER_MIN_MS) track({ type: "COMPARE_HOVER", side: hover.side, data: { ms } });
+  }, [track]);
+  const startCompareHover = useCallback(
+    (side: "BEFORE" | "AFTER") => (e: React.PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      endCompareHover();
+      hoverRef.current = { side, at: performance.now() };
+    },
+    [endCompareHover],
+  );
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") endCompareHover();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", endCompareHover);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", endCompareHover);
+    };
+  }, [endCompareHover]);
 
   const pctFrom = useCallback((clientX: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -222,6 +304,7 @@ export default function Compare({ before, after }: Props) {
   const onPointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    splitViaRef.current = "drag";
     setTouched(true);
     setDragging(true);
     setSplit(pctFrom(e.clientX));
@@ -303,9 +386,16 @@ export default function Compare({ before, after }: Props) {
             )}
           >
             <div className="relative w-full">
-              <div>{renderSide(before, "Current website", beforeFrameRef)}</div>
+              <div onPointerEnter={startCompareHover("BEFORE")} onPointerLeave={endCompareHover}>
+                {renderSide(before, "Current website", beforeFrameRef)}
+              </div>
               {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
-              <div className="split-after absolute inset-0 bg-raised" style={{ ["--split" as string]: `${split}%` }}>
+              <div
+                className="split-after absolute inset-0 bg-raised"
+                style={{ ["--split" as string]: `${split}%` }}
+                onPointerEnter={startCompareHover("AFTER")}
+                onPointerLeave={endCompareHover}
+              >
                 {renderSide(after, "Proposed redesign", afterFrameRef)}
               </div>
             </div>
@@ -343,6 +433,7 @@ export default function Compare({ before, after }: Props) {
             max={100}
             value={Math.round(split)}
             onChange={(e) => {
+              splitViaRef.current = "slider";
               setTouched(true);
               setSplit(Number(e.target.value));
             }}
@@ -379,6 +470,11 @@ export default function Compare({ before, after }: Props) {
 
       {fullPreview && afterUrl && (
         <RebuildPreview url={afterUrl} frameRef={previewFrameRef} onClose={() => {
+            // Leaving full screen can call this a second time; only the first close is a close.
+            if (previewOpenedAtRef.current > 0) {
+              track({ type: "FULL_PREVIEW_CLOSE", data: { ms: performance.now() - previewOpenedAtRef.current } });
+              previewOpenedAtRef.current = 0;
+            }
             setFullPreview(false);
             setPreviewSeen(true);
           }}

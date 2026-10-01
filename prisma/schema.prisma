@@ -201,6 +201,50 @@ enum PreviewEventType {
   FAQ_OPEN
   /// Opened the full preview of the rebuild.
   FULL_PREVIEW_OPEN
+
+  // Micro-interactions (src/lib/analytics.ts has the data each one carries).
+  /// Once per visit: window and screen size, pixel ratio, touch, language, time zone, colour scheme.
+  SESSION_CONTEXT
+  /// Switched to another tab or window and came back; the data says for how long.
+  TAB_AWAY
+  /// No mouse, keyboard, touch or scroll for 30s while the page was open, reported when they came back.
+  IDLE
+  /// Moved the mouse out through the top of the window (reaching for the tabs or address bar).
+  EXIT_INTENT
+  /// Scrolled past 25, 50, 75 and 100% of the page for the first time.
+  SCROLL_DEPTH
+  /// Scrolled back up a long way: re-reading, or looking for something.
+  SCROLL_BACK
+  /// Came back to a section they had already left.
+  SECTION_REVISIT
+  /// Clicked a link or button on the page (the booking buttons, the full preview and the FAQ have their own events).
+  LINK_CLICK
+  /// Clicked the same spot three or more times in a second.
+  RAGE_CLICK
+  /// Held the mouse over one of the two sites for a while.
+  COMPARE_HOVER
+  /// Closed the full preview; the data says how long it was open.
+  FULL_PREVIEW_CLOSE
+  /// Read or hovered one card, row or step of the page for a while.
+  ITEM_DWELL
+  /// Selected text on the page or on our rebuild.
+  TEXT_SELECT
+  /// Copied text from the page or from our rebuild.
+  TEXT_COPY
+  /// Find in page, save, bookmark or print.
+  SHORTCUT
+  /// Closed a FAQ answer; the data says how long it was open.
+  FAQ_CLOSE
+  /// Clicked into the booking calendar, which is the start of picking a time.
+  BOOKING_START
+  /// How far down a page of our rebuild they scrolled (reported by /embed/track.js).
+  REBUILD_SCROLL
+  /// Opened a page of our rebuild (reported by /embed/track.js).
+  REBUILD_PAGE
+  /// Held the mouse over a link or button on our rebuild without clicking (reported by /embed/track.js).
+  REBUILD_HOVER
+  /// Focused or submitted a form on our rebuild; never what they typed (reported by /embed/track.js).
+  REBUILD_FORM
 }
 
 enum CompareSide {

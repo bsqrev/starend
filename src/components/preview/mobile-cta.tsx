@@ -43,7 +43,7 @@ export default function MobileCta({ calLink }: { calLink: string }) {
           : "translate-y-full duration-(--dur-2) ease-(--ease-in)",
       )}
     >
-      <CtaLink href={calLink} className={cn(buttonVariants({ variant: "accent" }), "flex h-12 w-full items-center justify-center text-[15px]")}>
+      <CtaLink href={calLink} where="sticky" className={cn(buttonVariants({ variant: "accent" }), "flex h-12 w-full items-center justify-center text-[15px]")}>
         Book 15 minutes
       </CtaLink>
     </div>

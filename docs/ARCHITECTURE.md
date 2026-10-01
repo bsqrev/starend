@@ -40,7 +40,7 @@ lead never needs a deploy.
 - **PreviewView**: one row per open of a published preview (a visit): time, referer, user agent,
   device, where from (`ipAddress`, `country`, `region`, `city`, `network`), `activeMs`, `maxScrollPct`, `lastSeenAt`, anonymous `visitorId`, `lastSection` (where
   they stopped) and `sectionMs` (visible time per section).
-- **PreviewEvent**: what happened during a visit; see Analytics.
+- **PreviewEvent**: what happened during a visit, one row per interaction; see Analytics.
 - **PitchLibrary**: one row (`id = "default"`), `content` JSON validated by
   `src/lib/validation/library.ts`: pillars, case studies, testimonials, included, process,
   guarantee, FAQ. Until saved, pages use the sample entries in `src/lib/library-defaults.ts`.
@@ -132,7 +132,54 @@ visit id from `POST /api/track` and then reports:
 Browsers don't let a page see inside another origin's iframe, so clicks on the
 **lead's own site** can't be located, only that they clicked into it. The snippet
 never reads typed values. Events are validated with zod (`src/lib/analytics.ts`),
-capped at 500 per visit, and only accepted for 24 hours after the visit opened.
+capped at 2000 per visit, and only accepted for 24 hours after the visit opened.
+
+### Micro-interactions
+
+The small things a visitor does, to show what they care about and what is holding them back.
+`PreviewTracker` queues events and sends them together every 2.5s (and when the visitor leaves or the
+tab hides) to `POST /api/track/events`, each with how long ago it happened, so the timeline keeps its
+real order. Booking clicks and calendar starts leave at once. The older `POST /api/track/event` still
+works for a single event.
+
+| Event | What it records | Where it comes from |
+|---|---|---|
+| SESSION_CONTEXT | Window and screen size, pixel ratio, touch, language, time zone, dark mode, reduced motion | Once per visit |
+| TAB_AWAY | Left the tab and came back, and for how long (2s or more) | Page visibility |
+| IDLE | A pause of 30s or more with the page open (not counted over the side-by-side or full preview, which are frames the page can't hear) | Mouse, key, touch and scroll activity |
+| EXIT_INTENT | Mouse left through the top of the window, with the section they were in | Desktop only |
+| SCROLL_DEPTH | First time past 25, 50, 75 and 100% | Page scroll |
+| SCROLL_BACK | Scrolled back up 600px or more from the deepest point: re-reading | Page scroll |
+| SECTION_REVISIT | Came back to a section they had left and stayed 2s | Section sampling |
+| LINK_CLICK | A link or button on the page: label, link, kind (internal, external, mailto, tel, button), section | Delegated click listener; elements marked `data-track-skip` report themselves |
+| RAGE_CLICK | Three or more mouse clicks within a second and 48px, on the page or on our rebuild | Click listener (keyboard clicks are ignored) |
+| COMPARE_HOVER | Mouse resting on their site or on ours for 1.5s or more | Pointer enter and leave on each side's layer |
+| FULL_PREVIEW_CLOSE | How long the full preview was open | Close handler |
+| ITEM_DWELL | Reading (at least half on screen for 2s) or hovering (1s) one card, row or step, by `group` and `label` | Elements marked `data-item="group\|label"` |
+| TEXT_SELECT, TEXT_COPY | The first 120 characters of text they selected or copied, on the page or on our rebuild. Never from an input | Selection and copy events |
+| SHORTCUT | Find in page, save, bookmark or print | Ctrl or Cmd key shortcuts and `beforeprint` |
+| FAQ_CLOSE | How long a FAQ answer was open (FAQ_OPEN is the start) | FAQ toggle |
+| BOOKING_START | Clicked into the booking calendar | Focus moving into Cal's frame |
+| REBUILD_SCROLL | How far down each page of our rebuild, in steps of 10% | `track.js` |
+| REBUILD_PAGE | Which page of our rebuild they are on, including single-page navigation | `track.js` |
+| REBUILD_HOVER | A link or button on our rebuild held for 0.8s without a click | `track.js` |
+| REBUILD_FORM | A form field they started on (its label, never its value; password fields are ignored) and form submits | `track.js` |
+
+`CTA_CLICK` now says which copy of the button it was (`intro`, `final`, `sticky`, `booking`) and
+`DIVIDER_MOVE` whether it was a drag or the slider.
+
+To make a new card readable in the dashboard, put `data-item="group|Label"` on it in `preview-page.tsx`
+(add the group's label to `itemGroupLabel` and, if it belongs to a topic, to `TOPICS` in `analytics.ts`).
+
+On a lead's page, **How to sell them** ranks six topics by the time spent in the matching sections
+(the numbers, the rebuild itself, proof, what they get, questions, booking) plus full preview time,
+names the top one, and gives an angle with its evidence. It says nothing under 15s in total. Beside it:
+what they read, the questions they opened, text they copied, behaviour counts, what they did on our
+rebuild, and **One visit, step by step**, a timeline of every recorded interaction for a chosen visit
+(`?visit=<id>`). Starting to pick a time makes a lead hot; copying, searching, saving or printing makes it warm.
+
+Typed values are never recorded: not on our page (there are no inputs), not in the Cal frame (another
+origin), and not on the rebuild (`track.js` reports field labels only).
 
 **Interest** (`heatOf` in `src/lib/analytics.ts`, all time per lead): **hot** = clicked Book,
 or came back with 2+ minutes in total, or 3+ minutes on the page; **warm** = opened the full

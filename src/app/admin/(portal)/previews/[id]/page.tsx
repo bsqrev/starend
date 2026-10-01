@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VisitActivity, VisitLocation, deviceLabel } from "@/components/admin/analytics-bits";
+import {
+  BehaviourPanel,
+  CaredAboutPanel,
+  RebuildActivityPanel,
+  SellingAnglePanel,
+  VisitTimelinePanel,
+} from "@/components/admin/micro-interactions";
 import ClickMap, { type ClickMapPage } from "@/components/admin/click-map";
 import { CopyField } from "@/components/admin/copy-button";
 import { DataTable } from "@/components/admin/data-table";
@@ -12,9 +19,13 @@ import { buttonVariants } from "@/components/evacor-ui/button";
 import { Status } from "@/components/evacor-ui/status";
 import { SuiteHero, SuiteKpis, SuitePanel } from "@/components/suite-chrome/suite-page";
 import {
+  ENGAGEMENT_EVENT_TYPES,
+  SUMMARY_EVENT_TYPES,
+  engagementOf,
   formatDuration,
   formatShare,
   parseSectionMs,
+  sellingAngle,
   siteClickDataSchema,
   summarizeVisit,
   topClicks,
@@ -25,7 +36,7 @@ import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
 import { prisma } from "@/lib/prisma";
 import { displayDomain, toFormValues } from "@/lib/preview-model";
 import { appOrigin, publicPreviewUrl } from "@/lib/public-url";
-import { SECTION_KEYS, sectionLabel } from "@/lib/sections";
+import { SECTION_KEYS, sectionLabel, type SectionKey } from "@/lib/sections";
 import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -33,11 +44,19 @@ export const dynamic = "force-dynamic";
 /** Clicks from narrower windows land on a different layout, so the map only uses desktop-sized ones. */
 const MIN_MAP_VIEWPORT = 1024;
 
-export default async function EditPreviewPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditPreviewPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ visit?: string | string[] }>;
+}) {
   await requireAdmin();
   const { id } = await params;
+  const visitParam = (await searchParams).visit;
+  const requestedVisit = Array.isArray(visitParam) ? visitParam[0] : visitParam;
 
-  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows, fullPreviewVisits] = await Promise.all([
+  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows, fullPreviewVisits, microRows] = await Promise.all([
     prisma.preview.findUnique({ where: { id } }),
     prisma.previewView.count({ where: { previewId: id } }),
     prisma.previewView.aggregate({ where: { previewId: id, activeMs: { gt: 0 } }, _avg: { activeMs: true } }),
@@ -65,14 +84,33 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         activeMs: true,
         maxScrollPct: true,
         lastSection: true,
-        events: { select: { type: true, side: true } },
+        events: { where: { type: { in: [...SUMMARY_EVENT_TYPES] } }, select: { type: true, side: true } },
       },
     }),
     heatByLead([id]),
     prisma.previewView.findMany({ where: { previewId: id }, orderBy: { openedAt: "desc" }, take: 2000, select: { sectionMs: true, lastSection: true } }),
     prisma.previewEvent.findMany({ where: { previewId: id, type: "FULL_PREVIEW_OPEN" }, distinct: ["viewId"], select: { viewId: true } }),
+    // The micro-interactions, newest first so a very busy lead keeps its latest.
+    prisma.previewEvent.findMany({
+      where: { previewId: id, type: { in: [...ENGAGEMENT_EVENT_TYPES] } },
+      orderBy: { createdAt: "desc" },
+      take: 20000,
+      select: { type: true, side: true, viewId: true, data: true },
+    }),
   ]);
   if (!preview) notFound();
+
+  // The visit whose timeline is shown: the one asked for (only if it belongs to this lead), else the latest.
+  const timelineVisit = visits.find((visit) => visit.id === requestedVisit) ?? visits[0] ?? null;
+  const timelineEvents = timelineVisit
+    ? await prisma.previewEvent.findMany({
+        where: { previewId: id, viewId: timelineVisit.id },
+        orderBy: { createdAt: "asc" },
+        take: 2000,
+        select: { type: true, side: true, data: true, createdAt: true },
+      })
+    : [];
+  const engagement = engagementOf(microRows);
   const heat = leadHeatFor(heatMap, id);
 
   // Per section: how many visits got there, time spent, and how many ended there.
@@ -91,6 +129,10 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
     return { key, reached, ms, stopped };
   }).filter((s) => s.reached > 0);
   const maxSectionMs = Math.max(1, ...sections.map((s) => s.ms));
+  const angle = sellingAngle(
+    Object.fromEntries(sections.map((s) => [s.key, s.ms])) as Partial<Record<SectionKey, number>>,
+    engagement,
+  );
 
   const published = preview.status === "PUBLISHED";
   const countEvents = (type: string, side?: string) =>
@@ -245,6 +287,15 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
+      {visitCount > 0 && (
+        <>
+          <SellingAnglePanel angle={angle} />
+          <CaredAboutPanel engagement={engagement} />
+          <BehaviourPanel engagement={engagement} visitCount={visitCount} />
+          <RebuildActivityPanel engagement={engagement} snippetInstalled={preview.rebuildHasSnippet} />
+        </>
+      )}
+
       {sections.length > 0 && (
         <SuitePanel
           title="By section"
@@ -305,7 +356,11 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
             <tbody>
               {visits.map((visit) => (
                 <tr key={visit.id}>
-                  <td className="whitespace-nowrap text-t-body">{formatDateTime(visit.openedAt)}</td>
+                  <td className="whitespace-nowrap text-t-body">
+                    <Link href={`/admin/previews/${preview.id}?visit=${visit.id}#timeline`} className="text-t-body underline-offset-4 hover:text-t1 hover:underline">
+                      {formatDateTime(visit.openedAt)}
+                    </Link>
+                  </td>
                   <td>
                     <VisitLocation visit={visit} showIp />
                   </td>
@@ -322,6 +377,14 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
           </DataTable>
         )}
       </SuitePanel>
+
+      <VisitTimelinePanel
+        visits={visits}
+        selectedId={timelineVisit?.id ?? null}
+        openedAt={timelineVisit?.openedAt ?? null}
+        events={timelineEvents}
+        basePath={`/admin/previews/${preview.id}`}
+      />
     </>
   );
 }

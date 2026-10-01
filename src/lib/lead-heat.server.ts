@@ -12,6 +12,8 @@ const EMPTY: LeadTotals = {
   ctaClicks: 0,
   siteInteractions: 0,
   fullPreviewOpens: 0,
+  bookingStarts: 0,
+  keepsakes: 0,
 };
 
 /** Interest per lead, all time. Leads with no visits are absent; use `leadHeatFor`. */
@@ -29,7 +31,7 @@ export async function heatByLead(previewIds?: string[]): Promise<Map<string, Lea
     prisma.previewView.groupBy({ by: ["previewId", "visitorId"], where: { ...where, visitorId: { not: null } }, _count: { _all: true } }),
     prisma.previewEvent.groupBy({
       by: ["previewId", "type"],
-      where: { ...where, type: { in: ["CTA_CLICK", "SITE_INTERACTION", "SITE_CLICK", "FULL_PREVIEW_OPEN"] } },
+      where: { ...where, type: { in: ["CTA_CLICK", "SITE_INTERACTION", "SITE_CLICK", "FULL_PREVIEW_OPEN", "BOOKING_START", "TEXT_COPY", "SHORTCUT"] } },
       _count: { _all: true },
     }),
   ]);
@@ -54,6 +56,8 @@ export async function heatByLead(previewIds?: string[]): Promise<Map<string, Lea
     if (!t) continue;
     if (e.type === "CTA_CLICK") t.ctaClicks += e._count._all;
     else if (e.type === "FULL_PREVIEW_OPEN") t.fullPreviewOpens += e._count._all;
+    else if (e.type === "BOOKING_START") t.bookingStarts = (t.bookingStarts ?? 0) + e._count._all;
+    else if (e.type === "TEXT_COPY" || e.type === "SHORTCUT") t.keepsakes = (t.keepsakes ?? 0) + e._count._all;
     else t.siteInteractions += e._count._all;
   }
 

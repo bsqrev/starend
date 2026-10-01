@@ -89,10 +89,12 @@ function Section({
  * screen. Any other copy of it, like the one in the intro, is the monochrome secondary.
  */
 function BookButton({ href, variant }: { href: string; variant: "accent" | "secondary" }) {
+  const where = variant === "accent" ? "final" : "intro";
   if (variant === "accent") {
     return (
       <CtaLink
         href={href}
+        where={where}
         className={cn(buttonVariants({ variant: "accent" }), "inline-flex h-14 items-center justify-center px-7 text-[16px] max-sm:w-full")}
       >
         Book 15 minutes
@@ -100,7 +102,7 @@ function BookButton({ href, variant }: { href: string; variant: "accent" | "seco
     );
   }
   return (
-    <CtaLink href={href} className={cn(buttonVariants({ variant: "secondary" }), "inline-flex h-11 items-center gap-2")}>
+    <CtaLink href={href} where={where} className={cn(buttonVariants({ variant: "secondary" }), "inline-flex h-11 items-center gap-2")}>
       Book 15 minutes
       <ArrowRight className="size-4" aria-hidden />
     </CtaLink>
@@ -120,7 +122,7 @@ function Bar({ pct, tone }: { pct: number | null; tone: "theirs" | "ours" | "our
 
 function ScoreRowView({ row }: { row: ScoreRow }) {
   return (
-    <div className="pv-reveal grid gap-4 border-b border-bd-rule py-5 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_88px] sm:items-center sm:gap-8">
+    <div data-item={`scorecard|${row.label}`} className="pv-reveal grid gap-4 border-b border-bd-rule py-5 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_88px] sm:items-center sm:gap-8">
       <div>
         <p className="text-[16px] font-medium text-t1">{row.label}</p>
         <p className="mt-0.5 text-[13px] text-t-meta">{row.better === "lower" ? "Lower is better" : "Higher is better"}</p>
@@ -181,7 +183,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             <section id="hero" data-section="hero" className={SECTION_Y}>
               <div className={WRAP}>
                 <Panel className="grid gap-10 p-[18px] sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-10">
-                  <div>
+                  <div data-item="intro|Headline and pitch">
                     <Eyebrow>
                       Prepared for {model.contactName} · {model.company}
                     </Eyebrow>
@@ -222,7 +224,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                         <p className={cn(LABEL, "text-t-muted")}>Measured today</p>
                         <ul className="mt-4 divide-y divide-bd-rule">
                           {wins.slice(0, 3).map((row) => (
-                            <li key={row.label} className="py-4 first:pt-1 last:pb-0">
+                            <li key={row.label} data-item={`summary|${row.label}`} className="py-4 first:pt-1 last:pb-0">
                               <p className="text-[14px] text-t-body">{row.label}</p>
                               <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                                 <span className="text-[20px] tabular-nums text-t-muted line-through decoration-bd-active">{row.theirs}</span>
@@ -243,7 +245,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                         <p className={cn(LABEL, "text-t-muted")}>What we found</p>
                         <ul className="mt-4 divide-y divide-bd-rule">
                           {model.findings.slice(0, 3).map((f, i) => (
-                            <li key={`${i}-${f.label}`} className="py-4 first:pt-1">
+                            <li key={`${i}-${f.label}`} data-item={`summary|${f.label}`} className="py-4 first:pt-1">
                               <p className="text-[30px] font-medium leading-none tracking-[-0.03em] text-t1">{f.metric}</p>
                               <p className="mt-2 text-[14px] text-t-body">{f.label}</p>
                             </li>
@@ -310,7 +312,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
               <Section id="findings" eyebrow={`What we found on ${model.domain}`} title="Where the current site loses people">
                 <div className="grid gap-4 md:grid-cols-2">
                   {model.findings.map((f, i) => (
-                    <article key={`${i}-${f.label}`} data-slot="card" className={card("pv-reveal")}>
+                    <article key={`${i}-${f.label}`} data-slot="card" data-item={`finding|${f.label}`} className={card("pv-reveal")}>
                       <p className="text-[44px] font-medium leading-none tracking-[-0.04em] text-t1">{f.metric}</p>
                       <p className={cn(LABEL, "mt-3 text-t-muted")}>{f.label}</p>
                       <p className="mt-4 text-[16px] leading-relaxed text-t-body">{f.detail}</p>
@@ -337,7 +339,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                     {library.pillars.map((pillar, i) => {
                       const Icon = PILLAR_ICONS[pillar.icon];
                       return (
-                        <article key={`${i}-${pillar.title}`} data-slot="card" className={card("pv-reveal")}>
+                        <article key={`${i}-${pillar.title}`} data-slot="card" data-item={`pillar|${pillar.title}`} className={card("pv-reveal")}>
                           <div className="flex items-start justify-between gap-3">
                             <span className="grid size-10 place-items-center rounded bg-fill1 text-t1">
                               <Icon className="size-5" aria-hidden />
@@ -353,7 +355,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 )}
 
                 {model.brand && (
-                  <div data-slot="card" className={card("mt-4 overflow-hidden p-0")}>
+                  <div data-slot="card" data-item="brand|Colours and type" className={card("mt-4 overflow-hidden p-0")}>
                     {/* minmax(0, ...) so a long domain can't widen the column past a phone screen. */}
                     <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                       {(
@@ -400,7 +402,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 {library.caseStudies.length > 0 && (
                   <div className="grid gap-4 md:grid-cols-2">
                     {library.caseStudies.map((study, i) => (
-                      <article key={`${i}-${study.client}`} data-slot="card" className={card("pv-reveal flex flex-col")}>
+                      <article key={`${i}-${study.client}`} data-slot="card" data-item={`case-study|${study.client}`} className={card("pv-reveal flex flex-col")}>
                         <div className="flex flex-wrap items-center gap-3">
                           <h3 className="text-[22px] font-medium tracking-[-0.015em] text-t1">{study.client}</h3>
                           {study.industry && <Pill>{study.industry}</Pill>}
@@ -436,7 +438,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 {library.testimonials.length > 0 && (
                   <div className={cn("grid gap-4 md:grid-cols-2 lg:grid-cols-3", library.caseStudies.length > 0 && "mt-4")}>
                     {library.testimonials.map((t, i) => (
-                      <figure key={`${i}-${t.name}`} data-slot="card" className={card("pv-reveal m-0 flex flex-col")}>
+                      <figure key={`${i}-${t.name}`} data-slot="card" data-item={`testimonial|${t.name}`} className={card("pv-reveal m-0 flex flex-col")}>
                         <div className="flex items-start justify-between gap-3">
                           <Quote className="size-6 text-t-icon" aria-hidden />
                           {showSamples && t.sample && <SampleTag />}
@@ -470,7 +472,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       <h3 className={cn(LABEL, "text-t1")}>Included</h3>
                       <ul className="mt-5 border-t border-bd-rule">
                         {library.included.map((item, i) => (
-                          <li key={`${i}-${item.title}`} className="flex gap-4 border-b border-bd-rule py-4">
+                          <li key={`${i}-${item.title}`} data-item={`included|${item.title}`} className="flex gap-4 border-b border-bd-rule py-4">
                             <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded bg-fill1 text-t1">
                               <Check className="size-3.5" aria-hidden />
                             </span>
@@ -492,7 +494,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       <h3 className={cn(LABEL, "text-t1")}>How it works</h3>
                       <ol className="relative mt-5">
                         {library.process.map((step, i) => (
-                          <li key={`${i}-${step.title}`} className="relative flex gap-5 pb-8 last:pb-0">
+                          <li key={`${i}-${step.title}`} data-item={`step|${step.title}`} className="relative flex gap-5 pb-8 last:pb-0">
                             {i < library.process.length - 1 && <span aria-hidden className="absolute bottom-0 left-[17px] top-10 w-px bg-bd-rule" />}
                             <span className="grid size-9 shrink-0 place-items-center rounded border border-bd-chip bg-fill2 text-[13px] font-medium tabular-nums text-t1">
                               {i + 1}
@@ -513,7 +515,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 </div>
 
                 {library.guarantee.title && (
-                  <Panel className="mt-12 flex flex-col gap-5 p-[18px] sm:flex-row sm:items-start sm:p-7">
+                  <Panel data-item={`guarantee|${library.guarantee.title}`} className="mt-12 flex flex-col gap-5 p-[18px] sm:flex-row sm:items-start sm:p-7">
                     <span className="grid size-12 shrink-0 place-items-center rounded bg-fill1 text-t1">
                       <ShieldCheck className="size-6" aria-hidden />
                     </span>

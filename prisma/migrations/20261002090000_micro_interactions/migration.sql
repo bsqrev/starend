@@ -1,0 +1,23 @@
+-- Micro-interactions: the finer-grained things a visitor does on the preview page and on our rebuild.
+-- AlterEnum
+ALTER TYPE "PreviewEventType" ADD VALUE 'SESSION_CONTEXT';
+ALTER TYPE "PreviewEventType" ADD VALUE 'TAB_AWAY';
+ALTER TYPE "PreviewEventType" ADD VALUE 'IDLE';
+ALTER TYPE "PreviewEventType" ADD VALUE 'EXIT_INTENT';
+ALTER TYPE "PreviewEventType" ADD VALUE 'SCROLL_DEPTH';
+ALTER TYPE "PreviewEventType" ADD VALUE 'SCROLL_BACK';
+ALTER TYPE "PreviewEventType" ADD VALUE 'SECTION_REVISIT';
+ALTER TYPE "PreviewEventType" ADD VALUE 'LINK_CLICK';
+ALTER TYPE "PreviewEventType" ADD VALUE 'RAGE_CLICK';
+ALTER TYPE "PreviewEventType" ADD VALUE 'COMPARE_HOVER';
+ALTER TYPE "PreviewEventType" ADD VALUE 'FULL_PREVIEW_CLOSE';
+ALTER TYPE "PreviewEventType" ADD VALUE 'ITEM_DWELL';
+ALTER TYPE "PreviewEventType" ADD VALUE 'TEXT_SELECT';
+ALTER TYPE "PreviewEventType" ADD VALUE 'TEXT_COPY';
+ALTER TYPE "PreviewEventType" ADD VALUE 'SHORTCUT';
+ALTER TYPE "PreviewEventType" ADD VALUE 'FAQ_CLOSE';
+ALTER TYPE "PreviewEventType" ADD VALUE 'BOOKING_START';
+ALTER TYPE "PreviewEventType" ADD VALUE 'REBUILD_SCROLL';
+ALTER TYPE "PreviewEventType" ADD VALUE 'REBUILD_PAGE';
+ALTER TYPE "PreviewEventType" ADD VALUE 'REBUILD_HOVER';
+ALTER TYPE "PreviewEventType" ADD VALUE 'REBUILD_FORM';

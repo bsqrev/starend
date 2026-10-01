@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/evacor-ui/button";
 import { Status } from "@/components/evacor-ui/status";
 import { SuiteEmpty, SuiteHero, SuitePanel } from "@/components/suite-chrome/suite-page";
 import { DataTable } from "@/components/admin/data-table";
-import { formatDuration, formatShare, parseRange, rangeStart, summarizeVisit, type Heat } from "@/lib/analytics";
+import { SUMMARY_EVENT_TYPES, formatDuration, formatShare, parseRange, rangeStart, summarizeVisit, type Heat } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth-guard";
 import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
 import { prisma } from "@/lib/prisma";
@@ -52,7 +52,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ipAddress: true,
         activeMs: true,
         preview: { select: { id: true, company: true } },
-        events: { select: { type: true, side: true } },
+        events: { where: { type: { in: [...SUMMARY_EVENT_TYPES] } }, select: { type: true, side: true } },
       },
     }),
     // Interest is all time, whatever range is selected: a lead that was hot last month still is.

@@ -47,7 +47,7 @@ export function VisitLocation({ visit, showIp = false }: { visit: VisitPlace; sh
   );
 }
 
-/** Pills for what a visit did. Clicking Book is the only one that wants attention (mint); the rest are plain. */
+/** Pills for what a visit did. Clicking Book and starting to pick a time are the ones that want attention (mint); the rest are plain. */
 export function VisitActivity({ summary }: { summary: VisitEventSummary }) {
   const items: { key: string; label: string; emphasis?: boolean }[] = [];
   if (summary.clickedCta) items.push({ key: "cta", label: "Clicked Book", emphasis: true });
@@ -60,6 +60,13 @@ export function VisitActivity({ summary }: { summary: VisitEventSummary }) {
   if (summary.dividerMoves > 0) items.push({ key: "divider", label: "Moved the divider" });
   if (summary.viewedOnPhoneMode) items.push({ key: "phone", label: "Phone view" });
   if (summary.openedFullPreview) items.push({ key: "full-preview", label: "Opened full preview" });
+  if (summary.startedBooking) items.push({ key: "booking", label: "Started picking a time", emphasis: true });
+  if (summary.faqsOpened > 0) items.push({ key: "faq", label: `Opened ${summary.faqsOpened} FAQ${summary.faqsOpened === 1 ? "" : "s"}` });
+  if (summary.copiedText) items.push({ key: "copied", label: "Copied text" });
+  if (summary.usedBrowserTools) items.push({ key: "tools", label: "Searched, saved or printed" });
+  if (summary.reRead) items.push({ key: "re-read", label: "Went back to re-read" });
+  if (summary.tabSwitches > 0) items.push({ key: "tabs", label: `Switched tabs ${summary.tabSwitches} time${summary.tabSwitches === 1 ? "" : "s"}` });
+  if (summary.rageClicks > 0) items.push({ key: "rage", label: "Clicked repeatedly on one spot" });
 
   if (items.length === 0) return <span className="text-t-faint">Viewed only</span>;
   return (
