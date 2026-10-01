@@ -36,8 +36,11 @@ const PILLAR_ICONS: Record<PillarIcon, LucideIcon> = {
   mobile: Smartphone,
 };
 
-/** Page width for everything except the side-by-side, which gets more room. */
-const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
+/** Page width (1140px, 24px gutters) for everything except the side-by-side, which gets more room. */
+const WRAP = "mx-auto box-border w-full max-w-[1140px] px-6";
+
+/** Every major section: 200px above and below, at every width. */
+const SECTION_Y = "py-[200px]";
 
 /** A card on the page: the system's Card frame on a semantic element (article, figure). */
 const card = (className?: string) => cn(cardClasses(), className);
@@ -68,7 +71,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} data-section={id} className="scroll-mt-6 py-20 sm:py-28">
+    <section id={id} data-section={id} className={cn("scroll-mt-6", SECTION_Y)}>
       <div className={WRAP}>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="mt-4 max-w-[26ch] text-[clamp(30px,4.4vw,44px)] font-medium leading-[1.15] tracking-[-0.025em] text-t1">{title}</h2>
@@ -116,7 +119,7 @@ function Bar({ pct, tone }: { pct: number | null; tone: "theirs" | "ours" | "our
 
 function ScoreRowView({ row }: { row: ScoreRow }) {
   return (
-    <div className="pv-reveal grid gap-4 border-b border-bd-rule py-5 sm:grid-cols-[1.25fr_1fr_1fr_88px] sm:items-center sm:gap-8">
+    <div className="pv-reveal grid gap-4 border-b border-bd-rule py-5 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_88px] sm:items-center sm:gap-8">
       <div>
         <p className="text-[16px] font-medium text-t1">{row.label}</p>
         <p className="mt-0.5 text-[13px] text-t-meta">{row.better === "lower" ? "Lower is better" : "Higher is better"}</p>
@@ -174,9 +177,9 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             </section>
 
             {/* Intro */}
-            <section id="hero" data-section="hero" className="pt-16 sm:pt-20">
+            <section id="hero" data-section="hero" className={SECTION_Y}>
               <div className={WRAP}>
-                <Panel className="grid gap-10 p-[18px] sm:p-7 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:p-10">
+                <Panel className="grid gap-10 p-[18px] sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-10">
                   <div>
                     <Eyebrow>
                       Prepared for {model.contactName} · {model.company}
@@ -289,7 +292,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                   </>
                 }
               >
-                <div className={cn(LABEL, "hidden grid-cols-[1.25fr_1fr_1fr_88px] gap-8 border-b border-bd-rule pb-3 text-t-meta sm:grid")}>
+                <div className={cn(LABEL, "hidden grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_88px] gap-8 border-b border-bd-rule pb-3 text-t-meta sm:grid")}>
                   <span>Metric</span>
                   <span>Your site</span>
                   <span className="text-t1">Rebuild</span>
@@ -533,10 +536,10 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             )}
 
             {/* Book a call */}
-            <section id="cta" data-section="cta" className="scroll-mt-6 pb-28 pt-8 sm:pb-20">
+            <section id="cta" data-section="cta" className={cn("scroll-mt-6", SECTION_Y)}>
               <div className={WRAP}>
                 <Panel className="p-[18px] sm:p-7 lg:p-10">
-                  <div className="grid items-end gap-10 lg:grid-cols-[1.4fr_auto]">
+                  <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.4fr)_auto]">
                     <div>
                       <Eyebrow>Next step</Eyebrow>
                       <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,4.8vw,52px)] font-medium leading-[1.08] tracking-[-0.03em] text-t1">
