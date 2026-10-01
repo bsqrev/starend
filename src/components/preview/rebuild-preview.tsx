@@ -18,12 +18,16 @@ const DESKTOP_WIDTH = 1440;
 
 const HIDE_DELAY_MS = 350;
 
+type Corner = "left" | "right";
+const CORNERS: Corner[] = ["left", "right"];
+
 /**
  * The rebuild on its own, presented like a Figma prototype: the site on the page's near-black canvas and
- * nothing else. One cross sits at the top centre and shows only while the mouse is at the top edge, with a
- * soft dark patch behind it so it reads over any site. It sits well below the edge: in full screen, macOS
- * slides its own menu bar down when the mouse touches the very top, and the cross must stay clear of that.
- * Touch screens have no hover, so there the cross is always visible. Esc also closes.
+ * nothing else. One round glass cross shows in whichever top corner the mouse goes to, left or right, and
+ * only there: the middle of the top edge stays the site's. A slight dark patch behind it makes it read over
+ * any site. It sits well below the edge: in full screen, macOS slides its own menu bar down when the mouse
+ * touches the very top, and the cross must stay clear of that. Touch screens have no hover, so there the
+ * cross is always visible, in the right corner. Esc also closes.
  */
 export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -32,17 +36,17 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   onCloseRef.current = onClose;
 
   const [loading, setLoading] = useState(true);
-  const [closeShown, setCloseShown] = useState(false);
+  const [corner, setCorner] = useState<Corner | null>(null);
   const [touch, setTouch] = useState(false);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  const showClose = useCallback(() => {
+  const showCorner = useCallback((which: Corner) => {
     window.clearTimeout(hideTimer.current);
-    setCloseShown(true);
+    setCorner(which);
   }, []);
-  const hideCloseSoon = useCallback(() => {
+  const hideCornerSoon = useCallback(() => {
     window.clearTimeout(hideTimer.current);
-    hideTimer.current = window.setTimeout(() => setCloseShown(false), HIDE_DELAY_MS);
+    hideTimer.current = window.setTimeout(() => setCorner(null), HIDE_DELAY_MS);
   }, []);
 
   const close = useCallback(() => {
@@ -93,7 +97,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   const renderW = Math.max(DESKTOP_WIDTH, size.w);
   const scale = size.w ? Math.min(1, size.w / renderW) : 1;
   const renderH = size.h / scale;
-  const closeVisible = touch || closeShown;
 
   return createPortal(
     <div
@@ -137,48 +140,63 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
       )}
 
       {/*
-       * A thin strip along the top edge catches the mouse (the site is in a frame, so the page gets no pointer
-       * events from it). While the cross shows, the area grows to hold it, so moving down to it keeps it there.
-       * Hidden, the strip stays thin so it covers as little of the site as it can.
+       * One catch area per top corner (the site is in a frame, so the page gets no pointer events from it).
+       * While a corner's cross shows, its area grows to hold it, so moving down to it keeps it there.
+       * Hidden, the areas stay small so they cover as little of the site as they can.
        */}
-      <div
-        className={cn("absolute inset-x-0 top-0 z-10", !touch && (closeVisible ? "h-[160px]" : "h-6"))}
-        onPointerEnter={showClose}
-        onPointerLeave={hideCloseSoon}
-        onFocus={showClose}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hideCloseSoon();
-        }}
-      >
-        {/* The dark patch behind the cross: the page colour, a light touch at the top centre, fading out inside its box. */}
-        <div
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 h-[160px] transition-opacity",
-            closeVisible ? "opacity-100 duration-(--dur-2) ease-(--ease)" : "opacity-0 duration-(--dur-1) ease-(--ease-in)",
-          )}
-          style={{
-            background:
-              "radial-gradient(ellipse 320px 124px at 50% 28px, color-mix(in srgb, var(--page) 42%, transparent), transparent)",
-          }}
-        />
-        <div className="absolute inset-x-0 top-16 flex justify-center">
-          <IconButton
-            onClick={close}
-            aria-label="Close full preview"
-            title="Close (Esc)"
-            tabIndex={closeVisible ? 0 : -1}
-            className={cn(
-              "border border-bd-active bg-raised text-t1 transition-[transform,opacity] pointer-coarse:size-11",
-              closeVisible
-                ? "translate-y-0 opacity-100 duration-(--dur-2) ease-(--ease)"
-                : "pointer-events-none -translate-y-2 opacity-0 duration-(--dur-1) ease-(--ease-in)",
-            )}
+      {CORNERS.map((which) => {
+        const visible = touch ? which === "right" : corner === which;
+        const side = which === "left" ? "left-0" : "right-0";
+        return (
+          <div
+            key={which}
+            className={cn("absolute top-0 z-10", side, !touch && (visible ? "h-[170px] w-[200px]" : "h-16 w-[120px]"))}
+            onPointerEnter={() => showCorner(which)}
+            onPointerLeave={hideCornerSoon}
+            onFocus={() => showCorner(which)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hideCornerSoon();
+            }}
           >
-            <X className="size-4" aria-hidden />
-          </IconButton>
-        </div>
-      </div>
+            {/* The dark patch behind the cross: the page colour, a light touch around the cross, fading out inside its box. */}
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute top-0 h-[170px] w-[200px] transition-opacity",
+                side,
+                visible ? "opacity-100 duration-(--dur-2) ease-(--ease)" : "opacity-0 duration-(--dur-1) ease-(--ease-in)",
+              )}
+              style={{
+                background: `radial-gradient(ellipse 150px 84px at ${which === "left" ? "44px" : "calc(100% - 44px)"} 84px, color-mix(in srgb, var(--page) 42%, transparent), transparent)`,
+              }}
+            />
+            <div className={cn("absolute top-16", which === "left" ? "left-6" : "right-6")}>
+              {/* A round glass button with a white cross: the page's glass blur over a translucent fill, so the site shows through. */}
+              <IconButton
+                onClick={close}
+                aria-label="Close full preview"
+                title="Close (Esc)"
+                tabIndex={visible ? 0 : -1}
+                className={cn(
+                  "rounded-full border border-solid text-t1 transition-[transform,opacity] pointer-coarse:size-11",
+                  "hover:text-t1 hover:[background:color-mix(in_srgb,var(--t1)_28%,transparent)]",
+                  visible
+                    ? "translate-y-0 opacity-100 duration-(--dur-2) ease-(--ease)"
+                    : "pointer-events-none -translate-y-2 opacity-0 duration-(--dur-1) ease-(--ease-in)",
+                )}
+                style={{
+                  background: "color-mix(in srgb, var(--t1) 18%, transparent)",
+                  borderColor: "color-mix(in srgb, var(--t1) 30%, transparent)",
+                  backdropFilter: "var(--glass)",
+                  WebkitBackdropFilter: "var(--glass)",
+                }}
+              >
+                <X className="size-4" aria-hidden />
+              </IconButton>
+            </div>
+          </div>
+        );
+      })}
     </div>,
     document.body,
   );
