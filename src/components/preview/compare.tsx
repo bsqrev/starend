@@ -57,7 +57,7 @@ export default function Compare({ before, after }: Props) {
    * keeps the wheel inside them.
    */
   const pageUnlockedRef = useRef(false);
-  /** Scrolling below stays locked until a rebuild's full preview has been opened and closed again. */
+  /** The Scroll Below button stays hidden until a rebuild's full preview has been opened and closed again. */
   const infoLockedRef = useRef(false);
   const lockPageScroll = useCallback((locked: boolean) => {
     document.documentElement.classList.toggle("pv-scroll-lock", locked);
@@ -83,7 +83,7 @@ export default function Compare({ before, after }: Props) {
   useEffect(() => {
     lockPageScroll(true);
     const onPointerDown = (e: PointerEvent) => {
-      if (pageUnlockedRef.current || infoLockedRef.current) return;
+      if (pageUnlockedRef.current) return;
       const box = frameRef.current?.getBoundingClientRect();
       if (box && e.clientY > box.bottom) unlockPage();
     };
