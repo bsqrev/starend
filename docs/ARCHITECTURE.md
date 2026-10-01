@@ -38,7 +38,7 @@ lead never needs a deploy.
   `findings` (JSON array of `{ metric, label, detail }`), `brand` (JSON palette and type for both sites),
   `turnaround`, `calLink`, `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
 - **PreviewView**: one row per open of a published preview (a visit): time, referer, user agent,
-  device, `activeMs`, `maxScrollPct`, `lastSeenAt`, anonymous `visitorId`, `lastSection` (where
+  device, where from (`ipAddress`, `country`, `region`, `city`, `network`), `activeMs`, `maxScrollPct`, `lastSeenAt`, anonymous `visitorId`, `lastSection` (where
   they stopped) and `sectionMs` (visible time per section).
 - **PreviewEvent**: what happened during a visit; see Analytics.
 - **PitchLibrary**: one row (`id = "default"`), `content` JSON validated by
@@ -125,6 +125,7 @@ visit id from `POST /api/track` and then reports:
 | Time per section, where they stopped | the `[data-section]` block with most pixels on screen, sampled each second while visible, sent with pings | `sectionMs`, `lastSection` on the visit; SECTION_VIEW the first time each section appears |
 | FAQ | opening a question | FAQ_OPEN with the question |
 | Full preview | opening the full preview of the rebuild | FULL_PREVIEW_OPEN |
+| Where from | `POST /api/track` reads the IP and Vercel's `x-vercel-ip-*` headers when the visit opens (`src/lib/visitor-geo.ts`). Private and loopback IPs are dropped. With `IPINFO_TOKEN` set, the network operator is looked up after the response (`src/lib/ip-network.server.ts`) | `ipAddress`, `country`, `region`, `city`, `network` on the visit |
 | Returning visitors | an anonymous id in the visitor's localStorage, sent when the visit opens | `visitorId` on the visit |
 | Exact clicks on **our** rebuild | `public/embed/track.js` on the rebuild posts each click to the preview page, which accepts it only from the rebuild's origin and frame | SITE_CLICK with position, page size, path, element label and link |
 

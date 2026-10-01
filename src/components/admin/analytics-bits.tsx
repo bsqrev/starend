@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/evacor-ui/button";
 import { Status } from "@/components/evacor-ui/status";
 import { RANGES, type RangeKey, type VisitEventSummary } from "@/lib/analytics";
+import { locationLabel } from "@/lib/visitor-geo";
 
 /** The time-period switch. Monochrome: the chosen period is the secondary button, the others are ghosts. */
 export function RangeTabs({ current, basePath }: { current: RangeKey; basePath: string }) {
@@ -29,6 +30,21 @@ const DEVICE_LABEL: Record<string, string> = { phone: "Phone", tablet: "Tablet",
 
 export function deviceLabel(device: string | null | undefined): string {
   return DEVICE_LABEL[device ?? ""] ?? "Unknown";
+}
+
+type VisitPlace = { city: string | null; region: string | null; country: string | null; network: string | null; ipAddress: string | null };
+
+/** Where a visit came from: "City, Country", with the network (a company name when it's an office) and IP underneath. */
+export function VisitLocation({ visit, showIp = false }: { visit: VisitPlace; showIp?: boolean }) {
+  const place = locationLabel(visit);
+  const detail = [visit.network, showIp ? visit.ipAddress : null].filter(Boolean).join(" · ");
+  if (!place && !detail) return <span className="text-t-faint">-</span>;
+  return (
+    <div className="flex flex-col">
+      <span className="text-t-body">{place || "Unknown location"}</span>
+      {detail && <span className="text-[12px] text-t-meta">{detail}</span>}
+    </div>
+  );
 }
 
 /** Pills for what a visit did. Clicking Book is the only one that wants attention (mint); the rest are plain. */
