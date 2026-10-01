@@ -169,6 +169,14 @@ model PreviewView {
   lastSection  String?
   /// Visible milliseconds per section key.
   sectionMs    Json      @default("{}")
+  /// Visitor's IP address, from the request headers. null for visits before it existed or when the host gives none.
+  ipAddress    String?
+  /// ISO 3166-1 alpha-2 country code, region and city from the host's IP geolocation (Vercel's x-vercel-ip-* headers). Approximate: city level at best.
+  country      String?
+  region       String?
+  city         String?
+  /// Network operator for the IP (the ASN's organisation), looked up only when IPINFO_TOKEN is set. A company name when the visitor is on an office network; an ISP otherwise.
+  network      String?
   events       PreviewEvent[]
 
   @@index([previewId, openedAt])

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { VisitActivity, deviceLabel } from "@/components/admin/analytics-bits";
+import { VisitActivity, VisitLocation, deviceLabel } from "@/components/admin/analytics-bits";
 import ClickMap, { type ClickMapPage } from "@/components/admin/click-map";
 import { CopyField } from "@/components/admin/copy-button";
 import { DataTable } from "@/components/admin/data-table";
@@ -57,6 +57,11 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         id: true,
         openedAt: true,
         device: true,
+        city: true,
+        region: true,
+        country: true,
+        network: true,
+        ipAddress: true,
         activeMs: true,
         maxScrollPct: true,
         lastSection: true,
@@ -285,10 +290,11 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         {visits.length === 0 ? (
           <p className="m-0 text-[13px] text-t-meta">{published ? "Not opened yet." : "Visits are counted once this lead is published."}</p>
         ) : (
-          <DataTable minWidth={720}>
+          <DataTable minWidth={960}>
             <thead>
               <tr>
                 <th>When</th>
+                <th>Where from</th>
                 <th>Device</th>
                 <th className="num">Time on page</th>
                 <th className="num">Scrolled</th>
@@ -300,6 +306,9 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
               {visits.map((visit) => (
                 <tr key={visit.id}>
                   <td className="whitespace-nowrap text-t-body">{formatDateTime(visit.openedAt)}</td>
+                  <td>
+                    <VisitLocation visit={visit} showIp />
+                  </td>
                   <td className="text-t-body">{deviceLabel(visit.device)}</td>
                   <td className="num">{formatDuration(visit.activeMs)}</td>
                   <td className="num">{visit.maxScrollPct > 0 ? `${visit.maxScrollPct}%` : "-"}</td>

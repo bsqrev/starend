@@ -9,6 +9,7 @@ import { tests as temporaryPassword } from "./tests/temporary-password.test";
 import { tests as analytics } from "./tests/analytics.test";
 import { tests as library } from "./tests/library.test";
 import { tests as scorecard } from "./tests/scorecard.test";
+import { tests as visitorGeo } from "./tests/visitor-geo.test";
 
 const suites = {
   slug,
@@ -20,6 +21,7 @@ const suites = {
   analytics,
   scorecard,
   library,
+  visitorGeo,
 };
 
 let failed = 0;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RangeTabs, VisitActivity, deviceLabel } from "@/components/admin/analytics-bits";
+import { RangeTabs, VisitActivity, VisitLocation, deviceLabel } from "@/components/admin/analytics-bits";
 import { HeatBadge } from "@/components/admin/heat-badge";
 import { buttonVariants } from "@/components/evacor-ui/button";
 import { Status } from "@/components/evacor-ui/status";
@@ -45,6 +45,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         id: true,
         openedAt: true,
         device: true,
+        city: true,
+        region: true,
+        country: true,
+        network: true,
+        ipAddress: true,
         activeMs: true,
         preview: { select: { id: true, company: true } },
         events: { select: { type: true, side: true } },
@@ -162,11 +167,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {recentVisits.length === 0 ? (
           <SuiteEmpty title="No visits in this period" />
         ) : (
-          <DataTable minWidth={820}>
+          <DataTable minWidth={980}>
             <thead>
               <tr>
                 <th>When</th>
                 <th>Lead</th>
+                <th>Where from</th>
                 <th>Device</th>
                 <th className="num">Time on page</th>
                 <th>What they did</th>
@@ -180,6 +186,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <Link href={`/admin/previews/${visit.preview.id}#analytics`} className="font-medium text-t1 hover:underline">
                       {visit.preview.company}
                     </Link>
+                  </td>
+                  <td>
+                    <VisitLocation visit={visit} />
                   </td>
                   <td className="text-t-body">{deviceLabel(visit.device)}</td>
                   <td className="num">{formatDuration(visit.activeMs)}</td>
