@@ -46,7 +46,7 @@ export default async function LeadsPage() {
       {leads.length === 0 ? (
         <SuiteEmpty title="No leads yet" body="Paste a lead’s current site and our Vercel rebuild to make the first one." />
       ) : (
-        <DataTable minWidth={860}>
+        <DataTable minWidth={940}>
           <thead>
             <tr>
               <th>Lead</th>
@@ -56,6 +56,9 @@ export default async function LeadsPage() {
               <th className="num">Time on page</th>
               <th className="num">Clicked Book</th>
               <th>Last opened</th>
+              <th>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -81,6 +84,15 @@ export default async function LeadsPage() {
                 <td className="num">{formatDuration(h.activeMs)}</td>
                 <td className="num">{h.ctaClicks}</td>
                 <td className="text-t-body">{formatDateTime(h.lastOpened)}</td>
+                <td className="text-right">
+                  <Link
+                    href={`/admin/previews/${lead.id}#form-lead`}
+                    aria-label={`Edit ${lead.company}: name, contact and link`}
+                    className={buttonVariants({ variant: "secondary", size: "sm" })}
+                  >
+                    Edit
+                  </Link>
+                </td>
               </tr>
             ))}
           </tbody>

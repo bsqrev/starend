@@ -175,6 +175,9 @@ export default async function EditPreviewPage({
             <Link href="/admin/leads" className={buttonVariants({ variant: "secondary", size: "sm" })}>
               Back to leads
             </Link>
+            <a href="#form-lead" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+              Edit name and link
+            </a>
             <a href="#analytics" className={buttonVariants({ variant: "secondary", size: "sm" })}>
               Jump to analytics
             </a>
