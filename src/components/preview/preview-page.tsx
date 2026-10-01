@@ -36,8 +36,8 @@ const PILLAR_ICONS: Record<PillarIcon, LucideIcon> = {
   mobile: Smartphone,
 };
 
-/** Page width (1140px, 24px gutters) for everything except the side-by-side, which gets more room. */
-const WRAP = "mx-auto box-border w-full max-w-[1140px] px-6";
+/** Page width: the content is 1140px wide (1188px with the 24px gutters either side). The side-by-side uses it too. */
+const WRAP = "mx-auto box-border w-full max-w-[1188px] px-6";
 
 /** Every major section: 200px above and below, at every width. */
 const SECTION_Y = "py-[200px]";
@@ -171,7 +171,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
           <main className="relative">
             {/* Side by side */}
             <section id="compare" data-section="compare" className="pt-3 sm:pt-4">
-              <div className="mx-auto max-w-[1490px] px-3 sm:px-6">
+              <div className={WRAP}>
                 <Compare before={model.before} after={model.after} domain={model.domain} />
               </div>
             </section>
