@@ -167,7 +167,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
        * /web, so its layout doesn't force it). The glow comes from the theme's page pattern on .ev-page.
        */}
       <div data-theme="brand">
-        <div className="pv-page ev-page relative min-h-screen overflow-x-clip text-t-body">
+        <div className="pv-page ev-page relative min-h-screen overflow-x-clip text-t-body wrap-anywhere">
           <main className="relative">
             {/* Side by side */}
             <section id="compare" data-section="compare" className="pt-3 sm:pt-4">
