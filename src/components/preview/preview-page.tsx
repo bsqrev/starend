@@ -20,6 +20,7 @@ import { Status } from "@/components/evacor-ui/status";
 import type { PreviewModel, ScoreRow } from "@/lib/preview-model";
 import type { SectionKey } from "@/lib/sections";
 import type { PillarIcon } from "@/lib/validation/library";
+import BookingCalendar from "./booking-calendar";
 import Compare from "./compare";
 import CtaLink from "./cta-link";
 import Faq from "./faq";
@@ -210,7 +211,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       </p>
                     </div>
                     <div className="mt-9 flex flex-wrap items-center gap-3">
-                      <BookButton href={model.calLink} variant="secondary" />
+                      <BookButton href="#cta" variant="secondary" />
                     </div>
                   </div>
 
@@ -539,7 +540,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             <section id="cta" data-section="cta" className={cn("scroll-mt-6", SECTION_Y)}>
               <div className={WRAP}>
                 <Panel className="p-[18px] sm:p-7 lg:p-10">
-                  <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.4fr)_auto]">
+                  <div className="grid gap-10">
                     <div>
                       <Eyebrow>Next step</Eyebrow>
                       <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,4.8vw,52px)] font-medium leading-[1.08] tracking-[-0.03em] text-t1">
@@ -551,14 +552,14 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                         update yourself. Fifteen minutes on a call and we&rsquo;ll walk you through the plan and the number.
                       </p>
                     </div>
-                    <BookButton href={model.calLink} variant="accent" />
+                    <BookingCalendar />
                   </div>
                 </Panel>
               </div>
             </section>
           </main>
 
-          <MobileCta calLink={model.calLink} />
+          <MobileCta calLink="#cta" />
         </div>
       </div>
     </PreviewTracker>
