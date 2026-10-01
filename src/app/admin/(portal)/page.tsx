@@ -188,7 +188,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     </Link>
                   </td>
                   <td>
-                    <VisitLocation visit={visit} />
+                    <VisitLocation visit={visit} showIp />
                   </td>
                   <td className="text-t-body">{deviceLabel(visit.device)}</td>
                   <td className="num">{formatDuration(visit.activeMs)}</td>
