@@ -3,7 +3,9 @@
 import { z } from "zod";
 import { SLUG_MAX, SLUG_MIN, SLUG_PATTERN } from "../slug";
 
-export const MAX_FINDINGS = 6;
+export const MAX_FINDINGS = 30;
+/** Findings carry points: a problem costs 1 to 7, a strength earns 1 to 7 (we give praise sparingly). */
+export const MAX_POINTS = 7;
 export const MAX_SCORECARD_ROWS = 8;
 export const MAX_BRAND_COLORS = 6;
 
@@ -39,6 +41,8 @@ export const findingSchema = z.object({
   metric: z.string().trim().min(1, "Required").max(16, "16 characters max"),
   label: z.string().trim().min(1, "Required").max(60, "60 characters max"),
   detail: z.string().trim().min(1, "Required").max(320, "320 characters max"),
+  /** Negative for a problem, positive for a strength; 0 shows no badge. */
+  points: z.number("Whole number").int("Whole number").min(-MAX_POINTS, `${-MAX_POINTS} to ${MAX_POINTS}`).max(MAX_POINTS, `${-MAX_POINTS} to ${MAX_POINTS}`),
 });
 
 /** One measured metric, taken on both sites the same day with the same tool. */

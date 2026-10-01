@@ -58,8 +58,12 @@ export function displayDomain(url: string): string {
   }
 }
 
+/** Findings saved before points existed read as 0 points (no badge) instead of failing to parse. */
 function parseFindings(value: unknown): Finding[] {
-  const parsed = z.array(findingSchema).safeParse(value);
+  const rows = Array.isArray(value)
+    ? value.map((row) => (row && typeof row === "object" && !("points" in row) ? { ...row, points: 0 } : row))
+    : value;
+  const parsed = z.array(findingSchema).safeParse(rows);
   return parsed.success ? parsed.data : [];
 }
 

@@ -16,6 +16,7 @@ import { compareRow } from "@/lib/scorecard";
 import { slugFromName } from "@/lib/slug";
 import {
   MAX_FINDINGS,
+  MAX_POINTS,
   MAX_SCORECARD_ROWS,
   parseColors,
   previewInputSchema,
@@ -344,14 +345,14 @@ export default function PreviewForm(props: Props) {
       <FormSection
         id="form-findings"
         title="Findings"
-        description={`Measured problems on their site. Four works best; up to ${MAX_FINDINGS}.`}
+        description={`What we audited on their site, shown as a list that scrolls on its own. Problems get -1 to -${MAX_POINTS}, strengths +1 to +${MAX_POINTS}: be critical, praise sparingly. Every number must be measured today. Up to ${MAX_FINDINGS}.`}
         action={
           <BusyButton
             type="button"
             variant="secondary"
             size="sm"
             disabled={findings.fields.length >= MAX_FINDINGS}
-            onClick={() => findings.append({ metric: "", label: "", detail: "" })}
+            onClick={() => findings.append({ metric: "", label: "", detail: "", points: -1 })}
           >
             <Plus /> Add finding
           </BusyButton>
@@ -364,7 +365,7 @@ export default function PreviewForm(props: Props) {
           const fieldErrors = errors.findings?.[index];
           return (
             <EntryBlock key={field.id}>
-              <div className="grid gap-3 sm:grid-cols-[140px_1fr_auto]">
+              <div className="grid gap-3 sm:grid-cols-[140px_1fr_96px_auto]">
                 <Field label="Number" htmlFor={`findings.${index}.metric`} error={fieldErrors?.metric?.message}>
                   <Input
                     id={`findings.${index}.metric`}
@@ -379,6 +380,19 @@ export default function PreviewForm(props: Props) {
                     placeholder="Pages where someone can write in"
                     aria-invalid={!!fieldErrors?.label}
                     {...register(`findings.${index}.label`)}
+                  />
+                </Field>
+                <Field label="Points" htmlFor={`findings.${index}.points`} error={fieldErrors?.points?.message}>
+                  <Input
+                    id={`findings.${index}.points`}
+                    type="number"
+                    inputMode="numeric"
+                    step={1}
+                    min={-MAX_POINTS}
+                    max={MAX_POINTS}
+                    placeholder="-3"
+                    aria-invalid={!!fieldErrors?.points}
+                    {...register(`findings.${index}.points`, { valueAsNumber: true })}
                   />
                 </Field>
                 <div className="flex items-end">

@@ -103,3 +103,47 @@ html:has(.pv-page) {
   }
 }
 
+/*
+ * The audit list (<AuditFeed>): one list and a copy slide up by one list's height on a loop. Transform only.
+ * The mask is alpha only (it fades the top and bottom edges of the box; it paints no colour).
+ * With reduced motion nothing moves: the copy is dropped and the box scrolls like any other.
+ */
+.pv-audit-view {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 12%, black 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 12%, black 88%, transparent 100%);
+}
+
+.pv-audit-track {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-audit-track {
+    animation: pv-audit-scroll var(--pv-audit-dur, 60s) linear infinite;
+  }
+
+  .pv-audit[data-active="false"] .pv-audit-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-audit-view {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .pv-audit-copy,
+  .pv-audit-control {
+    display: none;
+  }
+}
+
+@keyframes pv-audit-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}

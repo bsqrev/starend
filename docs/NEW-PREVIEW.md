@@ -86,8 +86,13 @@ grep -oE '(&copy;|©)[^<]{0,40}' /tmp/site.html          # footer year
 | Freshness | Footer year, blog dates | The evidence is visible on the site |
 | Their traffic numbers | Their analytics | You actually have their data; otherwise leave it out |
 
-Four findings work best (up to six). Each has a **number**, **what it measures**, and
-one or two sentences of **detail** specific to their site.
+Findings are an audit: crawl every page in their sitemap, measure on a phone and a desktop, read
+the response headers and the source. Up to 30, each with a **number**, **what it measures**, one or
+two sentences of **detail** specific to their site, and **points**. Problems cost 1 to 7, strengths
+earn 1 to 3 (be critical, praise sparingly, and only for what is actually good). The page lists them
+as a scrolling feed with the running total, and shows the three biggest problems up top, so put the
+worst first and a strength after every few problems. The Guy Muller audit is in
+`scripts/guymuller-findings.json`, a model of the level of evidence to reach for.
 
 **Scorecard:** run [PageSpeed Insights](https://pagespeed.web.dev/) (mobile) on **their site and
 our rebuild, the same day**. **Standard rows** in the Scorecard card adds the usual metrics; copy

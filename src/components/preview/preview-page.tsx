@@ -17,9 +17,11 @@ import { Panel, cardClasses } from "@/components/evacor-ui/card";
 import { cn } from "@/components/evacor-ui/cn";
 import { Pill } from "@/components/evacor-ui/pill";
 import { Status } from "@/components/evacor-ui/status";
+import { formatPoints } from "@/lib/points";
 import type { PreviewModel, ScoreRow } from "@/lib/preview-model";
 import type { SectionKey } from "@/lib/sections";
 import type { PillarIcon } from "@/lib/validation/library";
+import AuditFeed from "./audit-feed";
 import BookingCalendar from "./booking-calendar";
 import Compare from "./compare";
 import CtaLink from "./cta-link";
@@ -141,6 +143,63 @@ function ScoreRowView({ row }: { row: ScoreRow }) {
       </div>
       <div className="sm:text-right">{row.delta && <Status tone="mint">{row.delta}</Status>}</div>
     </div>
+  );
+}
+
+/** Their audit, as a two-column block: what it is and the running total on the left, the list that scrolls on its own on the right. */
+function Audit({ model }: { model: PreviewModel }) {
+  const problems = model.findings.filter((f) => f.points < 0);
+  const strengths = model.findings.filter((f) => f.points > 0);
+  const against = problems.reduce((sum, f) => sum + f.points, 0);
+  const forThem = strengths.reduce((sum, f) => sum + f.points, 0);
+  // Findings saved before points existed have none: show the list, without a score.
+  const scored = problems.length + strengths.length > 0;
+  const totals = [
+    { label: "Against", value: formatPoints(against), note: `${problems.length} ${problems.length === 1 ? "problem" : "problems"}` },
+    { label: "For", value: formatPoints(forThem), note: `${strengths.length} ${strengths.length === 1 ? "strength" : "strengths"}` },
+    { label: "Net", value: formatPoints(against + forThem), note: "on this audit" },
+  ];
+  return (
+    <section id="findings" data-section="findings" className={cn("scroll-mt-6", SECTION_Y)}>
+      <div className={WRAP}>
+        <div className="flex items-center justify-between gap-4 border-b border-bd-rule pb-4">
+          <p className={cn(LABEL, "flex items-center gap-3 text-t1")}>
+            <span className="h-4 w-0.5 shrink-0 bg-t1" aria-hidden />
+            <span className="shrink-0 tabular-nums text-t-meta">001</span>
+            What we audited on {model.domain}
+          </p>
+          <p className="m-0 shrink-0 whitespace-nowrap text-[13px] tabular-nums text-t-meta">({model.findings.length})</p>
+        </div>
+        <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-0 lg:pt-12">
+          <div className="flex flex-col justify-between gap-12 lg:pr-14">
+            <div>
+              <h2 className="m-0 max-w-[16ch] text-[clamp(30px,4.4vw,44px)] font-medium leading-[1.12] tracking-[-0.025em] text-t1">
+                Where the current site <span className="text-t-muted">loses people.</span>
+              </h2>
+              <p className="mt-5 max-w-[44ch] text-[16px] leading-relaxed text-t-body">
+                {scored
+                  ? "We went through every page, on a phone and on a desktop. The counts are measured on the live site. The points are our judgement: a problem costs 1 to 7, a strength earns up to 3."
+                  : "We went through the site on a phone and on a desktop. Every figure here is measured on the live site."}
+              </p>
+            </div>
+            {scored && (
+              <dl className="m-0 grid grid-cols-3 gap-4 border-t border-bd-rule pt-6">
+                {totals.map((t) => (
+                  <div key={t.label}>
+                    <dt className={cn(LABEL, "text-t-meta")}>{t.label}</dt>
+                    <dd className="m-0 mt-2 text-[clamp(26px,3.4vw,36px)] font-medium leading-none tracking-[-0.03em] tabular-nums text-t1">{t.value}</dd>
+                    <dd className="m-0 mt-2 text-[13px] text-t-meta">{t.note}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+          <div className="lg:border-l lg:border-bd-rule lg:pl-14">
+            <AuditFeed items={model.findings} />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -307,20 +366,8 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
               </Section>
             )}
 
-            {/* Findings */}
-            {model.findings.length > 0 && (
-              <Section id="findings" eyebrow={`What we found on ${model.domain}`} title="Where the current site loses people">
-                <div className="grid gap-4 md:grid-cols-2">
-                  {model.findings.map((f, i) => (
-                    <article key={`${i}-${f.label}`} data-slot="card" data-item={`finding|${f.label}`} className={card("pv-reveal")}>
-                      <p className="text-[44px] font-medium leading-none tracking-[-0.04em] text-t1">{f.metric}</p>
-                      <p className={cn(LABEL, "mt-3 text-t-muted")}>{f.label}</p>
-                      <p className="mt-4 text-[16px] leading-relaxed text-t-body">{f.detail}</p>
-                    </article>
-                  ))}
-                </div>
-              </Section>
-            )}
+            {/* Findings: the audit, scored. Problems cost points, strengths earn them. */}
+            {model.findings.length > 0 && <Audit model={model} />}
 
             {/* Why the rebuild */}
             {hasRebuild && (

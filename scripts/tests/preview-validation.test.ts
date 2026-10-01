@@ -31,11 +31,18 @@ export const tests: Array<[string, () => void]> = [
     assert.ok(errorsFor({ ...valid, beforeKind: "IMAGE", beforeImageUrl: "" }).beforeImageUrl);
     assert.deepEqual(errorsFor({ ...valid, beforeKind: "IMAGE", beforeImageUrl: "https://cdn.example.com/shot.png" }), {});
   }],
-  ["findings need all three parts and are capped at six", () => {
-    const finding = { metric: "2.7s", label: "LCP on mobile", detail: "Measured with Lighthouse." };
+  ["findings need all three parts and are capped at thirty", () => {
+    const finding = { metric: "2.7s", label: "LCP on mobile", detail: "Measured with Lighthouse.", points: -3 };
     assert.ok(errorsFor({ ...valid, findings: [{ ...finding, detail: "" }] })["findings.0.detail"]);
-    assert.ok(errorsFor({ ...valid, findings: Array(7).fill(finding) }).findings);
+    assert.ok(errorsFor({ ...valid, findings: Array(31).fill(finding) }).findings);
     assert.deepEqual(errorsFor({ ...valid, findings: Array(4).fill(finding) }), {});
+  }],
+  ["finding points are whole numbers from -7 to 7", () => {
+    const finding = { metric: "1 of 43", label: "Pages with a form", detail: "Only the contact page.", points: -6 };
+    assert.deepEqual(errorsFor({ ...valid, findings: [{ ...finding, points: 3 }, { ...finding, points: 0 }] }), {});
+    assert.ok(errorsFor({ ...valid, findings: [{ ...finding, points: 8 }] })["findings.0.points"]);
+    assert.ok(errorsFor({ ...valid, findings: [{ ...finding, points: -8 }] })["findings.0.points"]);
+    assert.ok(errorsFor({ ...valid, findings: [{ ...finding, points: 2.5 }] })["findings.0.points"]);
   }],
   ["a scorecard needs a measurement note", () => {
     const row = { label: "Largest content on a phone", theirs: "2.7s", ours: "0.8s", better: "lower" };
