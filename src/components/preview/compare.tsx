@@ -23,6 +23,16 @@ const INTERACTION_GAP_MS = 5000;
 /** The divider is recorded where it ends up, once it has stopped moving. */
 const DIVIDER_SETTLE_MS = 800;
 
+/** A slow glow behind a button: a blurred ring that breathes in place, never sideways. */
+function Glow() {
+  return (
+    <span
+      aria-hidden
+      className="pv-glow pointer-events-none absolute -inset-0.5 rounded border-2 border-solid border-t1 blur-[6px]"
+    />
+  );
+}
+
 export default function Compare({ before, after }: Props) {
   const track = useTrack();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -36,8 +46,9 @@ export default function Compare({ before, after }: Props) {
   const [touched, setTouched] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
-  const [previewNudge, setPreviewNudge] = useState(false);
-  const previewOpenedRef = useRef(false);
+  const previewButtonRef = useRef<HTMLButtonElement>(null);
+  const [previewSeen, setPreviewSeen] = useState(false);
+  const [infoSeen, setInfoSeen] = useState(false);
 
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
@@ -46,6 +57,8 @@ export default function Compare({ before, after }: Props) {
    * keeps the wheel inside them.
    */
   const pageUnlockedRef = useRef(false);
+  /** Scrolling below stays locked until a rebuild's full preview has been opened and closed again. */
+  const infoLockedRef = useRef(false);
   const lockPageScroll = useCallback((locked: boolean) => {
     document.documentElement.classList.toggle("pv-scroll-lock", locked);
   }, []);
@@ -54,8 +67,14 @@ export default function Compare({ before, after }: Props) {
     lockPageScroll(false);
   }, [lockPageScroll]);
 
-  // "More info" hands scrolling to the page and moves down to the intro, which is the next section.
-  const showMoreInfo = useCallback(() => {
+  // "Scroll Below" hands scrolling to the page and moves down to the intro, which is the next section.
+  // Until the full preview has been seen it only points the visitor there.
+  const scrollBelow = useCallback(() => {
+    if (infoLockedRef.current) {
+      previewButtonRef.current?.focus();
+      return;
+    }
+    setInfoSeen(true);
     unlockPage();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("hero")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -64,7 +83,7 @@ export default function Compare({ before, after }: Props) {
   useEffect(() => {
     lockPageScroll(true);
     const onPointerDown = (e: PointerEvent) => {
-      if (pageUnlockedRef.current) return;
+      if (pageUnlockedRef.current || infoLockedRef.current) return;
       const box = frameRef.current?.getBoundingClientRect();
       if (box && e.clientY > box.bottom) unlockPage();
     };
@@ -82,6 +101,10 @@ export default function Compare({ before, after }: Props) {
   }, [split]);
 
   const afterUrl = after.kind === "live" ? after.url : null;
+  const infoLocked = afterUrl !== null && !previewSeen;
+  useEffect(() => {
+    infoLockedRef.current = infoLocked;
+  }, [infoLocked]);
 
   /*
    * Live sites never scale up; an enlarged iframe is blurry. The desktop layout
@@ -131,33 +154,6 @@ export default function Compare({ before, after }: Props) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [touched]);
-
-  /*
-   * Once the visitor has spent a while in the sites, the full-preview button starts
-   * to swing as well, so it isn't missed: 8 seconds with the mouse over the sites
-   * (where they scroll; scrolling inside another site's frame can't be seen), or
-   * 20 seconds on the page for touch screens. It stops once the preview is opened.
-   */
-  useEffect(() => {
-    if (!afterUrl) return;
-    const HOVER_MS = 8000;
-    const PAGE_MS = 20000;
-    const started = performance.now();
-    let last = started;
-    let hoverMs = 0;
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      if (hoveringRef.current) hoverMs += now - last;
-      last = now;
-      if (previewOpenedRef.current) {
-        window.clearInterval(timer);
-      } else if (hoverMs >= HOVER_MS || now - started >= PAGE_MS) {
-        setPreviewNudge(true);
-        window.clearInterval(timer);
-      }
-    }, 500);
-    return () => window.clearInterval(timer);
-  }, [afterUrl]);
 
   // Divider: one event per settled position the visitor chose (the nudge isn't recorded).
   const recordedSplitRef = useRef(50);
@@ -279,6 +275,7 @@ export default function Compare({ before, after }: Props) {
 
   return (
     <>
+      <div className="relative">
       <div
         ref={frameRef}
         data-slot="panel"
@@ -299,11 +296,11 @@ export default function Compare({ before, after }: Props) {
             lockPageScroll(!pageUnlockedRef.current);
           }}
         >
-          {/* Labels float over the sites, so they are opaque (bg-raised). */}
-          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-bd-active bg-raised px-2 py-1 text-[12px] font-medium text-t1 sm:left-3 sm:top-3 sm:px-2.5">
+          {/* Labels are plain captions, not buttons: no border, muted text. They float over the sites, so they keep an opaque (bg-raised) backing. */}
+          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t3 sm:left-3 sm:top-3">
             Existing
           </span>
-          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded border border-bd-active bg-raised px-2 py-1 text-[12px] font-medium text-t1 sm:right-3 sm:top-3 sm:px-2.5">
+          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t3 sm:right-3 sm:top-3">
             Rebuild
           </span>
 
@@ -342,11 +339,6 @@ export default function Compare({ before, after }: Props) {
             <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded border border-solid border-t1 bg-raised text-t1">
               <ChevronsLeftRight className={cn("size-5", !touched && "pv-nudge")} aria-hidden />
             </span>
-            {!touched && (
-              <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded border border-bd-active bg-raised px-2.5 py-1 text-[12px] font-medium text-t1">
-                Pull left and right to compare
-              </span>
-            )}
           </div>
         </div>
 
@@ -368,32 +360,55 @@ export default function Compare({ before, after }: Props) {
             aria-label="Reveal the redesign from left to right"
           />
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={showMoreInfo} className="pointer-coarse:h-11">
-              More info
-              <ChevronDown className="size-4" aria-hidden />
-            </Button>
             {afterUrl && (
-              <IconButton
-                onClick={() => {
-                  previewOpenedRef.current = true;
-                  setPreviewNudge(false);
-                  setFullPreview(true);
-                  track({ type: "FULL_PREVIEW_OPEN", data: {} });
-                }}
-                aria-label="Full preview of the rebuild"
-                title="Full preview of the rebuild"
-                className={cn("relative", previewNudge && "pv-shake border-t1 text-t1")}
-              >
-                {previewNudge && <span aria-hidden className="pv-ripple pointer-events-none absolute inset-0 rounded border border-solid border-t1" />}
-                <Maximize2 className="size-4" aria-hidden />
-              </IconButton>
+              <span className="relative inline-flex">
+                {!previewSeen && <Glow />}
+                <IconButton
+                  ref={previewButtonRef}
+                  onClick={() => {
+                    setFullPreview(true);
+                    track({ type: "FULL_PREVIEW_OPEN", data: {} });
+                  }}
+                  aria-label="Full preview of the rebuild"
+                  title="Full preview of the rebuild"
+                  className={cn("relative", !previewSeen && "border-t1 text-t1")}
+                >
+                  <Maximize2 className="size-4" aria-hidden />
+                </IconButton>
+              </span>
             )}
           </div>
         </div>
       </div>
 
+      {/* Centred in the gap between the box and the intro. It shows once scrolling is handed to the page. */}
+      <div className="pointer-events-none absolute inset-x-0 top-full flex h-[200px] items-center justify-center">
+        <span className="relative inline-flex">
+          {!infoLocked && !infoSeen && <Glow />}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={scrollBelow}
+            tabIndex={infoLocked ? -1 : undefined}
+            aria-hidden={infoLocked || undefined}
+            className={cn(
+              "pointer-events-auto gap-2 transition-opacity duration-(--dur-3) ease-(--ease) pointer-coarse:h-11",
+              infoLocked && "pointer-events-none opacity-0",
+            )}
+          >
+            Scroll Below
+            <ChevronDown className="size-4" aria-hidden />
+          </Button>
+        </span>
+      </div>
+      </div>
+
       {fullPreview && afterUrl && (
-        <RebuildPreview url={afterUrl} frameRef={previewFrameRef} onClose={() => setFullPreview(false)} />
+        <RebuildPreview url={afterUrl} frameRef={previewFrameRef} onClose={() => {
+            setFullPreview(false);
+            setPreviewSeen(true);
+          }}
+        />
       )}
     </>
   );

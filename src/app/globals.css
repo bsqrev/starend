@@ -66,8 +66,9 @@ html:has(.pv-page) {
 
 /*
  * Attention cues, drawn with transform and opacity only: a ring that expands and fades from the divider
- * handle (and from the full-preview button once it starts to shake), the handle's arrows rocking
- * sideways, and the full-preview button's shake. All off with reduced motion.
+ * handle, the handle's arrows rocking sideways, and a slow glow that breathes around the button the visitor
+ * should press next (the glow never moves sideways). All off with reduced motion; the glow then holds
+ * still at half strength.
  */
 .pv-ripple {
   opacity: 0;
@@ -82,9 +83,13 @@ html:has(.pv-page) {
     animation: pv-nudge calc(var(--dur-3) * 1.5) var(--ease) infinite alternate;
   }
 
-  .pv-shake {
-    animation: pv-shake calc(var(--dur-3) * 7) var(--ease) infinite;
+  .pv-glow {
+    animation: pv-glow calc(var(--dur-3) * 8) var(--ease) infinite alternate;
   }
+}
+
+.pv-glow {
+  opacity: 0.35;
 }
 
 @keyframes pv-ripple {
@@ -108,25 +113,13 @@ html:has(.pv-page) {
   }
 }
 
-@keyframes pv-shake {
-  0%,
-  45%,
-  100% {
-    transform: translateX(0);
+@keyframes pv-glow {
+  from {
+    opacity: 0.12;
+    transform: scale(0.98);
   }
-  6% {
-    transform: translateX(-4px);
-  }
-  12% {
-    transform: translateX(4px);
-  }
-  18% {
-    transform: translateX(-3px);
-  }
-  24% {
-    transform: translateX(3px);
-  }
-  30% {
-    transform: translateX(0);
+  to {
+    opacity: 0.5;
+    transform: scale(1.06);
   }
 }

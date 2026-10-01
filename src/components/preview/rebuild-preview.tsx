@@ -5,8 +5,6 @@ import { createPortal } from "react-dom";
 import {
   Keyboard,
   Loader2,
-  Maximize2,
-  Minimize2,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -34,7 +32,6 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Esc", "Close"],
   ["R", "Restart from the first page"],
   ["Z", "Fit to window or actual size"],
-  ["F", "Full screen"],
   ["?", "Show shortcuts"],
 ];
 
@@ -84,8 +81,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [hint, setHint] = useState(true);
   const [touch, setTouch] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [canFullscreen, setCanFullscreen] = useState(false);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   const showToolbar = useCallback((autoHideMs?: number) => {
@@ -102,10 +97,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
     setLoading(true);
     setReloadKey((key) => key + 1);
   }, []);
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void rootRef.current?.requestFullscreen();
-  }, []);
   const close = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();
     onCloseRef.current();
@@ -114,19 +105,31 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
 
   useEffect(() => {
     setTouch(window.matchMedia("(hover: none)").matches);
-    setCanFullscreen(Boolean(document.fullscreenEnabled));
     const html = document.documentElement;
     html.classList.add("pv-overlay-open");
     const measure = () => setSize({ w: window.innerWidth, h: window.innerHeight });
     measure();
     window.addEventListener("resize", measure);
-    const onFullscreenChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
+    /*
+     * The preview takes over the whole screen, so the browser's tabs, address bar and bookmarks are
+     * out of the way. The click that opened it is still fresh enough to allow this. Leaving full
+     * screen (Esc, or the browser's own exit) is going back to the page, so it closes the preview too.
+     * Where full screen isn't available (iPhone), the preview fills the window instead.
+     */
+    const root = rootRef.current;
+    let enteredFullscreen = false;
+    const onFullscreenChange = () => {
+      if (document.fullscreenElement === root) enteredFullscreen = true;
+      else if (enteredFullscreen) onCloseRef.current();
+    };
     document.addEventListener("fullscreenchange", onFullscreenChange);
+    if (document.fullscreenEnabled) root?.requestFullscreen().catch(() => {});
     const hintTimer = window.setTimeout(() => setHint(false), HINT_MS);
     return () => {
       html.classList.remove("pv-overlay-open");
       window.removeEventListener("resize", measure);
       document.removeEventListener("fullscreenchange", onFullscreenChange);
+      if (document.fullscreenElement === root) void document.exitFullscreen();
       window.clearTimeout(hintTimer);
       window.clearTimeout(hideTimer.current);
     };
@@ -147,7 +150,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
       const key = e.key.toLowerCase();
       if (key === "r") restart();
       else if (key === "z") toggleZoom();
-      else if (key === "f" && document.fullscreenEnabled) toggleFullscreen();
       else if (e.key === "?") setShortcutsOpen((open) => !open);
       else return;
       e.preventDefault();
@@ -156,7 +158,7 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [close, restart, showToolbar, shortcutsOpen, toggleFullscreen, toggleZoom]);
+  }, [close, restart, showToolbar, shortcutsOpen, toggleZoom]);
 
   const renderW = Math.max(DESKTOP_WIDTH, size.w);
   const fitScale = Math.min(1, size.w / renderW);
@@ -248,11 +250,6 @@ export default function RebuildPreview({ url, frameRef, onClose }: Props) {
           <ToolButton label="Restart" title="Restart from the first page (R)" onClick={restart}>
             <RotateCcw />
           </ToolButton>
-          {canFullscreen && (
-            <ToolButton label={fullscreen ? "Exit full screen" : "Full screen"} title={fullscreen ? "Exit full screen (F)" : "Full screen (F)"} onClick={toggleFullscreen}>
-              {fullscreen ? <Minimize2 /> : <Maximize2 />}
-            </ToolButton>
-          )}
           {!touch && (
             <div className="relative shrink-0">
               <ToolButton label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShortcutsOpen((open) => !open)} pressed={shortcutsOpen}>
