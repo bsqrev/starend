@@ -41,13 +41,16 @@ If their site wins on something, fix the rebuild first or don't mention that top
 
 | Field | Notes |
 |---|---|
-| Company | As they write it. The link fills in from this: "Guy Muller Law" → `guymullerlaw` |
-| Link | Edit it if you want something else. Lowercase letters, numbers, single hyphens |
+| Company | As they write it. The link fills in from this: "Guy Muller Law" to `guymullerlaw` |
+| Contact name | Who it is for |
+| Link | Edit it if you want something else, e.g. `guymuller`. Lowercase letters, numbers, single hyphens |
 | Lead's current website | Full URL, e.g. `https://guymullerlaw.com/` |
 | Our rebuild | Full URL, e.g. `https://guymullerlaw.vercel.app/` |
 
 **Create draft** saves it and checks whether both sites can be embedded. Nothing is
-public yet.
+public yet. The add form only asks for these basics; the intro, scorecard, findings, brand
+and booking sections are on the lead's page, and every field there (company, contact, link
+included) can be edited any time.
 
 ## Step 2: Check the Embedding panel
 
@@ -127,7 +130,7 @@ counted). Check:
 3. Send it to the contact personally, by email or WhatsApp.
 
 **Unpublish** takes the link offline immediately (it returns "not found"). Don't
-change the link after sending it; the old one stops working.
+change the link after sending it; the old one stops working (the lead's page warns you).
 
 ## Step 6: Follow up
 

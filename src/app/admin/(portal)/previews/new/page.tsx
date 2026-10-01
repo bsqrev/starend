@@ -22,7 +22,8 @@ export default async function NewPreviewPage() {
         }
       >
         <p className="m-0 max-w-[70ch] text-[14px] leading-normal text-t-body">
-          Paste the two links. Saving checks that both sites can be embedded and creates a draft. Nothing is public until
+          Just the basics: who it’s for and the two sites. Saving checks that both can be embedded and creates a draft.
+          Add the intro, scorecard, findings and the rest from the lead’s page whenever you like. Nothing is public until
           you publish it.
         </p>
       </SuitePanel>

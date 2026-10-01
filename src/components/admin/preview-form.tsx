@@ -39,7 +39,7 @@ import {
   useUnsavedChangesWarning,
 } from "./form-bits";
 
-type Props = ({ mode: "create" } | { mode: "edit"; id: string }) & {
+type Props = ({ mode: "create" } | { mode: "edit"; id: string; published: boolean }) & {
   defaultValues: PreviewInput;
   /** e.g. "https://trybsq.com/web/", shown in front of the slug field. */
   publicBase: string;
@@ -106,6 +106,10 @@ export default function PreviewForm(props: Props) {
   const findings = useFieldArray({ control: form.control, name: "findings" });
   const scorecard = useFieldArray({ control: form.control, name: "scorecard" });
   const beforeKind = watch("beforeKind");
+  const company = watch("company");
+  const slug = watch("slug");
+  const creating = props.mode === "create";
+  const nameSlug = slugFromName(company);
   const scorecardValues = watch("scorecard");
   const brand = watch("brand");
 
@@ -154,7 +158,7 @@ export default function PreviewForm(props: Props) {
         </nav>
       )}
 
-      <FormSection id="form-lead" title="Lead" description="Who the page is for, and its link." bodyClassName="sm:grid-cols-2">
+      <FormSection id="form-lead" title="Lead" description={creating ? "Who the page is for, and its link. The link follows the company name until you change it." : "Who the page is for, and its link. All of this can be changed any time."} bodyClassName="sm:grid-cols-2">
         <Field label="Company" htmlFor="company" required error={errors.company?.message}>
           <Input
             id="company"
@@ -185,6 +189,24 @@ export default function PreviewForm(props: Props) {
             aria-invalid={!!errors.slug}
             {...register("slug", { onChange: () => setSlugEdited(true) })}
           />
+          {!creating && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <p className="m-0 text-[13px] text-t-meta">
+                {props.mode === "edit" && props.published
+                  ? "This lead is live. Changing the link stops the old one from working, so send them the new one."
+                  : "Change it any time, for example to a shorter name."}
+              </p>
+              {slug !== nameSlug && nameSlug.length > 0 && (
+                <button
+                  type="button"
+                  className={buttonVariants({ variant: "secondary", size: "sm" })}
+                  onClick={() => setValue("slug", nameSlug, { shouldDirty: true, shouldValidate: true })}
+                >
+                  Use the company name ({nameSlug})
+                </button>
+              )}
+            </div>
+          )}
         </Field>
       </FormSection>
 
@@ -246,6 +268,7 @@ export default function PreviewForm(props: Props) {
         )}
       </FormSection>
 
+      {!creating && (
       <FormSection
         id="form-intro"
         title="Intro"
@@ -268,7 +291,9 @@ export default function PreviewForm(props: Props) {
           <Textarea id="lede" rows={4} aria-invalid={!!errors.lede} {...register("lede")} />
         </Field>
       </FormSection>
+      )}
 
+      {!creating && (
       <FormSection
         id="form-scorecard"
         title="Scorecard"
@@ -351,7 +376,9 @@ export default function PreviewForm(props: Props) {
           </>
         )}
       </FormSection>
+      )}
 
+      {!creating && (
       <FormSection
         id="form-findings"
         title="Findings"
@@ -448,7 +475,9 @@ export default function PreviewForm(props: Props) {
           );
         })}
       </FormSection>
+      )}
 
+      {!creating && (
       <FormSection
         id="form-brand"
         title="Brand"
@@ -482,7 +511,9 @@ export default function PreviewForm(props: Props) {
           <Textarea id="brand.note" rows={2} aria-invalid={!!errors.brand?.note} {...register("brand.note")} />
         </Field>
       </FormSection>
+      )}
 
+      {!creating && (
       <FormSection
         id="form-booking"
         title="Booking"
@@ -505,6 +536,7 @@ export default function PreviewForm(props: Props) {
           <Input id="calLink" type="url" aria-invalid={!!errors.calLink} {...register("calLink")} />
         </Field>
       </FormSection>
+      )}
 
       <SaveBar dirty={isDirty} pending={pending} status={status} label={props.mode === "create" ? "Create draft" : "Save changes"} />
     </form>

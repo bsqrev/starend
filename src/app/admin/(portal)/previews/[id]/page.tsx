@@ -186,6 +186,7 @@ export default async function EditPreviewPage({
         <PreviewForm
           mode="edit"
           id={preview.id}
+          published={published}
           defaultValues={toFormValues(preview)}
           publicBase={`${appOrigin()}/web/`}
           libraryFindings={(await getLibrary()).findings}
