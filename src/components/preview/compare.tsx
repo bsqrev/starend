@@ -36,18 +36,16 @@ export default function Compare({ before, after }: Props) {
   const [touched, setTouched] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
-  const previewButtonRef = useRef<HTMLButtonElement>(null);
   const [previewSeen, setPreviewSeen] = useState(false);
+  const [infoSeen, setInfoSeen] = useState(false);
 
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
    * so the wheel scrolls the site under the mouse and the page stays put. A click
-   * anywhere below the box hands scrolling to the page for the rest of the visit. After that, the mouse over the sites still
+   * anywhere outside the box hands scrolling to the page for the rest of the visit. After that, the mouse over the sites still
    * keeps the wheel inside them.
    */
   const pageUnlockedRef = useRef(false);
-  /** The Scroll Below button stays hidden until a rebuild's full preview has been opened and closed again. */
-  const infoLockedRef = useRef(false);
   const lockPageScroll = useCallback((locked: boolean) => {
     document.documentElement.classList.toggle("pv-scroll-lock", locked);
   }, []);
@@ -57,12 +55,8 @@ export default function Compare({ before, after }: Props) {
   }, [lockPageScroll]);
 
   // "Scroll Below" hands scrolling to the page and moves down to the intro, which is the next section.
-  // Until the full preview has been seen it only points the visitor there.
   const scrollBelow = useCallback(() => {
-    if (infoLockedRef.current) {
-      previewButtonRef.current?.focus();
-      return;
-    }
+    setInfoSeen(true);
     unlockPage();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("hero")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -72,8 +66,10 @@ export default function Compare({ before, after }: Props) {
     lockPageScroll(true);
     const onPointerDown = (e: PointerEvent) => {
       if (pageUnlockedRef.current) return;
-      const box = frameRef.current?.getBoundingClientRect();
-      if (box && e.clientY > box.bottom) unlockPage();
+      // The full preview covers the page: what happens inside it says nothing about the page underneath.
+      if (document.documentElement.classList.contains("pv-overlay-open")) return;
+      const frame = frameRef.current;
+      if (frame && e.target instanceof Node && !frame.contains(e.target)) unlockPage();
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
@@ -89,10 +85,6 @@ export default function Compare({ before, after }: Props) {
   }, [split]);
 
   const afterUrl = after.kind === "live" ? after.url : null;
-  const infoLocked = afterUrl !== null && !previewSeen;
-  useEffect(() => {
-    infoLockedRef.current = infoLocked;
-  }, [infoLocked]);
 
   /*
    * Live sites never scale up; an enlarged iframe is blurry. The desktop layout
@@ -104,7 +96,6 @@ export default function Compare({ before, after }: Props) {
 
   /** What the full-preview button does, whichever way it is drawn. */
   const fullPreviewProps = {
-    ref: previewButtonRef,
     onClick: () => {
       setFullPreview(true);
       track({ type: "FULL_PREVIEW_OPEN", data: {} });
@@ -369,17 +360,16 @@ export default function Compare({ before, after }: Props) {
         </div>
       </div>
 
-      {/* Centred in the gap between the box and the intro. It shows once scrolling is handed to the page. */}
+      {/*
+       * Centred in the gap between the box and the intro, always there. Bordered; it turns the accent once the full
+       * preview has been used, until it is pressed. (The full-preview button is the accent before that, so the box
+       * never shows two.)
+       */}
       <div className="pointer-events-none absolute inset-x-0 top-full flex h-[200px] items-center justify-center">
         <Button
-          variant="secondary"
+          variant={previewSeen && !infoSeen ? "accent" : "secondary"}
           onClick={scrollBelow}
-          tabIndex={infoLocked ? -1 : undefined}
-          aria-hidden={infoLocked || undefined}
-          className={cn(
-            "pointer-events-auto inline-flex h-11 items-center gap-2 transition-opacity duration-(--dur-3) ease-(--ease)",
-            infoLocked && "pointer-events-none opacity-0",
-          )}
+          className="pointer-events-auto inline-flex h-11 items-center gap-2"
         >
           Scroll Below
           <ChevronDown className="size-4" aria-hidden />
