@@ -23,16 +23,6 @@ const INTERACTION_GAP_MS = 5000;
 /** The divider is recorded where it ends up, once it has stopped moving. */
 const DIVIDER_SETTLE_MS = 800;
 
-/** A slow glow behind a button: a blurred ring that breathes in place, never sideways. */
-function Glow() {
-  return (
-    <span
-      aria-hidden
-      className="pv-glow pointer-events-none absolute -inset-0.5 rounded border-2 border-solid border-t1 blur-[6px]"
-    />
-  );
-}
-
 export default function Compare({ before, after }: Props) {
   const track = useTrack();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -48,7 +38,6 @@ export default function Compare({ before, after }: Props) {
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
   const previewButtonRef = useRef<HTMLButtonElement>(null);
   const [previewSeen, setPreviewSeen] = useState(false);
-  const [infoSeen, setInfoSeen] = useState(false);
 
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
@@ -74,7 +63,6 @@ export default function Compare({ before, after }: Props) {
       previewButtonRef.current?.focus();
       return;
     }
-    setInfoSeen(true);
     unlockPage();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("hero")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -113,6 +101,17 @@ export default function Compare({ before, after }: Props) {
    */
   const scale = viewport.width ? Math.min(1, viewport.width / RENDER_WIDTH) : 1;
   const renderWidth = Math.max(RENDER_WIDTH, viewport.width);
+
+  /** What the full-preview button does, whichever way it is drawn. */
+  const fullPreviewProps = {
+    ref: previewButtonRef,
+    onClick: () => {
+      setFullPreview(true);
+      track({ type: "FULL_PREVIEW_OPEN", data: {} });
+    },
+    "aria-label": "Full preview of the rebuild",
+    title: "Full preview of the rebuild",
+  };
 
   // Width and height both matter: rotation, full screen and resizes change the iframe size.
   useEffect(() => {
@@ -360,46 +359,31 @@ export default function Compare({ before, after }: Props) {
             aria-label="Reveal the redesign from left to right"
           />
           <div className="ml-auto flex items-center gap-2">
-            {afterUrl && (
-              <span className="relative inline-flex">
-                {!previewSeen && <Glow />}
-                <IconButton
-                  ref={previewButtonRef}
-                  onClick={() => {
-                    setFullPreview(true);
-                    track({ type: "FULL_PREVIEW_OPEN", data: {} });
-                  }}
-                  aria-label="Full preview of the rebuild"
-                  title="Full preview of the rebuild"
-                  className={cn("relative", !previewSeen && "border-t1 text-t1")}
-                >
-                  <Maximize2 className="size-4" aria-hidden />
-                </IconButton>
-              </span>
-            )}
+            {afterUrl && (previewSeen ? <IconButton {...fullPreviewProps}><Maximize2 className="size-4" aria-hidden /></IconButton> : (
+              // The accent until the full preview has been used once; then it is a plain icon button.
+              <Button variant="accent" size="sm" {...fullPreviewProps} className="size-9 justify-center px-0 pointer-coarse:size-11">
+                <Maximize2 className="size-4" aria-hidden />
+              </Button>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Centred in the gap between the box and the intro. It shows once scrolling is handed to the page. */}
       <div className="pointer-events-none absolute inset-x-0 top-full flex h-[200px] items-center justify-center">
-        <span className="relative inline-flex">
-          {!infoLocked && !infoSeen && <Glow />}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={scrollBelow}
-            tabIndex={infoLocked ? -1 : undefined}
-            aria-hidden={infoLocked || undefined}
-            className={cn(
-              "pointer-events-auto gap-2 transition-opacity duration-(--dur-3) ease-(--ease) pointer-coarse:h-11",
-              infoLocked && "pointer-events-none opacity-0",
-            )}
-          >
-            Scroll Below
-            <ChevronDown className="size-4" aria-hidden />
-          </Button>
-        </span>
+        <Button
+          variant="secondary"
+          onClick={scrollBelow}
+          tabIndex={infoLocked ? -1 : undefined}
+          aria-hidden={infoLocked || undefined}
+          className={cn(
+            "pointer-events-auto inline-flex h-11 items-center gap-2 transition-opacity duration-(--dur-3) ease-(--ease)",
+            infoLocked && "pointer-events-none opacity-0",
+          )}
+        >
+          Scroll Below
+          <ChevronDown className="size-4" aria-hidden />
+        </Button>
       </div>
       </div>
 
