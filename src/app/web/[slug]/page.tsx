@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import PreviewPage from "@/components/preview/preview-page";
+import tokens from "../../../../design-system/evacor/tokens.json";
 import { getLibrary } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
 import { toPreviewModel } from "@/lib/preview-model";
@@ -12,8 +13,9 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 
-// Phone browsers tint their toolbar to match the dark page.
-export const viewport: Viewport = { themeColor: "#0a0a0a" };
+// Phone browsers tint their toolbar to match the page. A meta tag can't read a CSS variable, so it takes the
+// Brand theme's page colour from the design system's own token file rather than a literal.
+export const viewport: Viewport = { themeColor: tokens.brand.page };
 
 const getPublishedPreview = cache(async (slug: string) => {
   if (!isValidSlug(slug)) return null;

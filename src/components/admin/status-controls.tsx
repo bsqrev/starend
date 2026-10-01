@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { deletePreview, setPreviewStatus } from "@/app/admin/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonVariants } from "@/components/evacor-ui/button";
+import { cn } from "@/components/evacor-ui/cn";
+import { Status } from "@/components/evacor-ui/status";
+import { SuitePanel } from "@/components/suite-chrome/suite-page";
+import { BusyButton } from "./busy-button";
 
 type Props = { id: string; published: boolean; publicUrl: string; publishedAt: string };
 
@@ -36,45 +39,46 @@ export default function StatusControls({ id, published, publicUrl, publishedAt }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{published ? "Live" : "Draft"}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SuitePanel title="Status" meta={published ? <Status tone="sky">Live</Status> : <Status>Draft</Status>}>
+      <div className="flex flex-col gap-4">
         <div>
-          <p className="break-all font-mono text-[12.5px] text-ev-body">{publicUrl}</p>
-          <p className="mt-1 text-[12.5px] text-ev-muted">
+          <p className="m-0 font-mono text-[13px] break-all text-t-body">{publicUrl}</p>
+          <p className="m-0 mt-1 text-[13px] text-t-meta">
             {published ? `Published ${publishedAt}. Anyone with the link can open it.` : "Not public. The link returns “not found” until you publish."}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {published ? (
-            <Button variant="outline" size="sm" loading={pending} onClick={() => run(() => setPreviewStatus(id, "DRAFT"))}>
+            <BusyButton variant="secondary" size="sm" loading={pending} onClick={() => run(() => setPreviewStatus(id, "DRAFT"))}>
               Unpublish
-            </Button>
+            </BusyButton>
           ) : (
-            <Button size="sm" loading={pending} onClick={() => run(() => setPreviewStatus(id, "PUBLISHED"))}>
+            <BusyButton size="sm" loading={pending} onClick={() => run(() => setPreviewStatus(id, "PUBLISHED"))}>
               Publish
-            </Button>
+            </BusyButton>
           )}
-          <Button variant="outline" size="sm" onClick={copyLink}>
+          <BusyButton variant="secondary" size="sm" onClick={copyLink}>
             {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy link"}
-          </Button>
-          <Link href={`/admin/view/${id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          </BusyButton>
+          <Link
+            href={`/admin/view/${id}`}
+            target="_blank"
+            className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "[&_svg]:size-4 [&_svg]:shrink-0")}
+          >
             <ExternalLink /> Preview
           </Link>
         </div>
 
         {error && (
-          <p role="alert" className="text-[13px] text-ev-danger">
+          <p role="alert" className="m-0 text-[13px] font-medium text-ind-crimson-b">
             {error}
           </p>
         )}
 
-        <div className="border-t border-ev-panel pt-4">
-          <Button
-            variant="danger"
+        <div className="border-t border-solid border-bd-rule pt-4">
+          <BusyButton
+            variant="secondary"
             size="sm"
             disabled={pending}
             onClick={() => {
@@ -83,9 +87,9 @@ export default function StatusControls({ id, published, publicUrl, publishedAt }
             }}
           >
             Delete lead
-          </Button>
+          </BusyButton>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </SuitePanel>
   );
 }

@@ -1,0 +1,154 @@
+/**
+ * Evacor shell · Tailwind CSS v4 adapter · vendored from bsqagency/evacor-design-system (shell/).
+ * Do not edit this copy: change the design system and release; the sync updates every app.
+ *
+ * Maps the design tokens onto Tailwind's theme, so utilities draw the system
+ * (bg-page, bg-surface, bg-raised, text-t1, text-t-meta, border-bd-panel,
+ * bg-ind-mint-a, text-ind-crimson-b ...), and clamps what the system forbids:
+ *   radius   every rounded-* is 3px (var(--r)); rounded-full stays round (var(--r-round))
+ *   weight   400 and 500 only: font-semibold, font-bold, font-black all draw 500
+ *   shadow   none: every shadow-*, inset-shadow-*, drop-shadow-* and text-shadow-* draws nothing
+ *   font     Inter Display
+ * `inline` makes each utility read the token itself (bg-page is background-color:
+ * var(--page)), so it follows the theme (brand / dark / light) with nothing else.
+ *
+ * Import it in the app's Tailwind stylesheet, after Tailwind and the tokens:
+ *
+ *   @import "tailwindcss";
+ *   @import "../styles/evacor-tokens.css" layer(base);
+ *   @import "../components/suite-chrome/suite-chrome.css";
+ *   @import "../components/suite-chrome/tailwind.css";
+ *   @import "../components/suite-chrome/shadcn.css";    (apps on shadcn/ui)
+ *   @import "../components/suite-chrome/sonner.css";    (apps on Sonner)
+ *
+ * The clamps are a safety net, not a licence: app-lint still refuses palette colours
+ * (bg-slate-500), literal colours, rounded-md and up, font-semibold, shadow-* and
+ * extra focus rings in app code. `accent` here is the brand seafoam: it belongs on the
+ * one commit action per screen (.ev-btn.ev-btn--accent) and nowhere else. With
+ * shadcn.css, `accent` becomes shadcn's hover fill instead (see that file).
+ */
+
+@theme inline {
+  --font-sans: "Inter Display", "Inter", sans-serif;
+
+  /* Surfaces */
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-fill1: var(--fill1);
+  --color-fill2: var(--fill2);
+  --color-fill3: var(--fill3);
+  --color-selected: var(--selected);
+  --color-sel: var(--sel);
+  --color-scrim: var(--scrim);
+  --color-avatar: var(--avatar);
+  --color-avatar-fg: var(--avatar-fg);
+
+  /* Borders */
+  --color-bd-panel: var(--bd-panel);
+  --color-bd-inner: var(--bd-inner);
+  --color-bd-input: var(--bd-input);
+  --color-bd-chip: var(--bd-chip);
+  --color-bd-rule: var(--bd-rule);
+  --color-bd-dash: var(--bd-dash);
+  --color-bd-active: var(--bd-active);
+
+  /* Text */
+  --color-t1: var(--t1);
+  --color-t-hover: var(--t-hover);
+  --color-t-body: var(--t-body);
+  --color-t-nav: var(--t-nav);
+  --color-t-muted: var(--t-muted);
+  --color-t-sub: var(--t-sub);
+  --color-t3: var(--t3);
+  --color-t-icon: var(--t-icon);
+  --color-t-meta: var(--t-meta);
+  --color-t-faint: var(--t-faint);
+  --color-t-chev: var(--t-chev);
+
+  /* The monochrome button */
+  --color-btn-bg: var(--btn-bg);
+  --color-btn-fg: var(--btn-fg);
+  --color-btn-hover: var(--btn-hover);
+
+  /* The brand accent: the one commit action per screen, nothing else */
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-a: var(--accent-a);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-hover: var(--accent-hover);
+
+  /* Indicator colours: status and category only, never on buttons, links or surfaces.
+     `a` is the light stop, `b` the base; the bare name is the base. */
+  --color-ind-mint: var(--ind-mint-b);
+  --color-ind-mint-a: var(--ind-mint-a);
+  --color-ind-mint-b: var(--ind-mint-b);
+  --color-ind-sky: var(--ind-sky-b);
+  --color-ind-sky-a: var(--ind-sky-a);
+  --color-ind-sky-b: var(--ind-sky-b);
+  --color-ind-periwinkle: var(--ind-periwinkle-b);
+  --color-ind-periwinkle-a: var(--ind-periwinkle-a);
+  --color-ind-periwinkle-b: var(--ind-periwinkle-b);
+  --color-ind-crimson: var(--ind-crimson-b);
+  --color-ind-crimson-a: var(--ind-crimson-a);
+  --color-ind-crimson-b: var(--ind-crimson-b);
+  --color-ind-coral: var(--ind-coral-b);
+  --color-ind-coral-a: var(--ind-coral-a);
+  --color-ind-coral-b: var(--ind-coral-b);
+  --color-ind-slate: var(--ind-slate-b);
+  --color-ind-slate-a: var(--ind-slate-a);
+  --color-ind-slate-b: var(--ind-slate-b);
+
+  /* Radius: 3px on every square shape; round only for avatars, dots, pills and radios */
+  --radius: var(--r); /* bare `rounded` */
+  --radius-xs: var(--r);
+  --radius-sm: var(--r);
+  --radius-md: var(--r);
+  --radius-lg: var(--r);
+  --radius-xl: var(--r);
+  --radius-2xl: var(--r);
+  --radius-3xl: var(--r);
+  --radius-4xl: var(--r);
+  --radius-full: var(--r-round);
+
+  /* Weights 400 and 500 only */
+  --font-weight-thin: 400;
+  --font-weight-extralight: 400;
+  --font-weight-light: 400;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 500;
+  --font-weight-black: 500;
+
+  /* No shadows. A zero, transparent shadow rather than `none`, so the value stays valid
+     inside Tailwind's composed box-shadow and filter lists. */
+  --shadow: 0 0 transparent; /* bare `shadow` */
+  --shadow-2xs: 0 0 transparent;
+  --shadow-xs: 0 0 transparent;
+  --shadow-sm: 0 0 transparent;
+  --shadow-md: 0 0 transparent;
+  --shadow-lg: 0 0 transparent;
+  --shadow-xl: 0 0 transparent;
+  --shadow-2xl: 0 0 transparent;
+  --inset-shadow: inset 0 0 transparent;
+  --inset-shadow-2xs: inset 0 0 transparent;
+  --inset-shadow-xs: inset 0 0 transparent;
+  --inset-shadow-sm: inset 0 0 transparent;
+  --drop-shadow: 0 0 transparent;
+  --drop-shadow-xs: 0 0 transparent;
+  --drop-shadow-sm: 0 0 transparent;
+  --drop-shadow-md: 0 0 transparent;
+  --drop-shadow-lg: 0 0 transparent;
+  --drop-shadow-xl: 0 0 transparent;
+  --drop-shadow-2xl: 0 0 transparent;
+  --text-shadow: 0 0 transparent;
+  --text-shadow-2xs: 0 0 transparent;
+  --text-shadow-xs: 0 0 transparent;
+  --text-shadow-sm: 0 0 transparent;
+  --text-shadow-md: 0 0 transparent;
+  --text-shadow-lg: 0 0 transparent;
+}

@@ -1,3 +1,8 @@
+# Evacor design system
+@design-system/evacor/CLAUDE.md
+
+The file above is vendored from bsqagency/evacor-design-system and supersedes any older design-system copy in this repo.
+
 # CLAUDE.md
 
 Brandsquare's redesign-preview portal. Read README.md and docs/ARCHITECTURE.md first.
@@ -25,9 +30,15 @@ pnpm only; don't add a package-lock.json.
   site (and our rebuild, measured the same day). Never invent numbers.
 - **Library sample entries** (`sample: true`) render only in the admin draft view, never on
   `/web/<slug>`. Keep that filter in `visibleLibrary()`; don't publish filler to prospects.
-- **Styling:** the portal uses `ev-*` tokens (Evacor v1.3, weights ≤ 500, 3–8px radii).
-  The prospect-facing page uses `bsq-*` tokens: the careers.bsq.agency system (near-black,
-  mint `#7ae7cf` accent, glass cards, Inter Display). Don't mix them.
+- **Styling:** the whole product uses the Evacor design system (v2.15.0), vendored and read-only:
+  `src/app/evacor-tokens.css`, `src/components/suite-chrome/`, `src/components/evacor-ui/`,
+  `src/components/suite-colors/`, `design-system/evacor/`. Never edit them; change the design
+  system (`bsqagency/evacor-design-system`) and re-sync. Tailwind is v4 (CSS-first, no
+  `tailwind.config.ts`); `src/app/globals.css` imports the adapters. The admin portal draws inside
+  `SuiteShell` as an own-brand Brandsquare product (own mark, own Better Auth sign-in, no suite data,
+  no app switcher); the favicons stay Brandsquare's. The prospect page keeps its own layout and
+  sections but is drawn in the Brand theme with the same tokens and components (`src/app/web/layout.tsx`
+  forces it). No `ev-*` or `bsq-*` Tailwind palettes, no literal colours, no shadows, radius 3px.
 - **Page sections** are fixed and ordered in `src/lib/sections.ts`. A new section needs a key
   there (tracking validates against it) and a `data-section` block on the page.
 - **Copy:** no em dashes and no arrow characters in UI text or docs.

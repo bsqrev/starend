@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronsLeftRight, Maximize2 } from "lucide-react";
+import { IconButton } from "@/components/evacor-ui/button";
+import { panelClasses } from "@/components/evacor-ui/card";
+import { cn } from "@/components/evacor-ui/cn";
 import { snippetClickSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
 import RebuildPreview from "./rebuild-preview";
@@ -44,7 +47,7 @@ export default function Compare({ before, after }: Props) {
    */
   const pageUnlockedRef = useRef(false);
   const lockPageScroll = useCallback((locked: boolean) => {
-    document.documentElement.classList.toggle("bsq-scroll-lock", locked);
+    document.documentElement.classList.toggle("pv-scroll-lock", locked);
   }, []);
   const unlockPage = useCallback(() => {
     pageUnlockedRef.current = true;
@@ -251,8 +254,11 @@ export default function Compare({ before, after }: Props) {
         src={side.url}
         title={alt}
         // Don't let the iframe swallow pointer events mid-drag.
-        className={`block origin-top-left border-0 bg-white ${dragging ? "pointer-events-none" : ""}`}
+        className={cn("block origin-top-left border-0", dragging && "pointer-events-none")}
         style={{
+          // The site's own canvas: a light document on a light canvas, whatever theme this page is in.
+          colorScheme: "light",
+          backgroundColor: "Canvas",
           width: renderWidth,
           height: (viewport.height || 600) / scale,
           transform: scale < 1 ? `scale(${scale})` : undefined,
@@ -268,9 +274,8 @@ export default function Compare({ before, after }: Props) {
     <>
       <div
         ref={frameRef}
-        className={`flex flex-col overflow-hidden rounded-[8px] border border-bsq-line bg-bsq-panel shadow-[0_40px_100px_-24px_rgba(0,0,0,0.72)] ${
-          dragging ? "cursor-ew-resize select-none" : ""
-        }`}
+        data-slot="panel"
+        className={cn(panelClasses, "flex flex-col overflow-hidden p-0", dragging && "cursor-ew-resize select-none")}
       >
         {/* The stage holds both sites and the divider; the controls sit below it, so the handle never covers them. */}
         <div
@@ -287,24 +292,26 @@ export default function Compare({ before, after }: Props) {
             lockPageScroll(!pageUnlockedRef.current);
           }}
         >
-          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[4px] border border-bsq-line bg-bsq-page/85 px-2 py-1 text-[11.5px] font-medium text-bsq-heading backdrop-blur sm:left-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
+          {/* Labels float over the sites, so they are opaque (bg-raised). */}
+          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-bd-active bg-raised px-2 py-1 text-[12px] font-medium text-t1 sm:left-3 sm:top-3 sm:px-2.5">
             Your site today
           </span>
-          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-[4px] bg-bsq-accent px-2 py-1 text-[11.5px] font-semibold text-bsq-on-accent sm:right-3 sm:top-3 sm:px-2.5 sm:text-[12px]">
+          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded border border-bd-active bg-raised px-2 py-1 text-[12px] font-medium text-t1 sm:right-3 sm:top-3 sm:px-2.5">
             The rebuild
           </span>
 
           <div
             ref={viewportRef}
             // svh: the height with the phone's browser bars showing, so the frame never hides behind them.
-            className={`relative h-[72vh] min-h-[min(420px,85vh)] bg-[#161817] supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)] ${
-              scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"
-            }`}
+            className={cn(
+              "relative h-[72vh] min-h-[min(420px,85vh)] bg-raised supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)]",
+              scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden",
+            )}
           >
             <div className="relative w-full">
               <div>{renderSide(before, "Current website", beforeFrameRef)}</div>
               {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
-              <div className="split-after absolute inset-0 bg-[#161817]" style={{ ["--split" as string]: `${split}%` }}>
+              <div className="split-after absolute inset-0 bg-raised" style={{ ["--split" as string]: `${split}%` }}>
                 {renderSide(after, "Proposed redesign", afterFrameRef)}
               </div>
             </div>
@@ -319,23 +326,24 @@ export default function Compare({ before, after }: Props) {
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           >
-            <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-px bg-bsq-accent shadow-[0_0_24px_rgba(122,231,207,0.6)]" />
-            <span
-              className={`absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-bsq-accent text-bsq-on-accent ${
-                touched ? "" : "bsq-pulse"
-              }`}
-            >
-              <ChevronsLeftRight className={`h-5 w-5 ${touched ? "" : "bsq-nudge"}`} aria-hidden />
+            {/* Light core with a dark edge each side, so the line reads on a light site and on a dark one. */}
+            <div className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 border-x border-solid border-page bg-t1" />
+            {!touched && (
+              // A ring that expands and fades from the handle, until the visitor pulls it.
+              <span aria-hidden className="pv-ripple pointer-events-none absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded border border-solid border-t1" />
+            )}
+            <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded border border-solid border-t1 bg-raised text-t1">
+              <ChevronsLeftRight className={cn("size-5", !touched && "pv-nudge")} aria-hidden />
             </span>
             {!touched && (
-              <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-bsq-page/90 px-2.5 py-1 text-[12px] font-medium text-bsq-heading">
+              <span className="pointer-events-none absolute left-1/2 top-[calc(50%+36px)] -translate-x-1/2 whitespace-nowrap rounded border border-bd-active bg-raised px-2.5 py-1 text-[12px] font-medium text-t1">
                 Pull left and right to compare
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bsq-line bg-bsq-page px-3 py-2.5 text-sm text-bsq-body sm:px-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bd-rule px-3 py-2.5 text-sm text-t-body sm:px-4">
           <label htmlFor="compare" className="sr-only text-[13px] sm:not-sr-only">
             Compare
           </label>
@@ -349,12 +357,11 @@ export default function Compare({ before, after }: Props) {
               setTouched(true);
               setSplit(Number(e.target.value));
             }}
-            className="h-8 w-full cursor-pointer accent-[#7ae7cf] sm:w-auto sm:min-w-32 sm:flex-1"
+            className="h-8 w-full cursor-pointer accent-t1 pointer-coarse:h-11 sm:w-auto sm:min-w-32 sm:flex-1"
             aria-label="Reveal the redesign from left to right"
           />
           {afterUrl && (
-            <button
-              type="button"
+            <IconButton
               onClick={() => {
                 previewOpenedRef.current = true;
                 setPreviewNudge(false);
@@ -363,14 +370,11 @@ export default function Compare({ before, after }: Props) {
               }}
               aria-label="Full preview of the rebuild"
               title="Full preview of the rebuild"
-              className={`ml-auto grid h-10 w-10 place-items-center rounded-[6px] border transition-colors hover:bg-bsq-glass-hover ${
-                previewNudge
-                  ? "bsq-preview-nudge border-bsq-accent/60 text-bsq-accent hover:border-bsq-accent"
-                  : "border-bsq-line text-bsq-body hover:border-bsq-line-strong hover:text-bsq-heading"
-              }`}
+              className={cn("relative ml-auto", previewNudge && "pv-shake border-t1 text-t1")}
             >
-              <Maximize2 className="h-4 w-4" aria-hidden />
-            </button>
+              {previewNudge && <span aria-hidden className="pv-ripple pointer-events-none absolute inset-0 rounded border border-solid border-t1" />}
+              <Maximize2 className="size-4" aria-hidden />
+            </IconButton>
           )}
         </div>
       </div>

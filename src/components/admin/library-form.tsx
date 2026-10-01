@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import {
+  Controller,
   useFieldArray,
   useForm,
   type Control,
@@ -13,11 +14,11 @@ import {
   type UseFormSetValue,
 } from "react-hook-form";
 import { saveLibrary } from "@/app/admin/(portal)/library/actions";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Checkbox, Choice } from "@/components/evacor-ui/checkbox";
+import { Input } from "@/components/evacor-ui/input";
+import { Status } from "@/components/evacor-ui/status";
+import { Textarea } from "@/components/evacor-ui/textarea";
+import { SuitePanel } from "@/components/suite-chrome/suite-page";
 import {
   countSamples,
   LIBRARY_LIMITS,
@@ -25,7 +26,8 @@ import {
   PILLAR_ICONS,
   type LibraryInput,
 } from "@/lib/validation/library";
-import { FieldError, ItemActions, SaveBar, selectClass, useUnsavedChangesWarning } from "./form-bits";
+import { BusyButton } from "./busy-button";
+import { EntryBlock, Field, FieldError, FormSection, ItemActions, SaveBar, SelectField, useUnsavedChangesWarning } from "./form-bits";
 
 type ListKey = keyof typeof LIBRARY_LIMITS;
 
@@ -38,12 +40,22 @@ const PILLAR_ICON_LABELS: Record<(typeof PILLAR_ICONS)[number], string> = {
   mobile: "Mobile",
 };
 
-function SampleToggle({ name, register }: { name: FieldPath<LibraryInput>; register: UseFormRegister<LibraryInput> }) {
+const PILLAR_ICON_OPTIONS = PILLAR_ICONS.map((icon) => ({ value: icon, label: PILLAR_ICON_LABELS[icon] }));
+
+function SampleToggle({ name, control }: { name: FieldPath<LibraryInput>; control: Control<LibraryInput> }) {
   return (
-    <label className="flex items-center gap-2 text-[12.5px] text-ev-body">
-      <input type="checkbox" className="accent-ev-fg" {...register(name)} />
-      Sample <span className="text-ev-muted">(hidden on live links)</span>
-    </label>
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <Choice className="w-fit py-1.5 text-[13px]">
+          <Checkbox checked={!!field.value} onCheckedChange={(checked) => field.onChange(checked)} />
+          <span>
+            Sample <span className="text-t-meta">(hidden on live links)</span>
+          </span>
+        </Choice>
+      )}
+    />
   );
 }
 
@@ -69,37 +81,43 @@ function ListCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <CardTitle>
-            {title} <span className="text-ev-muted">· {count}</span>
-          </CardTitle>
-          <CardDescription className="max-w-xl">
-            {description} <span className="text-ev-body">Shows in: {shows}.</span>
-          </CardDescription>
-        </div>
-        <div className="flex gap-2">
+    <FormSection
+      title={title}
+      meta={`${count} ${count === 1 ? "entry" : "entries"}`}
+      description={
+        <>
+          {description} <span className="text-t-body">Shows in: {shows}.</span>
+        </>
+      }
+      action={
+        <>
           {samples > 0 && (
-            <Button type="button" variant="outline" size="sm" onClick={onMarkReal}>
+            <BusyButton type="button" variant="secondary" size="sm" onClick={onMarkReal}>
               Mark {samples} as real
-            </Button>
+            </BusyButton>
           )}
-          <Button type="button" variant="outline" size="sm" disabled={count >= limit} onClick={onAdd}>
+          <BusyButton type="button" variant="secondary" size="sm" disabled={count >= limit} onClick={onAdd}>
             <Plus /> Add
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {count === 0 ? <p className="text-[13px] text-ev-muted">Nothing here. The section is hidden until you add an entry.</p> : children}
-      </CardContent>
-    </Card>
+          </BusyButton>
+        </>
+      }
+    >
+      {count === 0 ? <p className="m-0 text-[13px] text-t-meta">Nothing here. The section is hidden until you add an entry.</p> : children}
+    </FormSection>
   );
 }
 
+/** One entry in a list. A sample entry says so; it is separated from its neighbours by a rule, not a frame. */
 function ItemBox({ sample, children }: { sample: boolean; children: React.ReactNode }) {
   return (
-    <div className={`rounded-[4px] border p-4 ${sample ? "border-dashed border-ev-warning/50 bg-[#FFFBEB]/40" : "border-ev-panel"}`}>{children}</div>
+    <EntryBlock>
+      {sample && (
+        <Status tone="coral" className="mb-3">
+          Sample
+        </Status>
+      )}
+      {children}
+    </EntryBlock>
   );
 }
 
@@ -116,12 +134,12 @@ function CaseStudyResults({
 }) {
   const results = useFieldArray({ control, name: `caseStudies.${index}.results` });
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-medium">Results</span>
-        <Button type="button" variant="ghost" size="sm" disabled={results.fields.length >= 3} onClick={() => results.append({ metric: "", label: "" })}>
+        <span className="text-[13px] font-medium text-t1">Results</span>
+        <BusyButton type="button" variant="ghost" size="sm" disabled={results.fields.length >= 3} onClick={() => results.append({ metric: "", label: "" })}>
           <Plus /> Result
-        </Button>
+        </BusyButton>
       </div>
       {results.fields.map((field, j) => (
         <div key={field.id} className="grid gap-2 sm:grid-cols-[120px_1fr_auto]">
@@ -197,12 +215,16 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
   );
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6" noValidate>
+    <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-4" noValidate>
       {sampleCount > 0 && (
-        <div className="rounded-[8px] border border-dashed border-ev-warning/50 bg-[#FFFBEB] px-5 py-3.5 text-[13.5px] text-ev-body">
-          <b className="font-medium text-ev-warning">{sampleCount} sample {sampleCount === 1 ? "entry" : "entries"}</b>, visible in
-          admin previews only. Replace each with real content and untick Sample to show it to prospects.
-        </div>
+        <SuitePanel>
+          <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14px] text-t-body">
+            <Status tone="coral">
+              {sampleCount} sample {sampleCount === 1 ? "entry" : "entries"}
+            </Status>
+            <span>Visible in admin previews only. Replace each with real content and untick Sample to show it to prospects.</span>
+          </p>
+        </SuitePanel>
       )}
 
       <ListCard
@@ -218,32 +240,21 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
         {pillars.fields.map((field, i) => (
           <ItemBox key={field.id} sample={values.pillars[i]?.sample ?? false}>
             <div className="grid gap-3 sm:grid-cols-[160px_1fr_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`pillars.${i}.icon`}>Icon</Label>
-                <select id={`pillars.${i}.icon`} className={selectClass} {...register(`pillars.${i}.icon`)}>
-                  {PILLAR_ICONS.map((icon) => (
-                    <option key={icon} value={icon}>
-                      {PILLAR_ICON_LABELS[icon]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`pillars.${i}.title`}>Title</Label>
+              <Field label="Icon" htmlFor={`pillars.${i}.icon`}>
+                <SelectField control={control} name={`pillars.${i}.icon`} id={`pillars.${i}.icon`} options={PILLAR_ICON_OPTIONS} />
+              </Field>
+              <Field label="Title" htmlFor={`pillars.${i}.title`} error={errors.pillars?.[i]?.title?.message}>
                 <Input id={`pillars.${i}.title`} aria-invalid={!!errors.pillars?.[i]?.title} {...register(`pillars.${i}.title`)} />
-                <FieldError message={errors.pillars?.[i]?.title?.message} />
-              </div>
+              </Field>
               <div className="flex items-end">
                 <ItemActions index={i} count={pillars.fields.length} noun="pillar" onMove={pillars.move} onRemove={pillars.remove} />
               </div>
             </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor={`pillars.${i}.body`}>Text</Label>
+            <Field label="Text" htmlFor={`pillars.${i}.body`} error={errors.pillars?.[i]?.body?.message} className="mt-3">
               <Textarea id={`pillars.${i}.body`} rows={2} aria-invalid={!!errors.pillars?.[i]?.body} {...register(`pillars.${i}.body`)} />
-              <FieldError message={errors.pillars?.[i]?.body?.message} />
-            </div>
+            </Field>
             <div className="mt-3">
-              <SampleToggle name={`pillars.${i}.sample`} register={register} />
+              <SampleToggle name={`pillars.${i}.sample`} control={control} />
             </div>
           </ItemBox>
         ))}
@@ -262,35 +273,27 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
         {caseStudies.fields.map((field, i) => (
           <ItemBox key={field.id} sample={values.caseStudies[i]?.sample ?? false}>
             <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`caseStudies.${i}.client`}>Client</Label>
+              <Field label="Client" htmlFor={`caseStudies.${i}.client`} error={errors.caseStudies?.[i]?.client?.message}>
                 <Input id={`caseStudies.${i}.client`} aria-invalid={!!errors.caseStudies?.[i]?.client} {...register(`caseStudies.${i}.client`)} />
-                <FieldError message={errors.caseStudies?.[i]?.client?.message} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`caseStudies.${i}.industry`}>Industry</Label>
+              </Field>
+              <Field label="Industry" htmlFor={`caseStudies.${i}.industry`} error={errors.caseStudies?.[i]?.industry?.message}>
                 <Input id={`caseStudies.${i}.industry`} {...register(`caseStudies.${i}.industry`)} />
-                <FieldError message={errors.caseStudies?.[i]?.industry?.message} />
-              </div>
+              </Field>
               <div className="flex items-end">
                 <ItemActions index={i} count={caseStudies.fields.length} noun="case study" onMove={caseStudies.move} onRemove={caseStudies.remove} />
               </div>
             </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor={`caseStudies.${i}.summary`}>Summary</Label>
+            <Field label="Summary" htmlFor={`caseStudies.${i}.summary`} error={errors.caseStudies?.[i]?.summary?.message} className="mt-3">
               <Textarea id={`caseStudies.${i}.summary`} rows={2} aria-invalid={!!errors.caseStudies?.[i]?.summary} {...register(`caseStudies.${i}.summary`)} />
-              <FieldError message={errors.caseStudies?.[i]?.summary?.message} />
-            </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor={`caseStudies.${i}.url`}>Live site (optional)</Label>
+            </Field>
+            <Field label="Live site (optional)" htmlFor={`caseStudies.${i}.url`} error={errors.caseStudies?.[i]?.url?.message} className="mt-3">
               <Input id={`caseStudies.${i}.url`} type="url" placeholder="https://" {...register(`caseStudies.${i}.url`)} />
-              <FieldError message={errors.caseStudies?.[i]?.url?.message} />
-            </div>
+            </Field>
             <div className="mt-3">
               <CaseStudyResults index={i} control={control} register={register} errors={errors.caseStudies?.[i]?.results as never} />
             </div>
             <div className="mt-3">
-              <SampleToggle name={`caseStudies.${i}.sample`} register={register} />
+              <SampleToggle name={`caseStudies.${i}.sample`} control={control} />
             </div>
           </ItemBox>
         ))}
@@ -309,27 +312,21 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
         {testimonials.fields.map((field, i) => (
           <ItemBox key={field.id} sample={values.testimonials[i]?.sample ?? false}>
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`testimonials.${i}.name`}>Name</Label>
+              <Field label="Name" htmlFor={`testimonials.${i}.name`} error={errors.testimonials?.[i]?.name?.message}>
                 <Input id={`testimonials.${i}.name`} aria-invalid={!!errors.testimonials?.[i]?.name} {...register(`testimonials.${i}.name`)} />
-                <FieldError message={errors.testimonials?.[i]?.name?.message} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`testimonials.${i}.role`}>Role and company</Label>
+              </Field>
+              <Field label="Role and company" htmlFor={`testimonials.${i}.role`} error={errors.testimonials?.[i]?.role?.message}>
                 <Input id={`testimonials.${i}.role`} {...register(`testimonials.${i}.role`)} />
-                <FieldError message={errors.testimonials?.[i]?.role?.message} />
-              </div>
+              </Field>
               <div className="flex items-end">
                 <ItemActions index={i} count={testimonials.fields.length} noun="testimonial" onMove={testimonials.move} onRemove={testimonials.remove} />
               </div>
             </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor={`testimonials.${i}.quote`}>Quote</Label>
+            <Field label="Quote" htmlFor={`testimonials.${i}.quote`} error={errors.testimonials?.[i]?.quote?.message} className="mt-3">
               <Textarea id={`testimonials.${i}.quote`} rows={3} aria-invalid={!!errors.testimonials?.[i]?.quote} {...register(`testimonials.${i}.quote`)} />
-              <FieldError message={errors.testimonials?.[i]?.quote?.message} />
-            </div>
+            </Field>
             <div className="mt-3">
-              <SampleToggle name={`testimonials.${i}.sample`} register={register} />
+              <SampleToggle name={`testimonials.${i}.sample`} control={control} />
             </div>
           </ItemBox>
         ))}
@@ -348,22 +345,18 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
         {included.fields.map((field, i) => (
           <ItemBox key={field.id} sample={values.included[i]?.sample ?? false}>
             <div className="grid gap-3 sm:grid-cols-[1fr_1.4fr_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`included.${i}.title`}>Item</Label>
+              <Field label="Item" htmlFor={`included.${i}.title`} error={errors.included?.[i]?.title?.message}>
                 <Input id={`included.${i}.title`} aria-invalid={!!errors.included?.[i]?.title} {...register(`included.${i}.title`)} />
-                <FieldError message={errors.included?.[i]?.title?.message} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`included.${i}.body`}>Detail</Label>
+              </Field>
+              <Field label="Detail" htmlFor={`included.${i}.body`} error={errors.included?.[i]?.body?.message}>
                 <Input id={`included.${i}.body`} {...register(`included.${i}.body`)} />
-                <FieldError message={errors.included?.[i]?.body?.message} />
-              </div>
+              </Field>
               <div className="flex items-end">
                 <ItemActions index={i} count={included.fields.length} noun="item" onMove={included.move} onRemove={included.remove} />
               </div>
             </div>
             <div className="mt-3">
-              <SampleToggle name={`included.${i}.sample`} register={register} />
+              <SampleToggle name={`included.${i}.sample`} control={control} />
             </div>
           </ItemBox>
         ))}
@@ -382,58 +375,47 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
         {processSteps.fields.map((field, i) => (
           <ItemBox key={field.id} sample={values.process[i]?.sample ?? false}>
             <div className="grid gap-3 sm:grid-cols-[1fr_140px_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`process.${i}.title`}>Step</Label>
+              <Field label="Step" htmlFor={`process.${i}.title`} error={errors.process?.[i]?.title?.message}>
                 <Input id={`process.${i}.title`} aria-invalid={!!errors.process?.[i]?.title} {...register(`process.${i}.title`)} />
-                <FieldError message={errors.process?.[i]?.title?.message} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`process.${i}.duration`}>When</Label>
+              </Field>
+              <Field label="When" htmlFor={`process.${i}.duration`} error={errors.process?.[i]?.duration?.message}>
                 <Input id={`process.${i}.duration`} placeholder="Week 1" {...register(`process.${i}.duration`)} />
-                <FieldError message={errors.process?.[i]?.duration?.message} />
-              </div>
+              </Field>
               <div className="flex items-end">
                 <ItemActions index={i} count={processSteps.fields.length} noun="step" onMove={processSteps.move} onRemove={processSteps.remove} />
               </div>
             </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor={`process.${i}.body`}>Detail</Label>
+            <Field label="Detail" htmlFor={`process.${i}.body`} error={errors.process?.[i]?.body?.message} className="mt-3">
               <Textarea id={`process.${i}.body`} rows={2} {...register(`process.${i}.body`)} />
-              <FieldError message={errors.process?.[i]?.body?.message} />
-            </div>
+            </Field>
             <div className="mt-3">
-              <SampleToggle name={`process.${i}.sample`} register={register} />
+              <SampleToggle name={`process.${i}.sample`} control={control} />
             </div>
           </ItemBox>
         ))}
       </ListCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Guarantee</CardTitle>
-          <CardDescription>
+      <FormSection
+        title="Guarantee"
+        description={
+          <>
             Only a promise the agency has agreed to honour. Leave the title empty to hide it.{" "}
-            <span className="text-ev-body">Shows in: What you get.</span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ItemBox sample={values.guarantee?.sample ?? false}>
-            <div className="space-y-1.5">
-              <Label htmlFor="guarantee.title">Title</Label>
-              <Input id="guarantee.title" {...register("guarantee.title")} />
-              <FieldError message={errors.guarantee?.title?.message} />
-            </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor="guarantee.body">Text</Label>
-              <Textarea id="guarantee.body" rows={2} {...register("guarantee.body")} />
-              <FieldError message={errors.guarantee?.body?.message} />
-            </div>
-            <div className="mt-3">
-              <SampleToggle name="guarantee.sample" register={register} />
-            </div>
-          </ItemBox>
-        </CardContent>
-      </Card>
+            <span className="text-t-body">Shows in: What you get.</span>
+          </>
+        }
+      >
+        <ItemBox sample={values.guarantee?.sample ?? false}>
+          <Field label="Title" htmlFor="guarantee.title" error={errors.guarantee?.title?.message}>
+            <Input id="guarantee.title" {...register("guarantee.title")} />
+          </Field>
+          <Field label="Text" htmlFor="guarantee.body" error={errors.guarantee?.body?.message} className="mt-3">
+            <Textarea id="guarantee.body" rows={2} {...register("guarantee.body")} />
+          </Field>
+          <div className="mt-3">
+            <SampleToggle name="guarantee.sample" control={control} />
+          </div>
+        </ItemBox>
+      </FormSection>
 
       <ListCard
         title="FAQ"
@@ -448,22 +430,18 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
         {faqs.fields.map((field, i) => (
           <ItemBox key={field.id} sample={values.faqs[i]?.sample ?? false}>
             <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`faqs.${i}.question`}>Question</Label>
+              <Field label="Question" htmlFor={`faqs.${i}.question`} error={errors.faqs?.[i]?.question?.message}>
                 <Input id={`faqs.${i}.question`} aria-invalid={!!errors.faqs?.[i]?.question} {...register(`faqs.${i}.question`)} />
-                <FieldError message={errors.faqs?.[i]?.question?.message} />
-              </div>
+              </Field>
               <div className="flex items-end">
                 <ItemActions index={i} count={faqs.fields.length} noun="question" onMove={faqs.move} onRemove={faqs.remove} />
               </div>
             </div>
-            <div className="mt-3 space-y-1.5">
-              <Label htmlFor={`faqs.${i}.answer`}>Answer</Label>
+            <Field label="Answer" htmlFor={`faqs.${i}.answer`} error={errors.faqs?.[i]?.answer?.message} className="mt-3">
               <Textarea id={`faqs.${i}.answer`} rows={3} aria-invalid={!!errors.faqs?.[i]?.answer} {...register(`faqs.${i}.answer`)} />
-              <FieldError message={errors.faqs?.[i]?.answer?.message} />
-            </div>
+            </Field>
             <div className="mt-3">
-              <SampleToggle name={`faqs.${i}.sample`} register={register} />
+              <SampleToggle name={`faqs.${i}.sample`} control={control} />
             </div>
           </ItemBox>
         ))}

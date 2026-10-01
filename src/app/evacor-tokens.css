@@ -1,0 +1,768 @@
+/* Evacor design system v2.15.0 - tokens
+   Brand block: the shared Evacor mark (reference/assets/evacor-mark.svg, colour --logo) + the product wordmark. Nothing else changes per product.
+   Monochrome UI + 6 indicator colours. Never write a literal hex in product code.
+   Usage: <html data-theme="brand"> | "dark" | "light" */
+
+[data-theme='light'], :root {
+  color-scheme: light;
+  --page: #F7F8F7;
+  --surface: #FFFFFF;
+  --raised: #FFFFFF;          /* opaque: dialogs, menus, popovers, drawers, toasts */
+  --subtle: #FCFDFC;
+  --muted: #F5F6F5;
+  --fill1: #F1F2F1;
+  --fill2: #F1F4F2;
+  --fill3: #F3F5F4;
+  --selected: #FBFDFC;
+  --bd-panel: #ECEEED;
+  --bd-inner: #EFF1F0;
+  --bd-input: #EAECEB;
+  --bd-chip: #E7EAE9;
+  --bd-rule: #F0F2F1;
+  --bd-dash: #EDEFEE;
+  --bd-active: #D8DAD9;
+  --t1: #111111;
+  --t-hover: #000000;
+  --t-body: #3F4644;
+  --t-nav: #5F6764;
+  --t-muted: #6B7472;
+  --t-sub: #7C837F;
+  --t3: #8A918E;
+  --t-icon: #8F9693;
+  --t-meta: #737775;
+  --t-faint: #747775;
+  --t-chev: #919593;
+  --avatar: #DDE3E0;
+  --avatar-fg: #5A625F;
+  --logo: #111111;
+  --auth-logo-fg: #F7F6F2;      /* alias, kept for apps that still use it */
+  --btn-bg: #111111;
+  --btn-fg: #FFFFFF;
+  --btn-hover: #000000;
+  --kpi-inner: #FFFFFF;
+  --kpi-inner-bd: #EAECEB;
+  --accent: #7AE7CF;
+  --accent-text: #1C8A73;      /* accent as text on light; kept for app compatibility */
+  --accent-a: #B4F2E4;
+  --accent-fg: #0B2E27;
+  --accent-hover: #5FD6BB;
+  --sel: #E4E6E5;
+  --scrim: rgba(0,0,0,.32);
+  --shadow: rgba(0,0,0,.14);     /* alias, kept for apps that still use it; the system itself never draws a shadow */
+  --rim: linear-gradient(172deg,#FFFFFF 0%,#F5F6F6 2.5%,#EAECEB 26%,#E2E4E3 100%);
+  --rim-inner: linear-gradient(174deg,#FDFDFD 0%,#F3F4F4 4%,#EDEFEE 100%);
+  --rim-hi: rgba(255,255,255,.55);
+  --rim-lift: rgba(17,17,17,.035);
+  --auth-bg: radial-gradient(ellipse 110% 70% at 10% 0%,rgba(122,231,207,.45),transparent 60%),radial-gradient(ellipse 90% 60% at 100% 35%,rgba(140,205,237,.35),transparent 62%),linear-gradient(180deg,#F4FBF8,#EAF3F0);
+  --auth-fg: #0B2E27;
+  --auth-fg2: #3F5A54;
+  --auth-fg3: #5E7771;
+  --auth-bd: #DDEBE6;
+  --auth-card: linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.6));
+  --auth-card-bd: rgba(11,46,39,.08);
+  --auth-av: #D6EFE7;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0A0A0A;
+  --surface: #141414;
+  --raised: #181818;          /* opaque: dialogs, menus, popovers, drawers, toasts */
+  --subtle: #181818;
+  --muted: #1E1E1E;
+  --fill1: #252525;
+  --fill2: #202020;
+  --fill3: #1C1C1C;
+  --selected: #1A1A1A;
+  --bd-panel: #222222;
+  --bd-inner: #202020;
+  --bd-input: #282828;
+  --bd-chip: #2B2B2B;
+  --bd-rule: #1E1E1E;
+  --bd-dash: #242424;
+  --bd-active: #383838;
+  --t1: #F4F4F4;
+  --t-hover: #FFFFFF;
+  --t-body: #C8C8C8;
+  --t-nav: #A8A8A8;
+  --t-muted: #919191;
+  --t-sub: #8C8C8C;
+  --t3: #7F7F7F;
+  --t-icon: #707070;
+  --t-meta: #7E7E7E;
+  --t-faint: #7E7E7E;
+  --t-chev: #626262;
+  --avatar: #2E2E2E;
+  --avatar-fg: #B8B8B8;
+  --logo: #F4F4F4;
+  --btn-bg: #F4F4F4;
+  --btn-fg: #111111;
+  --btn-hover: #FFFFFF;
+  --kpi-inner: #14141433;
+  --kpi-inner-bd: #20202066;
+  --accent: #7AE7CF;
+  --accent-text: #7AE7CF;
+  --accent-a: #B4F2E4;
+  --accent-fg: #0B2E27;
+  --accent-hover: #5FD6BB;
+  --sel: #2E2E2E;
+  --scrim: rgba(0,0,0,.6);
+  --shadow: rgba(0,0,0,.55);     /* alias, kept for apps that still use it; the system itself never draws a shadow */
+  --rim: linear-gradient(172deg,#B4B4B4 0%,#5E5E5E 2.5%,#333333 10%,#282828 42%,#222222 100%);
+  --rim-inner: linear-gradient(174deg,#4E4E4E 0%,#333333 4%,#272727 34%,#222222 100%);
+  --rim-hi: rgba(255,255,255,.04);
+  --rim-lift: rgba(0,0,0,.4);
+  /* sign-in screen */
+  --auth-bg: radial-gradient(ellipse 120% 70% at 15% 0%,rgba(122,231,207,.28),transparent 60%),radial-gradient(ellipse 90% 60% at 100% 30%,rgba(74,176,227,.16),transparent 60%),linear-gradient(180deg,#0B1412,#050807);
+  --auth-fg: #F7F6F2;
+  --auth-fg2: rgba(247,246,242,.7);
+  --auth-fg3: rgba(247,246,242,.6);
+  --auth-bd: transparent;
+  --auth-card: linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  --auth-card-bd: rgba(255,255,255,.12);
+  --auth-av: rgba(255,255,255,.14);
+}
+
+[data-theme='brand'] {
+  color-scheme: dark;
+  --page: #0A0C0B;
+  --surface: rgba(255,255,255,.025);   /* glass: panels ON the page only, never on anything that floats over it */
+  --raised: #131817;          /* opaque: dialogs, menus, popovers, drawers, toasts */
+  --subtle: rgba(255,255,255,.02);
+  --muted: rgba(255,255,255,.03);
+  --fill1: rgba(255,255,255,.05);
+  --fill2: rgba(255,255,255,.04);
+  --fill3: rgba(255,255,255,.035);
+  --selected: rgba(255,255,255,.06);
+  --bd-panel: rgba(255,255,255,.08);
+  --bd-inner: rgba(255,255,255,.07);
+  --bd-input: rgba(255,255,255,.1);
+  --bd-chip: rgba(255,255,255,.1);
+  --bd-rule: rgba(255,255,255,.07);
+  --bd-dash: rgba(255,255,255,.08);
+  --bd-active: rgba(255,255,255,.2);
+  --t1: #F4F4F4;
+  --t-hover: #FFFFFF;
+  --t-body: #C8C8C8;
+  --t-nav: #A8A8A8;
+  --t-muted: #919191;
+  --t-sub: #8C8C8C;
+  --t3: #7F7F7F;
+  --t-icon: #707070;
+  --t-meta: #7E7E7E;
+  --t-faint: #7E7E7E;
+  --t-chev: #626262;
+  --avatar: rgba(255,255,255,.07);
+  --avatar-fg: #B8B8B8;
+  --logo: #7AE7CF;
+  --btn-bg: #F4F4F4;
+  --btn-fg: #111111;
+  --btn-hover: #FFFFFF;
+  --kpi-inner: rgba(255,255,255,.03);
+  --kpi-inner-bd: rgba(255,255,255,.07);
+  --accent: #7AE7CF;
+  --accent-text: #7AE7CF;
+  --accent-a: #B4F2E4;
+  --accent-fg: #0B2E27;
+  --accent-hover: #5FD6BB;
+  --sel: rgba(255,255,255,.07);
+  --scrim: rgba(0,0,0,.6);
+  --shadow: rgba(0,0,0,.55);     /* alias, kept for apps that still use it; the system itself never draws a shadow */
+  --rim: linear-gradient(172deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.08) 30%,rgba(255,255,255,.05) 100%);
+  --rim-inner: linear-gradient(174deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.05) 100%);
+  --rim-hi: rgba(255,255,255,.04);
+  --rim-lift: rgba(0,0,0,0);
+  --page-pattern: radial-gradient(ellipse 900px 620px at 12% -8%,rgba(34,96,80,.38),transparent 70%),radial-gradient(ellipse 900px 620px at 88% -8%,rgba(34,96,80,.38),transparent 70%);
+  --glass: blur(14px);
+  /* sign-in screen */
+  --auth-bg: radial-gradient(ellipse 120% 70% at 15% 0%,rgba(122,231,207,.28),transparent 60%),radial-gradient(ellipse 90% 60% at 100% 30%,rgba(74,176,227,.16),transparent 60%),linear-gradient(180deg,#0B1412,#050807);
+  --auth-fg: #F7F6F2;
+  --auth-fg2: rgba(247,246,242,.7);
+  --auth-fg3: rgba(247,246,242,.6);
+  --auth-bd: transparent;
+  --auth-card: linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  --auth-card-bd: rgba(255,255,255,.12);
+  --auth-av: rgba(255,255,255,.14);
+}
+
+/* Brand mode: transparent glass surfaces over the page glow */
+[data-theme='brand'] body, [data-theme='brand'] .ev-page { background: var(--page); background-image: var(--page-pattern); background-attachment: fixed; }
+[data-theme='brand'] .ev-panel, [data-theme='brand'] .ev-card { -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); background-image: none; background-color: var(--surface); border-color: var(--bd-panel); }
+[data-theme='brand'] :is(.ev-panel, [data-slot='panel']) .ev-card { background-color: transparent; }   /* [data-slot=panel]: ui/card.tsx Panel */
+[data-theme='brand'] :where(.ev-kit, .ev-kit *).ev-rail, [data-theme='brand'] :where(.ev-kit, .ev-kit *).ev-topbar { background-image: none; background-color: var(--surface); border-color: var(--bd-panel); }
+[data-theme='brand'] :where(.ev-kit, .ev-kit *).ev-rail.ev-drawer { background-color: var(--page); }   /* opaque over the page it covers */
+[data-theme='brand'] .ev-menu, [data-theme='brand'] .ev-dialog, [data-theme='brand'] .ev-toast {
+  background: var(--raised);   /* opaque: nothing on the page shows through a popup */
+}
+
+/* Scrollbars: 5px, thumb only */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-thumb { background: var(--bd-active); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--t-icon); }
+
+/* ---- motion (identical in both modes) --------------------------------- */
+
+:root {
+  --ease: cubic-bezier(.22, 1, .36, 1);   /* the system curve , decelerating, no overshoot */
+  --spring: cubic-bezier(.34, 1.3, .64, 1); /* things that travel: drawers, sliding indicators */
+  --ease-soft: cubic-bezier(.4, 0, .2, 1); /* colour and theme crossfades only */
+  --ease-in: cubic-bezier(.4, 0, 1, 1);     /* exits only: menus, dialogs, scrims, toasts */
+  --stagger: 40ms;                          /* one delay step for lists, bars and reveals */
+  --dur-1: 160ms;  /* press, hover on small controls */
+  --dur-2: 240ms;  /* rows, chips, nav, toggles, card lift */
+  --dur-3: 380ms;  /* panel entrance, theme change, chart growth */
+}
+
+@keyframes eva-rise { from { opacity: 0; transform: translateY(8px) scale(.985); filter: blur(4px); } }
+@keyframes eva-pop { from { opacity: 0; transform: translateY(6px) scale(.96); filter: blur(6px); } }
+@keyframes eva-menu { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@keyframes eva-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes eva-toast { from { opacity: 0; transform: translate(-50%, 18px) scale(.96); } }
+/* Exits. Everything that opens also closes: keep the element mounted for --dur-1/2 with data-closing, then remove it */
+@keyframes eva-menu-out { to { opacity: 0; transform: translateY(-3px) scale(.98); } }
+@keyframes eva-pop-out  { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+@keyframes eva-fade-out { to { opacity: 0; } }
+.ev-menu[data-closing]   { animation: eva-menu-out var(--dur-1) var(--ease-in) forwards; pointer-events: none; }
+.ev-dialog[data-closing] { animation: eva-pop-out var(--dur-2) var(--ease-in) forwards; pointer-events: none; }
+.ev-scrim[data-closing]  { animation: eva-fade-out var(--dur-2) var(--ease-soft) forwards; pointer-events: none; }
+/* Theme change: one full-page crossfade. Wrap the data-theme switch in document.startViewTransition() */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-soft); mix-blend-mode: normal; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+/* Text fields show focus with their own border (as in the handbook), never a second ring around it. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit']):not([type='reset']):not([type='color']):not([type='file']):focus-visible,
+textarea:focus-visible, select:focus-visible, [contenteditable='true']:focus-visible, [contenteditable='']:focus-visible {
+  outline: none; border-color: var(--t1);
+}
+
+/* Off-canvas drawer for phone and tablet */
+.ev-drawer {                  /* bleeds 24px past the left edge so the spring's overshoot never shows the page */
+  position: fixed; inset: 0 auto 0 -24px; z-index: 45;
+  width: calc(min(320px, 86vw) + 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)) calc(42px + env(safe-area-inset-left));
+  transform: translate3d(-102%, 0, 0);
+  transition: transform var(--dur-2) var(--ease-in);          /* closes fast */
+}
+.ev-drawer { border-right: 1px solid transparent; background-image: linear-gradient(var(--raised), var(--raised)), var(--rim); background-origin: border-box; background-clip: padding-box, border-box; }
+.ev-drawer[data-open='true'] { transform: translate3d(0, 0, 0); transition: transform var(--dur-3) var(--spring); } /* opens on the spring */
+
+/* Sliding tab indicator , position from the active tab's offsetLeft/offsetWidth */
+.ev-indicator {              /* width is fixed at 100px; set transform: translate3d(x,y,0) scaleX(w/100) — never animate width */
+  position: absolute; left: 0; top: 0; width: 100px; transform-origin: 0 0; border-radius: var(--r); background: var(--fill1); pointer-events: none;
+  transition: transform var(--dur-3) var(--spring);
+}
+
+@media (max-width: 719px) { .ev-touch { min-width: 44px; min-height: 44px; } }
+html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none), (pointer: coarse) {
+  :where(.ev-kit, .ev-kit *).ev-kbd, [data-kbd] { display: none !important; }      /* no "Ctrl K" chip on touch */
+  input, textarea, select { font-size: 16px; }            /* stops the iOS zoom on focus */
+  .ev-icon-btn { position: relative; }
+  .ev-icon-btn::before { content: ''; position: absolute; inset: -6px; } /* 44px hit area around a 32px button */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---- the two composite recipes ---------------------------------------- */
+
+/* Outer panel: silver rim border + hairline inset highlight */
+.ev-panel {
+  border: 1px solid transparent;
+  border-radius: var(--r-panel);
+  background-image: linear-gradient(var(--surface), var(--surface)), var(--rim);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: inset 0 1px 0 var(--rim-hi);
+  padding: 26px 28px 28px;
+  transition: box-shadow var(--dur-2) var(--ease),
+              border-color var(--dur-2) var(--ease),
+              background-color var(--dur-3) var(--ease-soft);
+}
+
+/* Inner card: same treatment, weaker, so nesting still reads */
+.ev-card {
+  border: 1px solid transparent;
+  border-radius: var(--r-panel);
+  background-image: linear-gradient(var(--surface), var(--surface)), var(--rim-inner);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: inset 0 1px 0 var(--rim-hi);
+  padding: 20px 22px 22px;
+  transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+
+/* Cards that are clickable lift on hover; nothing else moves on hover */
+@media (hover: hover) { .ev-card--interactive:hover { transform: translateY(-2px); } }
+
+/* Every button presses in. This is the single most important motion in the system */
+.ev-press { transition: transform var(--dur-1) var(--ease); }
+.ev-press:active { transform: scale(.97); }
+
+/* Panels animate in when their content switches */
+.ev-enter { animation: eva-rise var(--dur-3) var(--ease) backwards; }   /* backwards, not both: a held transform or filter would make it the containing block of every position: fixed descendant */
+
+/* Element defaults sit in the base layer, however the app imports this file, so a Tailwind
+   utility on a link or input always beats them (unlayered, `a { color }` beat `text-t-nav`). */
+@layer base {
+html, body { margin: 0; background: var(--page); color: var(--t1);
+  font-family: 'Inter Display', 'Inter', sans-serif;
+  line-height: normal;   /* stated, not inherited: Tailwind's reset would make it 1.5 */
+  -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+a { color: var(--t1); text-decoration: none; }
+a:hover { color: var(--t-hover); }
+::selection { background: var(--sel); }
+input::placeholder { color: var(--t-faint); }
+}
+
+/* ---- radius scale (near square) --------------------------------------- */
+/* 3px   every square shape: panels, cards, buttons, inputs, chips, tiles, toggles
+   999px avatars, status dots, pills, the active nav bar, radio only */
+:root { --r-panel: 3px; --r: 3px; --r-round: 999px; }
+
+/* ---- indicator colours (status + category only, never surfaces) -------- */
+/* Each has a light stop (-a) and a base (-b). Pills: text -b, bg gradient -a@10% to -b@6%, border -b@12% */
+:root {
+  --ind-mint-a: #9AE0BD;       --ind-mint-b: #60CD96;       /* Approved */
+  --ind-sky-a: #8CCDED;        --ind-sky-b: #4AB0E3;        /* Open, Live */
+  --ind-periwinkle-a: #9696E3; --ind-periwinkle-b: #5A5AD3; /* Paid */
+  --ind-crimson-a: #D94A4F;    --ind-crimson-b: #B9272C;    /* Overdue, destructive */
+  --ind-coral-a: #F4B985;      --ind-coral-b: #EE913F;      /* Review */
+  --ind-slate-a: #B7BCC2;      --ind-slate-b: #8A9099;      /* Pending, Draft, neutral */
+}
+
+/* ---- components ------------------------------------------------------- */
+
+.ev-btn {                     /* solid, monochrome */
+  background: var(--btn-bg); color: var(--btn-fg); border: none;
+  border-radius: var(--r-panel); padding: 12px 20px; font: inherit; font-size: 15px; font-weight: 500;
+  cursor: pointer; box-shadow: none;
+  transition: transform var(--dur-1) var(--ease);
+}
+.ev-btn:active { transform: scale(.97); }
+/* Disabled: every button variant, one treatment. The accent has its own (below). */
+.ev-btn:disabled, .ev-btn[aria-disabled='true'],
+.ev-btn--secondary:disabled, .ev-btn--secondary[aria-disabled='true'],
+.ev-btn--ghost:disabled, .ev-btn--ghost[aria-disabled='true'] { opacity: .4; cursor: default; transform: none; }
+
+/* The accent button. At most one per screen, and only on the main commit action.
+   Never on links, focus rings, status, charts, surfaces or the logo. */
+.ev-btn--accent {
+  padding: 11px 19px;                         /* 1px border keeps the height of .ev-btn */
+  border: 1px solid var(--accent-hover);
+  background: linear-gradient(180deg, var(--accent-a), var(--accent)); color: var(--accent-fg);
+  transition: filter var(--dur-2) var(--ease), transform var(--dur-2) var(--spring);
+}
+@media (hover: hover) { .ev-btn--accent:hover { filter: brightness(.95); } }   /* gradients cannot animate; filter can */
+.ev-btn--accent:disabled, .ev-btn--accent[aria-disabled='true'] {
+  border-color: transparent; background: var(--muted); color: var(--t-faint); filter: none; cursor: default;
+}
+
+/* Brand block: the shared Evacor mark + the product wordmark. Only the wordmark text changes per product.
+   Mark: reference/assets/evacor-mark.svg (fill: currentColor), or <svg><use href="#ev-mark"/></svg>. */
+:where(.ev-kit, .ev-kit *).ev-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+:where(.ev-kit, .ev-kit *).ev-mark { width: 11.42px; height: 24px; color: var(--logo); flex-shrink: 0; display: block; }
+:where(.ev-kit, .ev-kit *).ev-wordmark {
+  font-size: 15px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.ev-btn--secondary {           /* 1px border, so 1px less padding keeps the height of .ev-btn */
+  padding: 11px 19px; background: var(--subtle); color: var(--t1);
+  border: 1px solid var(--bd-chip); border-radius: var(--r); box-shadow: none;
+  transition: border-color var(--dur-2) var(--ease), transform var(--dur-1) var(--ease);
+}
+@media (hover: hover) { .ev-btn--secondary:hover { border-color: var(--t1); } }
+
+.ev-btn--ghost {
+  background: transparent; color: var(--t3); border: none; border-radius: var(--r); box-shadow: none;
+  transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+@media (hover: hover) { .ev-btn--ghost:hover { background: var(--fill3); color: var(--t1); } }
+
+.ev-icon-btn {               /* 40px; .ev-icon-btn--sm is 36px (workspace card) */
+  width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  border: 1px solid var(--bd-input); border-radius: var(--r); background: var(--surface);
+  color: var(--t-nav); cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-2) var(--spring);
+}
+.ev-icon-btn--sm { width: 36px; height: 36px; }
+@media (hover: hover) { .ev-icon-btn:hover { background: var(--fill1); color: var(--t1); border-color: var(--bd-active); } }
+.ev-icon-btn:active { transform: scale(.94); transition-duration: var(--dur-1); transition-timing-function: var(--ease); }
+
+.ev-input {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--bd-input); border-radius: var(--r); padding: 12px 14px;
+  background: var(--subtle); font-size: 15px; font-weight: 400; color: var(--t1);
+  transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+.ev-input:focus-within { border-color: var(--t1); background: var(--surface); }
+.ev-input > input { flex: 1; min-width: 0; border: 0; padding: 0; outline: none; background: transparent; font: inherit; color: inherit; }   /* padding 0: the browser's 1px would make a text input 2px taller than a select */
+.ev-input > svg { color: var(--t-icon); flex-shrink: 0; }
+/* Select trigger: an input that opens an .ev-menu. The caret turns while it is open */
+:where(.ev-kit, .ev-kit *).ev-select { width: 100%; cursor: pointer; text-align: left; font-family: inherit; }
+:where(.ev-kit, .ev-kit *).ev-select[aria-expanded='true'] { border-color: var(--t1); background: var(--surface); }
+:where(.ev-kit, .ev-kit *).ev-select-caret { margin-left: auto; color: var(--t-icon); flex-shrink: 0; transition: transform var(--dur-2) var(--ease); }
+:where(.ev-kit, .ev-kit *).ev-select[aria-expanded='true'] :where(.ev-kit, .ev-kit *).ev-select-caret { transform: rotate(180deg); }
+.ev-input[disabled], .ev-input--disabled { background: var(--muted); color: var(--t-faint); }
+
+.ev-pill {                    /* neutral status */
+  display: inline-block; font-size: 13px; font-weight: 500; letter-spacing: -.01em;
+  padding: 5px 10px; border-radius: var(--r); background: var(--fill2); color: var(--t-muted);
+}
+.ev-pill--emphasis { background: var(--fill1); color: var(--t1); }
+
+.ev-badge {                   /* count badge */
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--muted); border-radius: var(--r); padding: 7px 14px;
+  font-size: 14px; font-weight: 500; color: var(--t-nav);
+}
+.ev-badge::before { content: ''; width: 7px; height: 7px; border-radius: var(--r-round); background: var(--t1); }
+
+.ev-row {                     /* list row: constant 10px inset, so only the background ever animates */
+  display: flex; align-items: center; gap: 12px; padding: 12px 10px; margin: 0 -10px; border-radius: var(--r);
+  border-bottom: 1px solid var(--fill3); cursor: pointer;
+  transition: background var(--dur-2) var(--ease);
+}
+.ev-row:last-child { border-bottom: none; }
+@media (hover: hover) { .ev-row:hover { background: var(--fill1); } }
+.ev-row[aria-selected='true'] { background: var(--fill1); border-bottom-color: transparent; }
+
+.ev-nav-item {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  z-index: 1; width: 100%; border: 0; background: transparent; text-decoration: none;
+  padding: 11px 12px 11px 14px; border-radius: var(--r); cursor: pointer;
+  color: var(--t-nav); font-size: 15px; font-weight: 400; letter-spacing: -.01em;
+  transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+.ev-nav-item::before {
+  content: ''; position: absolute; left: 4px; top: 11px; bottom: 11px; width: 3px;
+  border-radius: var(--r-round); background: var(--t1); opacity: 0; transform: scaleY(.3);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.ev-nav-item[aria-current='page'] { background: var(--fill1); color: var(--t1); font-weight: 500; }
+.ev-nav-item[aria-current='page']::before { opacity: 1; transform: scaleY(1); }
+
+.ev-switch {                  /* toggle: 42x24 track, square knob. Use <button role="switch" aria-checked> */
+  width: 42px; height: 24px; flex-shrink: 0; padding: 3px; cursor: pointer; appearance: none; -webkit-appearance: none;
+  border: none; border-radius: var(--r); background: var(--fill1);
+  display: flex; justify-content: flex-start;
+  transition: background var(--dur-2) var(--ease);
+}
+.ev-switch > * {              /* the knob travels on the spring; never re-justify it */
+  width: 18px; height: 18px; border-radius: var(--r);
+  background: var(--surface); border: 1px solid var(--bd-active);
+  transition: transform var(--dur-2) var(--spring), background var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+}
+.ev-switch[aria-checked='true'] { background: var(--t1); }
+.ev-switch[aria-checked='true'] > * { background: var(--btn-fg); border-color: transparent; transform: translateX(18px); }
+
+.ev-check {                   /* checkbox */
+  width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--bd-active); border-radius: var(--r); background: var(--surface);
+  color: var(--btn-fg); cursor: pointer;
+  transition: background var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+}
+.ev-check[aria-checked='true'] { background: var(--t1); border-color: var(--t1); }
+.ev-check > svg { transform: scale(0); transition: transform var(--dur-2) var(--spring); }   /* the tick springs in */
+.ev-check[aria-checked='true'] > svg { transform: scale(1); }
+/* A labelled checkbox, radio or switch row: the whole row is the control */
+:where(.ev-kit, .ev-kit *).ev-choice { display: flex; align-items: center; gap: 11px; padding: 9px 0; cursor: pointer; font-size: 14px; color: var(--t-body); border-radius: var(--r); }
+
+.ev-radio {                   /* the only round control besides avatars and dots */
+  width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--bd-active); border-radius: var(--r-round); background: var(--surface); cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease);
+}
+.ev-radio > * {
+  width: 8px; height: 8px; border-radius: var(--r-round); background: var(--t1);
+  transform: scale(0); transition: transform var(--dur-2) var(--spring);
+}
+.ev-radio[aria-checked='true'] { border-color: var(--t1); }
+.ev-radio[aria-checked='true'] > * { transform: scale(1); }
+
+.ev-menu {                    /* dropdown panel: anchor the parent position:relative */
+  position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 5; padding: 4px;
+  border: 1px solid var(--bd-active); border-radius: var(--r-panel); background: var(--raised);
+  box-shadow: none;
+  transform-origin: top center; animation: eva-menu var(--dur-2) var(--ease) backwards;
+}
+.ev-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: transparent;
+  text-align: left;   /* a <button> centres its text; a menu's rows read from the left */
+  border-radius: var(--r); cursor: pointer; color: var(--t-body); font-size: 14px; letter-spacing: -.01em;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.ev-menu-item:active { background: var(--fill2); }
+@media (hover: hover) { .ev-menu-item:hover { background: var(--fill1); color: var(--t1); } }
+.ev-menu-item[aria-selected='true'], .ev-menu-item[aria-checked='true'] { background: var(--fill1); color: var(--t1); font-weight: 500; }
+
+.ev-scrim {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: var(--scrim);
+  animation: eva-fade var(--dur-2) var(--ease-soft) both;
+}
+@keyframes eva-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.ev-dialog {
+  width: min(440px, 100%); padding: 26px 28px 24px;
+  border: 1px solid var(--bd-active); border-radius: var(--r-panel); background: var(--raised);
+  box-shadow: none;
+  animation: eva-pop var(--dur-3) var(--spring) backwards;
+}
+
+/* No box in a box: a panel or card inside a dialog, or a panel inside a panel, is not drawn
+   again. The outer box is the only frame; the inner one keeps its padding and layout.
+   [data-slot='panel'] is the Tailwind Panel (ui/card.tsx), which applies the same rules to itself. */
+.ev-dialog .ev-panel, .ev-dialog .ev-card, :is(.ev-panel, [data-slot='panel']) .ev-panel {
+  border-color: transparent; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+.ev-toast {
+  position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 60;
+  transform: translateX(-50%); padding: 13px 18px;
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--bd-active); border-radius: var(--r-panel); background: var(--raised);
+  box-shadow: none;
+  font-size: 14px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap;
+  animation: eva-toast var(--dur-3) var(--spring) backwards;
+}
+
+.ev-tooltip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--t1); color: var(--btn-fg);
+  border-radius: var(--r); padding: 7px 10px; font-size: 13px; font-weight: 400;
+}
+
+.ev-label { font-size: 11px; font-weight: 500; letter-spacing: .12em; color: var(--t-faint); text-transform: uppercase; }
+
+.ev-table { width: 100%; border-collapse: collapse; }
+.ev-table th {
+  text-align: left; padding: 0 14px 10px 0;
+  font-size: 11px; font-weight: 500; letter-spacing: .12em; color: var(--t-faint);
+  border-bottom: 1px solid var(--bd-panel);
+}
+.ev-table td { padding: 13px 14px 13px 0; font-size: 14px; border-bottom: 1px dashed var(--bd-dash); }
+.ev-table tr:last-child td { border-bottom: none; }
+.ev-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* ==== shell ================================================================
+   The shared app shell. Every Evacor product renders these exact classes; the
+   handbook renders them too, so the reference and the products cannot drift.
+   Only three things change per product: the wordmark text, the nav items and
+   the content. Buttons in the shell are real <button type="button"> elements. */
+
+button:where(.ev-kit, .ev-kit *).ev-tray-btn, button.ev-icon-btn, button.ev-menu-item, button:where(.ev-kit, .ev-kit *).ev-app, button:where(.ev-kit, .ev-kit *).ev-avatar-btn, button.ev-nav-item {
+  font-family: inherit; line-height: inherit; margin: 0; appearance: none; -webkit-appearance: none;
+}
+
+/* Rail: 300px, sticky, full height. Below 1200px add .ev-drawer and data-open. */
+:where(.ev-kit, .ev-kit *).ev-rail {
+  width: 300px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column; gap: 16px; padding: 22px 18px;
+  border-right: 1px solid transparent;
+  background-image: linear-gradient(var(--surface), var(--surface)), var(--rim);
+  background-origin: border-box; background-clip: padding-box, border-box;
+}
+:where(.ev-kit, .ev-kit *).ev-rail.ev-drawer { position: fixed; top: 0; bottom: 0; height: auto; }
+:where(.ev-kit, .ev-kit *).ev-rail-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; }
+:where(.ev-kit, .ev-kit *).ev-rail-scroll::-webkit-scrollbar { display: none; }
+:where(.ev-kit, .ev-kit *).ev-rail :where(.ev-kit, .ev-kit *).ev-brand { padding: 0 6px 16px; border-bottom: 1px solid var(--bd-rule); }
+
+
+/* Nav group: a card holding a Title Case label and up to seven rows */
+:where(.ev-kit, .ev-kit *).ev-nav-group { padding: 12px 10px; }
+:where(.ev-kit, .ev-kit *).ev-nav-label { font-size: 11px; font-weight: 500; color: var(--t-faint); letter-spacing: .12em; padding: 0 8px 8px; }
+:where(.ev-kit, .ev-kit *).ev-nav { position: relative; display: flex; flex-direction: column; gap: 2px; }
+:where(.ev-kit, .ev-kit *).ev-nav-count { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--t-faint); font-variant-numeric: tabular-nums; }
+/* Sliding highlight: one element travels between rows on the spring.
+   Set data-slide on :where(.ev-kit, .ev-kit *).ev-nav and transform: translateY(<row offsetTop>px) on the indicator. */
+:where(.ev-kit, .ev-kit *).ev-nav-indicator {
+  position: absolute; left: 0; right: 0; top: 0; height: 45px; border-radius: var(--r); background: var(--fill1);
+  pointer-events: none; transition: transform var(--dur-3) var(--spring);
+}
+:where(.ev-kit, .ev-kit *).ev-nav-indicator::before {
+  content: ''; position: absolute; left: 4px; top: 11px; bottom: 11px; width: 3px; border-radius: var(--r-round); background: var(--t1);
+}
+:where(.ev-kit, .ev-kit *).ev-nav[data-slide] .ev-nav-item[aria-current='page'] { background: transparent; }
+:where(.ev-kit, .ev-kit *).ev-nav[data-slide] .ev-nav-item::before { display: none; }
+
+/* Workspace card, pinned to the bottom of the rail */
+:where(.ev-kit, .ev-kit *).ev-workspace { position: relative; flex-shrink: 0; padding: 14px; }
+:where(.ev-kit, .ev-kit *).ev-workspace-row { display: flex; align-items: center; gap: 11px; cursor: pointer; border-radius: var(--r); }
+:where(.ev-kit, .ev-kit *).ev-workspace-who { flex: 1; min-width: 0; }
+:where(.ev-kit, .ev-kit *).ev-workspace-name { font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(.ev-kit, .ev-kit *).ev-workspace-role { font-size: 13px; color: var(--t-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(.ev-kit, .ev-kit *).ev-workspace-chev { color: var(--t-chev); flex-shrink: 0; transition: transform var(--dur-2) var(--spring); }
+:where(.ev-kit, .ev-kit *).ev-workspace-row[aria-expanded='true'] :where(.ev-kit, .ev-kit *).ev-workspace-chev { transform: rotate(-90deg); }
+:where(.ev-kit, .ev-kit *).ev-workspace-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bd-rule); }
+
+/* Avatars and presence */
+:where(.ev-kit, .ev-kit *).ev-avatar {
+  width: 32px; height: 32px; border-radius: var(--r-round); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--avatar); color: var(--avatar-fg); font-size: 12px; font-weight: 500;
+}
+:where(.ev-kit, .ev-kit *).ev-avatar--sm { width: 26px; height: 26px; font-size: 11px; }
+:where(.ev-kit, .ev-kit *).ev-avatar--md { width: 36px; height: 36px; font-size: 13px; }
+:where(.ev-kit, .ev-kit *).ev-avatar--lg { width: 38px; height: 38px; font-size: 14px; }
+:where(.ev-kit, .ev-kit *).ev-presence { position: relative; flex-shrink: 0; }
+:where(.ev-kit, .ev-kit *).ev-presence::after {
+  content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px;
+  border-radius: var(--r-round); background: var(--t1); border: 2px solid var(--surface);
+  box-sizing: content-box;   /* 11px dot + 2px ring = 15px, as the handbook draws it; Tailwind's reset would shrink it to 11px */
+}
+:where(.ev-kit, .ev-kit *).ev-avatar-btn {
+  padding: 0; border: 0; cursor: pointer; margin-left: 2px;
+  outline: 2px solid transparent; outline-offset: 0;
+  transition: outline-color var(--dur-1) var(--ease), transform var(--dur-2) var(--spring);
+}
+:where(.ev-kit, .ev-kit *).ev-avatar-btn[aria-expanded='true'] { outline-color: var(--bd-active); }
+:where(.ev-kit, .ev-kit *).ev-avatar-btn:active { transform: scale(.94); transition-duration: var(--dur-1); transition-timing-function: var(--ease); }
+
+/* Header: 56px, sticky, full width of main */
+:where(.ev-kit, .ev-kit *).ev-header {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 22px 0 24px; background: var(--surface);
+  border-bottom: 1px solid var(--bd-panel);
+  -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+}
+:where(.ev-kit, .ev-kit *).ev-header-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Search with the Ctrl K chip */
+:where(.ev-kit, .ev-kit *).ev-search { position: relative; flex: 0 1 300px; min-width: 180px; }
+:where(.ev-kit, .ev-kit *).ev-search-box {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 6px 0 12px;
+  border: 1px solid var(--bd-input); border-radius: var(--r); background: var(--subtle); color: var(--t-icon);
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+:where(.ev-kit, .ev-kit *).ev-search-box:focus-within { border-color: var(--t1); background: var(--surface); }
+:where(.ev-kit, .ev-kit *).ev-search-box input { flex: 1; min-width: 0; border: 0; padding: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--t1); }
+:where(.ev-kit, .ev-kit *).ev-kbd {
+  flex-shrink: 0; height: 22px; padding: 0 7px; display: flex; align-items: center;
+  border: 1px solid var(--bd-chip); border-radius: var(--r); background: var(--fill1);
+  font-size: 11px; font-weight: 500; color: var(--t-muted);
+}
+
+/* Icon tray: one bordered 40px group of 32px buttons */
+:where(.ev-kit, .ev-kit *).ev-tray {
+  position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 4px;
+  border: 1px solid var(--bd-input); border-radius: var(--r); background: var(--subtle);
+}
+:where(.ev-kit, .ev-kit *).ev-tray-btn {
+  position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r); background: transparent;
+  display: flex; align-items: center; justify-content: center; color: var(--t-nav); cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-2) var(--spring);
+}
+:where(.ev-kit, .ev-kit *).ev-tray-btn[aria-expanded='true'] { background: var(--fill1); color: var(--t1); }
+:where(.ev-kit, .ev-kit *).ev-tray-btn:active { transform: scale(.94); transition-duration: var(--dur-1); transition-timing-function: var(--ease); }
+:where(.ev-kit, .ev-kit *).ev-tray-dot { position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: var(--r-round); background: var(--t1); border: 1.5px solid var(--subtle); }
+
+/* Compact bar: replaces rail + header below 1200px */
+:where(.ev-kit, .ev-kit *).ev-topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; gap: 10px;
+  height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  border-bottom: 1px solid transparent;
+  background-image: linear-gradient(var(--surface), var(--surface)), var(--rim); background-origin: border-box; background-clip: padding-box, border-box;
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+:where(.ev-kit, .ev-kit *).ev-topbar-btn {
+  width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 0; border-radius: var(--r); background: transparent;
+  display: flex; align-items: center; justify-content: center; color: var(--t-nav); cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-2) var(--spring);
+}
+:where(.ev-kit, .ev-kit *).ev-topbar-btn:active { transform: scale(.94); transition-duration: var(--dur-1); transition-timing-function: var(--ease); }
+
+/* Menu anchored to the end of its trigger (profile, app switcher) and upward menus (workspace) */
+:where(.ev-kit, .ev-kit *).ev-menu--end { left: auto; right: -1px; top: calc(100% + 8px); z-index: 31; transform-origin: top right; }
+:where(.ev-kit, .ev-kit *).ev-menu--up { top: auto; bottom: calc(100% + 6px); z-index: 8; transform-origin: bottom center; }
+:where(.ev-kit, .ev-kit *).ev-menu-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--bd-rule); }
+:where(.ev-kit, .ev-kit *).ev-menu-name { font-size: 14px; font-weight: 500; color: var(--t1); }
+:where(.ev-kit, .ev-kit *).ev-menu-sub { font-size: 13px; color: var(--t-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(.ev-kit, .ev-kit *).ev-menu-label { font-size: 11px; font-weight: 500; color: var(--t-faint); letter-spacing: .12em; text-transform: uppercase; padding: 4px 6px 8px; }
+
+/* App switcher: every Evacor app as the shared mark + its name */
+:where(.ev-kit, .ev-kit *).ev-apps { width: 300px; padding: 8px; }
+:where(.ev-kit, .ev-kit *).ev-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+:where(.ev-kit, .ev-kit *).ev-app {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border: 0; border-radius: var(--r);
+  background: transparent; color: var(--t1); cursor: pointer;
+  transition: background var(--dur-1) var(--ease), transform var(--dur-2) var(--spring);
+}
+:where(.ev-kit, .ev-kit *).ev-app[aria-current='true'] { background: var(--fill1); }
+:where(.ev-kit, .ev-kit *).ev-app:active { transform: scale(.97); transition-duration: var(--dur-1); transition-timing-function: var(--ease); }
+:where(.ev-kit, .ev-kit *).ev-app-tile { width: 30px; height: 30px; border-radius: var(--r); background: var(--fill1); border: 1px solid var(--bd-chip); display: flex; align-items: center; justify-content: center; }
+:where(.ev-kit, .ev-kit *).ev-app-tile :where(.ev-kit, .ev-kit *).ev-mark { width: 8.56px; height: 18px; }
+:where(.ev-kit, .ev-kit *).ev-app-name { font-size: 12px; font-weight: 500; letter-spacing: -.01em; text-align: center; }
+
+/* Hero: greeting, one-line subtitle, count chip, one grouped KPI strip, at most two actions */
+:where(.ev-kit, .ev-kit *).ev-hero { padding: 20px 22px 22px; }
+:where(.ev-kit, .ev-kit *).ev-hero-head { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+:where(.ev-kit, .ev-kit *).ev-hero-text { flex: 1; min-width: min(240px, 100%); }
+:where(.ev-kit, .ev-kit *).ev-hero-title { margin: 0; font-size: clamp(19px, 5.2vw, 22px); font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }   /* margin 0: SuiteHero draws it as an <h1>, whose browser margin the handbook's <div> never had */
+:where(.ev-kit, .ev-kit *).ev-hero-sub { font-size: 13px; color: var(--t-sub); margin-top: 4px; }
+:where(.ev-kit, .ev-kit *).ev-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+:where(.ev-kit, .ev-kit *).ev-chip { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 5px 10px; border-radius: var(--r); background: var(--muted); font-size: 12px; font-weight: 500; color: var(--t-nav); }
+:where(.ev-kit, .ev-kit *).ev-chip::before { content: ''; width: 6px; height: 6px; border-radius: var(--r-round); background: var(--t1); }
+:where(.ev-kit, .ev-kit *).ev-hero { container-type: inline-size; }
+:where(.ev-kit, .ev-kit *).ev-kpis {                    /* every KPI shares one row; two per row when the hero is narrow. Never an orphan tile */
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 20px; row-gap: 4px; margin-top: 18px; padding: 6px;
+  border: 1px solid var(--bd-rule); border-radius: var(--r);   /* one outlined strip on its panel, no fill; the KPIs sit inside it, and its left edge lines up with the hero title */
+}
+@container (max-width: 560px) { :where(.ev-kit, .ev-kit *).ev-kpis { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+:where(.ev-kit, .ev-kit *).ev-kpi { display: block; padding: 12px; border-radius: var(--r); color: inherit; text-decoration: none; transition: background var(--dur-1) var(--ease); }   /* the hover fill stays inside the outlined strip (never outside the hero's content edge) and the 12px padding on every side keeps the text off its edge. column-gap (20px) keeps one KPI's fill from touching the next KPI's text */
+:where(.ev-kit, .ev-kit *).ev-kpi-label { font-size: 12px; font-weight: 500; color: var(--t-body); }
+:where(.ev-kit, .ev-kit *).ev-kpi-value { margin-top: 10px; font-size: clamp(22px, 6vw, 26px); font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--t1); }
+:where(.ev-kit, .ev-kit *).ev-kpi-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; font-size: 12px; color: var(--t-meta); }
+:where(.ev-kit, .ev-kit *).ev-kpi-trend { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; color: var(--t-body); }
+:where(.ev-kit, .ev-kit *).ev-kpi-trend--good { color: var(--ind-mint-b); }   /* status meaning only, never decoration */
+:where(.ev-kit, .ev-kit *).ev-kpi-trend--bad { color: var(--ind-crimson-b); }
+.ev-btn--sm { padding: 0 14px; height: 34px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.ev-btn--sm.ev-btn--accent, .ev-btn--sm.ev-btn--secondary { padding: 0 13px; }
+/* Buttons rendered as links keep their own colours (the global a:hover must not repaint them) */
+a.ev-btn { text-decoration: none; }
+a.ev-btn, a.ev-btn:hover { color: var(--btn-fg); }
+a.ev-btn--accent, a.ev-btn--accent:hover { color: var(--accent-fg); }
+a.ev-btn--secondary, a.ev-btn--secondary:hover { color: var(--t1); }
+
+/* Status: the glass pill. Pick the colour with a modifier; the recipe does the rest */
+:where(.ev-kit, .ev-kit *).ev-status {
+  --ind-a: var(--ind-slate-a); --ind-b: var(--ind-slate-b);
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: var(--r-round);
+  font-size: 11px; font-weight: 500; letter-spacing: .01em; white-space: nowrap; color: var(--ind-b);
+  border: 1px solid color-mix(in srgb, var(--ind-b) 12%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ind-a) 10%, transparent), color-mix(in srgb, var(--ind-b) 6%, transparent));
+}
+:where(.ev-kit, .ev-kit *).ev-status--mint { --ind-a: var(--ind-mint-a); --ind-b: var(--ind-mint-b); }
+:where(.ev-kit, .ev-kit *).ev-status--sky { --ind-a: var(--ind-sky-a); --ind-b: var(--ind-sky-b); }
+:where(.ev-kit, .ev-kit *).ev-status--periwinkle { --ind-a: var(--ind-periwinkle-a); --ind-b: var(--ind-periwinkle-b); }
+:where(.ev-kit, .ev-kit *).ev-status--crimson { --ind-a: var(--ind-crimson-a); --ind-b: var(--ind-crimson-b); }
+:where(.ev-kit, .ev-kit *).ev-status--coral { --ind-a: var(--ind-coral-a); --ind-b: var(--ind-coral-b); }
+
+/* Loading: a quiet shimmer on --fill1, never a spinner in content */
+:where(.ev-kit, .ev-kit *).ev-skeleton { position: relative; overflow: hidden; border-radius: var(--r); background: var(--fill1); }
+:where(.ev-kit, .ev-kit *).ev-skeleton::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--fill3), transparent);
+  animation: eva-shimmer calc(var(--dur-3) * 4) var(--ease-soft) infinite;
+}
+@keyframes eva-shimmer { to { transform: translateX(100%); } }
+
+/* Hover lives only where a pointer can hover, so a tap never leaves it stuck on touch screens */
+@media (hover: hover) {
+  .ev-nav-item:not([aria-current='page']):hover { background: var(--fill2); color: var(--t1); }
+  :where(.ev-kit, .ev-kit *).ev-workspace-row:hover :where(.ev-kit, .ev-kit *).ev-workspace-chev { color: var(--t1); }
+  :where(.ev-kit, .ev-kit *).ev-avatar-btn:hover { outline-color: var(--bd-active); }
+  :where(.ev-kit, .ev-kit *).ev-search-box:hover:not(:focus-within) { border-color: var(--bd-active); }
+  :where(.ev-kit, .ev-kit *).ev-tray-btn:hover, :where(.ev-kit, .ev-kit *).ev-topbar-btn:hover { background: var(--fill1); color: var(--t1); }
+  :where(.ev-kit, .ev-kit *).ev-app:hover { background: var(--fill1); }
+  a:where(.ev-kit, .ev-kit *).ev-kpi:hover { background: var(--fill1); }
+}

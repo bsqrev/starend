@@ -2,7 +2,10 @@
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth-guard";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { requireAdmin, requireSession } from "@/lib/auth-guard";
 import { checkEmbed, checkSnippet } from "@/lib/embed-check.server";
 import { prisma } from "@/lib/prisma";
 import { fieldErrorsFrom, previewInputSchema, type PreviewInput } from "@/lib/validation/preview";
@@ -156,4 +159,11 @@ export async function deletePreview(id: string): Promise<ActionResult> {
   revalidatePath("/admin");
   revalidatePath("/admin/leads");
   return { ok: true, id };
+}
+
+/** The shell's Sign out. Open to any signed-in user, including one still on a temporary password. */
+export async function signOutAction() {
+  await requireSession();
+  await auth.api.signOut({ headers: await headers() });
+  redirect("/admin/login");
 }

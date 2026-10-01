@@ -1,0 +1,182 @@
+/**
+ * suite-colors v3 · vendored from bsqagency/evacor-design-system (colors/).
+ * Do not edit this copy: change the design system and release; the sync updates every app.
+ *
+ * Load order: evacor-tokens.css -> suite-chrome.css -> suite-colors.css -> the app's own CSS.
+ * Every colour here comes from evacor-tokens.css (Design System v2): this file
+ * only names and composes the tokens, it defines no colour of its own.
+ *
+ *   1. The accent: ONE seafoam accent for the whole Suite, on ONE action per screen (.ev-btn--accent).
+ *   2. Indicators: the nine workspace slots, each fixed to one of the design system's six colours.
+ *   3. Status treatments: .ev-tag (the glass pill) and its documented variants, .ev-dot, .ev-stripe
+ *      (for hand-written markup; indicator-ui.tsx draws them with Tailwind).
+ *   4. Brand theme overlays: opaque glass for menus, dialogs and toasts.
+ */
+
+/* ---- 1. The accent ------------------------------------------------------ */
+
+:root {
+  --accent-top: var(--accent-a);
+  --accent-bottom: var(--accent);
+  --accent-grad: linear-gradient(180deg, var(--accent-a) 0%, var(--accent) 100%);
+
+  /* v2 named a colour per product. They are all the one accent now, so product
+     code that still reaches for one by name draws seafoam, never a retired colour. */
+  --accent-evacor: var(--accent); --accent-evacor-top: var(--accent-a); --accent-evacor-bottom: var(--accent); --accent-grad-evacor: var(--accent-grad);
+  --accent-evapad: var(--accent); --accent-evapad-top: var(--accent-a); --accent-evapad-bottom: var(--accent); --accent-grad-evapad: var(--accent-grad);
+  --accent-evatok: var(--accent); --accent-evatok-top: var(--accent-a); --accent-evatok-bottom: var(--accent); --accent-grad-evatok: var(--accent-grad);
+  --accent-evasel: var(--accent); --accent-evasel-top: var(--accent-a); --accent-evasel-bottom: var(--accent); --accent-grad-evasel: var(--accent-grad);
+  --accent-evacal: var(--accent); --accent-evacal-top: var(--accent-a); --accent-evacal-bottom: var(--accent); --accent-grad-evacal: var(--accent-grad);
+  --accent-evaple: var(--accent); --accent-evaple-top: var(--accent-a); --accent-evaple-bottom: var(--accent); --accent-grad-evaple: var(--accent-grad);
+  --accent-evalog: var(--accent); --accent-evalog-top: var(--accent-a); --accent-evalog-bottom: var(--accent); --accent-grad-evalog: var(--accent-grad);
+  --accent-evabil: var(--accent); --accent-evabil-top: var(--accent-a); --accent-evabil-bottom: var(--accent); --accent-grad-evabil: var(--accent-grad);
+  --accent-evacas: var(--accent); --accent-evacas-top: var(--accent-a); --accent-evacas-bottom: var(--accent); --accent-grad-evacas: var(--accent-grad);
+}
+
+/*
+ * `<html data-product="...">` and `data-accent="..."` are still accepted (product
+ * code sets them) and deliberately change nothing: there is one accent. A plain
+ * .ev-btn stays monochrome (--btn-bg / --btn-fg) everywhere.
+ *
+ * The ONE accent action per screen: <button class="ev-btn ev-btn--accent">. The
+ * selectors are strong on purpose, so an app's own `.ev-btn:hover:not(...)` rule
+ * cannot repaint it in ink.
+ */
+.ev-btn.ev-btn--accent,
+a.ev-btn.ev-btn--accent {
+  background: var(--accent-grad);
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border: 1px solid var(--accent-hover);
+  box-shadow: none;
+}
+.ev-btn.ev-btn--accent:hover:not(.ev-btn--secondary):not(.ev-btn--ghost):not(.ev-btn--fill):not([disabled]),
+a.ev-btn.ev-btn--accent:hover {
+  background: var(--accent-hover);
+  color: var(--accent-fg);
+}
+.ev-btn.ev-btn--accent[disabled] {
+  background: var(--muted); color: var(--t-faint); border-color: var(--bd-inner); cursor: default;
+}
+/* Text in the accent colour (a link that IS the screen's one accent element, a selected mark). */
+.ev-accent-text { color: var(--accent-text); }
+
+/* ---- 2. Indicators ------------------------------------------------------
+ * Nine slots on the design system's six colours (color-system.ts INDICATOR_DEFAULTS).
+ * Fixed: a workspace's colour overrides are ignored, only its labels apply. The
+ * selector is doubled so nothing an older provider writes on :root can win. */
+
+:root:root {
+  --indicator-1-top: var(--ind-mint-a);       --indicator-1: var(--ind-mint-b);        /* Mint        Done / Completed */
+  --indicator-2-top: var(--ind-sky-a);        --indicator-2: var(--ind-sky-b);         /* Sky Blue    Info / Note */
+  --indicator-3-top: var(--ind-periwinkle-a); --indicator-3: var(--ind-periwinkle-b);  /* Periwinkle  In progress */
+  --indicator-4-top: var(--ind-periwinkle-a); --indicator-4: var(--ind-periwinkle-b);  /* Periwinkle  Feature / New (was Orchid Pink) */
+  --indicator-5-top: var(--ind-slate-a);      --indicator-5: var(--ind-slate-b);       /* Slate       Low priority (was Rose) */
+  --indicator-6-top: var(--ind-crimson-a);    --indicator-6: var(--ind-crimson-b);     /* Crimson     Blocked / Critical */
+  --indicator-7-top: var(--ind-slate-a);      --indicator-7: var(--ind-slate-b);       /* Slate       Backlog / Draft (was Clay) */
+  --indicator-8-top: var(--ind-coral-a);      --indicator-8: var(--ind-coral-b);       /* Coral       Urgent / High priority */
+  --indicator-9-top: var(--ind-coral-a);      --indicator-9: var(--ind-coral-b);       /* Coral       Pending / Review (was Marigold) */
+
+  --indicator-grad-1: linear-gradient(180deg, var(--indicator-1-top) 0%, var(--indicator-1) 100%);
+  --indicator-grad-2: linear-gradient(180deg, var(--indicator-2-top) 0%, var(--indicator-2) 100%);
+  --indicator-grad-3: linear-gradient(180deg, var(--indicator-3-top) 0%, var(--indicator-3) 100%);
+  --indicator-grad-4: linear-gradient(180deg, var(--indicator-4-top) 0%, var(--indicator-4) 100%);
+  --indicator-grad-5: linear-gradient(180deg, var(--indicator-5-top) 0%, var(--indicator-5) 100%);
+  --indicator-grad-6: linear-gradient(180deg, var(--indicator-6-top) 0%, var(--indicator-6) 100%);
+  --indicator-grad-7: linear-gradient(180deg, var(--indicator-7-top) 0%, var(--indicator-7) 100%);
+  --indicator-grad-8: linear-gradient(180deg, var(--indicator-8-top) 0%, var(--indicator-8) 100%);
+  --indicator-grad-9: linear-gradient(180deg, var(--indicator-9-top) 0%, var(--indicator-9) 100%);
+}
+
+[data-indicator='1'] { --indicator: var(--indicator-1); --indicator-top: var(--indicator-1-top); --indicator-grad: var(--indicator-grad-1); }
+[data-indicator='2'] { --indicator: var(--indicator-2); --indicator-top: var(--indicator-2-top); --indicator-grad: var(--indicator-grad-2); }
+[data-indicator='3'] { --indicator: var(--indicator-3); --indicator-top: var(--indicator-3-top); --indicator-grad: var(--indicator-grad-3); }
+[data-indicator='4'] { --indicator: var(--indicator-4); --indicator-top: var(--indicator-4-top); --indicator-grad: var(--indicator-grad-4); }
+[data-indicator='5'] { --indicator: var(--indicator-5); --indicator-top: var(--indicator-5-top); --indicator-grad: var(--indicator-grad-5); }
+[data-indicator='6'] { --indicator: var(--indicator-6); --indicator-top: var(--indicator-6-top); --indicator-grad: var(--indicator-grad-6); }
+[data-indicator='7'] { --indicator: var(--indicator-7); --indicator-top: var(--indicator-7-top); --indicator-grad: var(--indicator-grad-7); }
+[data-indicator='8'] { --indicator: var(--indicator-8); --indicator-top: var(--indicator-8-top); --indicator-grad: var(--indicator-grad-8); }
+[data-indicator='9'] { --indicator: var(--indicator-9); --indicator-top: var(--indicator-9-top); --indicator-grad: var(--indicator-grad-9); }
+
+/* The six by name, for status that is not a workspace slot: <span class="ev-tag" data-status="mint">Approved</span>.
+   The design system's status table: Open/Live sky, Approved mint, Paid periwinkle, Review coral, Overdue crimson, Pending/Draft slate. */
+[data-status='mint']       { --indicator: var(--ind-mint-b);       --indicator-top: var(--ind-mint-a); }
+[data-status='sky']        { --indicator: var(--ind-sky-b);        --indicator-top: var(--ind-sky-a); }
+[data-status='periwinkle'] { --indicator: var(--ind-periwinkle-b); --indicator-top: var(--ind-periwinkle-a); }
+[data-status='crimson']    { --indicator: var(--ind-crimson-b);    --indicator-top: var(--ind-crimson-a); }
+[data-status='coral']      { --indicator: var(--ind-coral-b);      --indicator-top: var(--ind-coral-a); }
+[data-status='slate']      { --indicator: var(--ind-slate-b);      --indicator-top: var(--ind-slate-a); }
+[data-status] { --indicator-grad: linear-gradient(180deg, var(--indicator-top) 0%, var(--indicator) 100%); }
+
+/* ---- 3. Status treatments ----------------------------------------------
+ * indicator-ui.tsx (IndicatorTag, IndicatorDot, IndicatorPicker, stripeClasses) draws these
+ * with Tailwind now. The classes below stay for markup that writes them by hand
+ * (<span class="ev-tag" data-status="slate">, class="ev-card ev-stripe"); they go with
+ * the other .ev-* recipes at the end of the Tailwind move.
+ *
+ * Default: the design system's glass pill. Text = the base colour, background =
+ * a gradient of the light stop at 10% to the base at 6%, border = the base at 12%.
+ * Radius 3px, weight 500. An element with no indicator is drawn in Slate. The
+ * words are the meaning; the colour only helps you find it. */
+
+.ev-tag {
+  --_ind: var(--indicator, var(--ind-slate-b));
+  --_ind-top: var(--indicator-top, var(--ind-slate-a));
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box;
+  height: 22px; padding: 0 8px; border-radius: var(--r, 3px);
+  font-size: 12px; font-weight: 500; letter-spacing: -.01em; line-height: 1; white-space: nowrap;
+  color: var(--_ind);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--_ind-top) 10%, transparent), color-mix(in srgb, var(--_ind) 6%, transparent));
+  border: 1px solid color-mix(in srgb, var(--_ind) 12%, transparent);
+  box-shadow: none;
+}
+.ev-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Outline: base colour ring, no fill. */
+.ev-tag.ev-tag--outline { background: transparent; border-color: color-mix(in srgb, var(--_ind) 45%, transparent); }
+/* Dot in pill: a neutral pill with a 6px dot in the colour. */
+.ev-tag.ev-tag--dot { background: var(--fill1); border-color: transparent; color: var(--t-body); padding-left: 7px; }
+.ev-tag.ev-tag--dot::before,
+.ev-tag.ev-tag--label::before { content: ''; width: 6px; height: 6px; border-radius: var(--r-round, 999px); background: var(--_ind); flex-shrink: 0; }
+/* Dot + label: no pill at all. */
+.ev-tag.ev-tag--label { background: none; border: none; padding: 0; color: var(--t-body); }
+/* Left bar: a 2px bar in the colour on a neutral fill. */
+.ev-tag.ev-tag--bar { background: var(--fill1); border: none; border-left: 2px solid var(--_ind); border-radius: 0 var(--r, 3px) var(--r, 3px) 0; color: var(--t-body); }
+/* Tint: a flat 12% fill. */
+.ev-tag.ev-tag--tint { background: color-mix(in srgb, var(--_ind) 12%, transparent); border-color: transparent; }
+
+/* The dot alone: a dropdown option, a dense cell. Ink when it carries no indicator. */
+.ev-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: var(--r-round, 999px); flex-shrink: 0;
+  background: var(--indicator, var(--t1));
+}
+
+/* A coloured left edge for a card or a row. A child, not an inset shadow. */
+.ev-stripe { position: relative; }
+.ev-stripe::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; pointer-events: none;
+  border-start-start-radius: inherit; border-end-start-radius: inherit;
+  background: var(--indicator, transparent);
+}
+
+/* ---- 4. Brand theme overlays -------------------------------------------
+ * Brand surfaces are transparent glass, which suits panels over the page glow but
+ * leaves anything floating ABOVE other content unreadable. Menus, dialogs, toasts
+ * and the off-canvas rail take an opaque glass instead (the design system handbook's
+ * own treatment). --overlay is that surface in every theme. */
+
+:root { --overlay: var(--surface); --overlay-bd: var(--bd-active); }
+[data-theme='brand'] {
+  --overlay: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015)), rgba(12,17,16,.97);
+  --overlay-bd: rgba(255,255,255,.12);
+}
+/* Page overlays only: the shared shell (.ev-kit) keeps tokens.css's own brand overlay,
+   so its menus look the same in every app. */
+[data-theme='brand'] .ev-menu:not(.ev-kit *),
+[data-theme='brand'] .ev-dialog:not(.ev-kit *),
+[data-theme='brand'] .ev-toast:not(.ev-kit *) {
+  background: var(--overlay);
+  border-color: var(--overlay-bd);
+  -webkit-backdrop-filter: blur(40px) saturate(1.5);
+  backdrop-filter: blur(40px) saturate(1.5);
+}

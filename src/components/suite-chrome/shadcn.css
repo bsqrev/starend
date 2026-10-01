@@ -1,0 +1,107 @@
+/**
+ * Evacor shell · shadcn/ui adapter · vendored from bsqagency/evacor-design-system (shell/).
+ * Do not edit this copy: change the design system and release; the sync updates every app.
+ *
+ * Points shadcn/ui's variables at the design tokens, so its components draw the system
+ * in all three themes. Replace the `:root { ... }` / `.dark { ... }` colour blocks and
+ * the `@theme inline` block that `shadcn init` wrote into the app's CSS with this file,
+ * imported after tailwind.css (see the order there).
+ *
+ *   background / foreground    page / t1
+ *   card, popover              surface (glass in Brand) / raised (opaque: menus, dialogs, popovers)
+ *   primary                    the monochrome button (btn-bg / btn-fg), NOT the accent:
+ *                              the accent is only the one commit action (.ev-btn--accent)
+ *   secondary                  the secondary button's subtle ground
+ *   muted                      the design system's own --muted; muted-foreground is t-meta
+ *   accent (hover fill)        fill1 / t1
+ *   destructive                crimson, for destructive TEXT and indicators; a destructive
+ *                              action is still a monochrome button (no indicator colours on buttons)
+ *   border / input / ring      bd-panel / bd-input / t1
+ *   radius                     3px
+ *   chart-1..5                 the indicator colours
+ *   sidebar-*                  rail surface and nav colours (apps use SuiteShell's rail itself)
+ *
+ * Two shadcn names are also design tokens, so they are mapped for Tailwind only and never
+ * redefined: `--accent` stays the brand seafoam (redefining it would repaint every
+ * .ev-btn--accent), and `--muted` already is the muted surface. So `bg-accent` is shadcn's
+ * hover fill wherever this file is imported, while a raw var(--accent) is still the seafoam.
+ *
+ * shadcn's generated components still carry shadow-xs, rounded-md, focus-visible:ring-[3px]
+ * and the like. tailwind.css draws those as 3px and no shadow, but app-lint flags them in
+ * app code: take them out of components/ui when you add a component.
+ */
+
+/* `dark:` follows the theme on <html>: the shell puts `dark` there for Brand and Dark. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Declared on every theme boundary, so a nested [data-theme] resolves its own tokens. */
+:root,
+[data-theme] {
+  --background: var(--page);
+  --foreground: var(--t1);
+  --card: var(--surface);
+  --card-foreground: var(--t1);
+  --popover: var(--raised);
+  --popover-foreground: var(--t1);
+  --primary: var(--btn-bg);
+  --primary-foreground: var(--btn-fg);
+  --secondary: var(--subtle);
+  --secondary-foreground: var(--t1);
+  --muted-foreground: var(--t-meta);
+  --accent-foreground: var(--t1);
+  --destructive: var(--ind-crimson-b);
+  --destructive-foreground: var(--t1);
+  --border: var(--bd-panel);
+  --input: var(--bd-input);
+  --ring: var(--t1);
+  --radius: var(--r);
+  --chart-1: var(--ind-mint-b);
+  --chart-2: var(--ind-sky-b);
+  --chart-3: var(--ind-periwinkle-b);
+  --chart-4: var(--ind-coral-b);
+  --chart-5: var(--ind-slate-b);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--t-nav);
+  --sidebar-primary: var(--btn-bg);
+  --sidebar-primary-foreground: var(--btn-fg);
+  --sidebar-accent: var(--fill1);
+  --sidebar-accent-foreground: var(--t1);
+  --sidebar-border: var(--bd-panel);
+  --sidebar-ring: var(--t1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  /* shadcn's accent is its hover fill: mapped here, never as a --accent variable. */
+  --color-accent: var(--fill1);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}

@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { recheckEmbeds } from "@/app/admin/actions";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Status } from "@/components/evacor-ui/status";
+import { SuitePanel } from "@/components/suite-chrome/suite-page";
+import { BusyButton } from "./busy-button";
 
 type Side = {
   label: string;
@@ -20,57 +21,57 @@ export default function EmbedStatus({ id, sides, checkedAt }: { id: string; side
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Embedding</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <ul className="space-y-3 text-[13px]">
-          {sides.map((side) => (
-            <li key={side.label}>
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-medium">{side.label}</span>
-                <span className={side.frameable === false && !side.usingScreenshot ? "text-ev-danger" : "text-ev-muted"}>
-                  {side.frameable === null ? "Not checked" : side.frameable ? "Can be embedded" : "Blocked"}
-                </span>
-              </div>
-              {side.frameable === false && (
-                <p className="mt-1 text-[12.5px] text-ev-muted">
-                  {side.note}
-                  {side.usingScreenshot
-                    ? ". The left side uses a screenshot, so this is fine."
-                    : side.label === "Our rebuild"
-                      ? ". Remove that header from the rebuild project."
-                      : ". Switch the left side to a screenshot."}
-                </p>
+    <SuitePanel title="Embedding">
+      <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[13px]">
+        {sides.map((side) => (
+          <li key={side.label}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-medium text-t1">{side.label}</span>
+              {side.frameable === null ? (
+                <Status>Not checked</Status>
+              ) : side.frameable ? (
+                <Status tone="mint">Can be embedded</Status>
+              ) : (
+                // Blocked is only a problem when nothing stands in for it (no screenshot on their side).
+                <Status tone={side.usingScreenshot ? "slate" : "crimson"}>Blocked</Status>
               )}
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center justify-between gap-3 border-t border-ev-panel pt-3">
-          <span className="text-[12.5px] text-ev-muted">Checked {checkedAt}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            loading={pending}
-            onClick={() => {
-              setError(null);
-              startTransition(async () => {
-                const result = await recheckEmbeds(id);
-                if (!result.ok) setError(result.error);
-                else router.refresh();
-              });
-            }}
-          >
-            Re-check
-          </Button>
-        </div>
-        {error && (
-          <p role="alert" className="text-[13px] text-ev-danger">
-            {error}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+            </div>
+            {side.frameable === false && (
+              <p className="m-0 mt-1 text-[13px] text-t-meta">
+                {side.note}
+                {side.usingScreenshot
+                  ? ". The left side uses a screenshot, so this is fine."
+                  : side.label === "Our rebuild"
+                    ? ". Remove that header from the rebuild project."
+                    : ". Switch the left side to a screenshot."}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-solid border-bd-rule pt-4">
+        <span className="text-[13px] text-t-meta">Checked {checkedAt}</span>
+        <BusyButton
+          variant="secondary"
+          size="sm"
+          loading={pending}
+          onClick={() => {
+            setError(null);
+            startTransition(async () => {
+              const result = await recheckEmbeds(id);
+              if (!result.ok) setError(result.error);
+              else router.refresh();
+            });
+          }}
+        >
+          Re-check
+        </BusyButton>
+      </div>
+      {error && (
+        <p role="alert" className="m-0 mt-3 text-[13px] font-medium text-ind-crimson-b">
+          {error}
+        </p>
+      )}
+    </SuitePanel>
   );
 }

@@ -1,0 +1,113 @@
+/**
+ * Evacor shell · Sonner adapter · vendored from bsqagency/evacor-design-system (shell/).
+ * Do not edit this copy: change the design system and release; the sync updates every app.
+ *
+ * Draws Sonner's toasts like .ev-toast: opaque --raised, a 1px --bd-active border, 3px,
+ * no shadow, 14px/500 text, in all three themes. Every toast type is monochrome, even
+ * with `richColors`; only the type's icon takes its indicator colour (success mint,
+ * info sky, warning coral, error crimson). Focus is the one 2px outline from tokens.css.
+ *
+ *   @import "../components/suite-chrome/sonner.css";   (after tokens.css)
+ *   <Toaster position="bottom-center" />               (where .ev-toast sits)
+ *
+ * Sonner injects its own stylesheet at runtime, after the app's, so every rule here is
+ * one step more specific (the leading :root) than the Sonner rule it replaces.
+ */
+
+:root [data-sonner-toaster][data-sonner-theme] {
+  font-family: inherit;
+  --border-radius: var(--r);
+  --normal-bg: var(--raised);
+  --normal-bg-hover: var(--raised);
+  --normal-border: var(--bd-active);
+  --normal-border-hover: var(--bd-active);
+  --normal-text: var(--t1);
+  --success-bg: var(--raised);
+  --success-border: var(--bd-active);
+  --success-text: var(--t1);
+  --info-bg: var(--raised);
+  --info-border: var(--bd-active);
+  --info-text: var(--t1);
+  --warning-bg: var(--raised);
+  --warning-border: var(--bd-active);
+  --warning-text: var(--t1);
+  --error-bg: var(--raised);
+  --error-border: var(--bd-active);
+  --error-text: var(--t1);
+}
+
+/* The inverted toast is the same toast: there is one toast look. */
+:root [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-invert='true'] {
+  --normal-bg: var(--raised);
+  --normal-border: var(--bd-active);
+  --normal-text: var(--t1);
+}
+
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  padding: 13px 18px;
+  gap: 10px;
+  border-radius: var(--r);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+:root [data-sonner-toaster] [data-sonner-toast]:focus-visible,
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:focus-visible,
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button]:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--t1);
+  outline-offset: 2px;
+}
+
+:root [data-sonner-toaster] [data-sonner-toast] [data-title] {
+  font-weight: 500;
+}
+
+:root [data-sonner-toaster][data-sonner-theme] [data-sonner-toast] [data-description] {
+  color: var(--t-meta);
+  font-weight: 400;
+}
+
+/* Action and cancel: the monochrome button and its quiet partner. */
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
+  border-radius: var(--r);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 500;
+}
+
+:root [data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled='true'] [data-cancel] {
+  background: var(--fill1);
+  color: var(--t1);
+}
+
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button],
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button]:hover {
+  background: var(--raised);
+  border-color: var(--bd-active);
+  color: var(--t-icon);
+}
+
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button]:hover {
+  color: var(--t1);
+}
+
+/* Status is the icon's colour, never the toast's. */
+:root [data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] {
+  color: var(--ind-mint-b);
+}
+:root [data-sonner-toaster] [data-sonner-toast][data-type='info'] [data-icon] {
+  color: var(--ind-sky-b);
+}
+:root [data-sonner-toaster] [data-sonner-toast][data-type='warning'] [data-icon] {
+  color: var(--ind-coral-b);
+}
+:root [data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] {
+  color: var(--ind-crimson-b);
+}
+
+:root [data-sonner-toaster] .sonner-loading-bar {
+  background: var(--t-meta);
+}

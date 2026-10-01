@@ -1,0 +1,64 @@
+/* Evacor shell · vendored from bsqagency/evacor-design-system (shell/).
+   Do not edit this copy: change the design system and release; the sync updates every app.
+
+   The shell (suite-chrome.tsx, suite-site.tsx, suite-auth.tsx, suite-page.tsx, app-launcher.tsx)
+   draws itself with Tailwind and the components in ui/: nothing here styles it any more.
+   What is left are classes an app puts on its OWN markup, which the shell used to define
+   (the sign-in form's rows and links, a few layout helpers), and the theme-change rule.
+   They go with the other .ev-* recipes at the end of the Tailwind move. Tokens only.
+
+   Load order: tokens.css, then this file, then the app's own CSS. The app's CSS must not
+   restyle the shell: every app shows the same shell. */
+
+/* ---- page blocks (suite-page.tsx) --------------------------------------- */
+/* suite-page.tsx draws with the Tailwind components in ui/ now. Two of its old classes stay
+   for apps that put them on their own markup (a dialog title, an importer's icon); they go
+   with the other .ev-* recipes at the end of the Tailwind move. */
+
+.ev-sp-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; color: var(--t1); }
+.ev-sp-empty-icon { color: var(--t-icon); margin-bottom: 10px; }
+
+/* ---- sign-in frame (suite-auth.tsx) ------------------------------------ */
+/* The frame itself is Tailwind (suite-auth.tsx). These are the classes a sign-in page puts
+   on its own form inside AuthCard (see README 8), scoped to .ev-kit (AuthFrame's root). */
+
+:where(.ev-kit, .ev-kit *).ev-signin-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Full-width 44px buttons in the card: the commit (accent) and the providers. */
+:where(.ev-kit, .ev-kit *).ev-signin-block { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+/* A row under the fields: "Remember me" (only where the product supports it) and "Forgot password". */
+:where(.ev-kit, .ev-kit *).ev-signin-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; font-size: 13px; }
+:where(.ev-kit, .ev-kit *).ev-signin-row--end { justify-content: flex-end; }
+/* Links are monochrome: text colour, 500, underline on hover. Never the accent. */
+:where(.ev-kit, .ev-kit *).ev-signin-link { color: var(--t1); font-weight: 500; text-decoration: none; }
+@media (hover: hover) { :where(.ev-kit, .ev-kit *).ev-signin-link:hover { color: var(--t-hover); text-decoration: underline; } }
+
+/* ---- helpers ----------------------------------------------------------- */
+/* Apps use these in their own markup (their notification rows, their own bars), and the
+   recipes they sit on (.ev-kbd, .ev-brand, .ev-avatar-btn) need them on those elements. */
+
+.ev-shell-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ev-shell-grow { flex: 1; min-width: 0; }
+.ev-shell-minw0 { min-width: 0; }
+.ev-shell-block { display: block; }
+.ev-shell-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-shell-meta { font-size: 12px; color: var(--t-faint); flex-shrink: 0; }
+.ev-shell-strong { font-weight: 500; }
+.ev-shell-img { object-fit: cover; overflow: hidden; }
+
+kbd.ev-kbd { font-family: inherit; line-height: 1; }
+.ev-brand > svg:not(.ev-mark), .ev-brand > img { height: 24px; width: auto; flex-shrink: 0; color: var(--logo); display: block; }
+.ev-avatar-btn > img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; }
+
+/* ---- theme change ------------------------------------------------------ */
+/* While <html> carries data-suite-theme-switch nothing transitions, so every colour
+   is replaced in one frame; the movement is the view-transition cross-fade on top. */
+
+html[data-suite-theme-switch], html[data-suite-theme-switch] *,
+html[data-suite-theme-switch] *::before, html[data-suite-theme-switch] *::after {
+  transition: none !important;
+}
+
+/* Kept for apps that put it on their own markup (e.g. a context card's icon). */
+.ev-shell-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--t-icon); transition: color var(--dur-2) var(--ease); }
+.ev-shell-icon svg { width: 18px; height: 18px; }
+.ev-nav-item[aria-current='page'] .ev-shell-icon { color: var(--t1); }

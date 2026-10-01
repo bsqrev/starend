@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { StatCard, VisitActivity, deviceLabel } from "@/components/admin/analytics-bits";
+import { VisitActivity, deviceLabel } from "@/components/admin/analytics-bits";
 import ClickMap, { type ClickMapPage } from "@/components/admin/click-map";
-import CopyButton from "@/components/admin/copy-button";
+import { CopyField } from "@/components/admin/copy-button";
+import { DataTable } from "@/components/admin/data-table";
 import EmbedStatus from "@/components/admin/embed-status";
 import { HeatBadge } from "@/components/admin/heat-badge";
 import PreviewForm from "@/components/admin/preview-form";
 import StatusControls from "@/components/admin/status-controls";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonVariants } from "@/components/evacor-ui/button";
+import { Status } from "@/components/evacor-ui/status";
+import { SuiteHero, SuiteKpis, SuitePanel } from "@/components/suite-chrome/suite-page";
 import {
   formatDuration,
   formatShare,
@@ -107,22 +109,32 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
   const snippetTag = `<script src="${appOrigin()}/embed/track.js" defer></script>`;
   const rebuildDomain = displayDomain(preview.rebuildUrl);
 
+  const clickGap = clicks.length - mapClicks.length;
+
   return (
     <>
-      <Link href="/admin/leads" className="text-[13px] text-ev-muted hover:text-ev-fg">
-        Back to leads
-      </Link>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[22px] font-medium tracking-[-0.03em] sm:text-[26px]">{preview.company}</h1>
-        <Badge variant={published ? "emphasis" : "neutral"}>{published ? "Published" : "Draft"}</Badge>
-        <HeatBadge heat={heat.heat} reason={heat.reason} />
-        {heat.heat !== "unopened" && <span className="text-[13px] text-ev-muted">{heat.reason}</span>}
-        <a href="#analytics" className="ml-auto text-[13px] text-ev-muted underline-offset-2 hover:text-ev-fg hover:underline">
-          Jump to analytics
-        </a>
-      </div>
+      <SuiteHero
+        title={preview.company}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            {published ? <Status tone="sky">Published</Status> : <Status>Draft</Status>}
+            <HeatBadge heat={heat.heat} reason={heat.reason} />
+            {heat.heat !== "unopened" && <span>{heat.reason}</span>}
+          </span>
+        }
+        actions={
+          <>
+            <Link href="/admin/leads" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+              Back to leads
+            </Link>
+            <a href="#analytics" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+              Jump to analytics
+            </a>
+          </>
+        }
+      />
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <PreviewForm
           mode="edit"
           id={preview.id}
@@ -130,7 +142,7 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
           publicBase={`${appOrigin()}/web/`}
         />
 
-        <aside className="order-first space-y-6 lg:sticky lg:top-6 lg:order-none">
+        <aside className="order-first flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:order-none">
           <StatusControls
             id={preview.id}
             published={published}
@@ -149,186 +161,158 @@ export default async function EditPreviewPage({ params }: { params: Promise<{ id
         </aside>
       </div>
 
-      <section id="analytics" className="mt-14 scroll-mt-6">
-        <h2 className="text-[20px] font-medium tracking-[-0.02em]">Analytics</h2>
-        <p className="mt-1 text-[13px] text-ev-muted">All time. Visits by signed-in admins aren&rsquo;t counted.</p>
-
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-          <StatCard label="Opens" value={String(visitCount)} />
-          <StatCard label="Avg. time on page" value={formatDuration(timed._avg.activeMs)} />
-          <StatCard
-            label="Visits that clicked Book"
-            value={String(ctaVisits.length)}
-            hint={visitCount > 0 ? `${formatShare(ctaVisits.length, visitCount)} of opens` : undefined}
-          />
-          <StatCard label="Clicks on our rebuild" value={String(countEvents("SITE_CLICK"))} />
-          <StatCard label="Clicks into their site" value={String(countEvents("SITE_INTERACTION", "BEFORE"))} />
-          <StatCard
-            label="Visits that opened full preview"
-            value={String(fullPreviewVisits.length)}
-            hint={visitCount > 0 ? `${formatShare(fullPreviewVisits.length, visitCount)} of opens` : undefined}
+      <SuitePanel id="analytics" title="Analytics" meta="All time. Visits by signed-in admins aren’t counted." className="scroll-mt-20">
+        <div className="-mt-[18px]">
+          <SuiteKpis
+            kpis={[
+              { label: "Opens", value: String(visitCount) },
+              { label: "Avg. time on page", value: formatDuration(timed._avg.activeMs) },
+              {
+                label: "Visits that clicked Book",
+                value: String(ctaVisits.length),
+                meta: visitCount > 0 ? `${formatShare(ctaVisits.length, visitCount)} of opens` : undefined,
+              },
+              { label: "Clicks on our rebuild", value: String(countEvents("SITE_CLICK")) },
+              { label: "Clicks into their site", value: String(countEvents("SITE_INTERACTION", "BEFORE")) },
+              {
+                label: "Visits that opened full preview",
+                value: String(fullPreviewVisits.length),
+                meta: visitCount > 0 ? `${formatShare(fullPreviewVisits.length, visitCount)} of opens` : undefined,
+              },
+            ]}
           />
         </div>
+      </SuitePanel>
 
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Card>
-            <CardHeader>
-              <CardTitle>Where they clicked on our rebuild</CardTitle>
-              <CardDescription>
-                Desktop clicks on {rebuildDomain}, as dots. Positions are approximate when the visitor&rsquo;s window wasn&rsquo;t
-                1440px wide.
-                {clicks.length > mapClicks.length &&
-                  ` ${clicks.length - mapClicks.length} click${clicks.length - mapClicks.length === 1 ? "" : "s"} from phones or small windows are listed on the right but not mapped.`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {mapPages.length > 0 ? (
-                <ClickMap rebuildUrl={preview.rebuildUrl} pages={mapPages} />
-              ) : (
-                <p className="text-[13px] text-ev-muted">
-                  {preview.rebuildHasSnippet === false
-                    ? "No clicks yet: the tracking snippet isn't on the rebuild (see Click tracking)."
-                    : "No desktop clicks on our rebuild yet."}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Most clicked</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {ranked.length === 0 ? (
-                  <p className="text-[13px] text-ev-muted">Nothing yet.</p>
-                ) : (
-                  <ol className="space-y-2.5 text-[13px]">
-                    {ranked.map((item) => (
-                      <li key={`${item.path}|${item.label}|${item.href ?? ""}`} className="flex items-start justify-between gap-3">
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium" title={item.label}>
-                            {item.label}
-                          </span>
-                          <span className="block truncate font-mono text-[11.5px] text-ev-muted" title={item.href ?? item.path}>
-                            {item.href ?? item.path}
-                          </span>
-                        </span>
-                        <span className="tabular-nums text-ev-body">{item.count}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Click tracking</CardTitle>
-                <CardDescription>
-                  {preview.rebuildHasSnippet === true
-                    ? `Installed on ${rebuildDomain}.`
-                    : preview.rebuildHasSnippet === false
-                      ? `Not found on ${rebuildDomain}. Add this line to the rebuild's <head> and redeploy it, then press Re-check under Embedding.`
-                      : `Not checked yet. Add this line to the rebuild's <head>, then press Re-check under Embedding.`}{" "}
-                  Clicks on the lead&rsquo;s own site can&rsquo;t be tracked; we only see that they clicked into it.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <code className="block break-all rounded-[3px] border border-ev-input bg-ev-subtle px-3 py-2 font-mono text-[12px] text-ev-fg">
-                  {snippetTag}
-                </code>
-                <CopyButton text={snippetTag} label="Copy snippet" />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {sections.length > 0 && (
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle>By section</CardTitle>
-              <CardDescription>
-                In page order. Reached is the share of visits that got to a section; Left here is where visits ended.
-              </CardDescription>
-            </CardHeader>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-[13px]">
-                <thead>
-                  <tr className="border-b border-ev-panel text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">
-                    <th className="px-5 py-3 font-medium">Section</th>
-                    <th className="px-5 py-3 font-medium">Reached</th>
-                    <th className="w-[35%] px-5 py-3 font-medium">Time spent</th>
-                    <th className="px-5 py-3 font-medium">Left here</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sections.map((s) => (
-                    <tr key={s.key} className="border-b border-ev-panel last:border-0">
-                      <td className="px-5 py-3 font-medium">{sectionLabel(s.key)}</td>
-                      <td className="px-5 py-3 tabular-nums">{formatShare(s.reached, sectionVisits.length)}</td>
-                      <td className="px-5 py-3 tabular-nums">
-                        <span className="flex items-center gap-3">
-                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ev-fill">
-                            <span className="block h-full bg-ev-body" style={{ width: `${(s.ms / maxSectionMs) * 100}%` }} />
-                          </span>
-                          <span className="w-16 text-right">{formatDuration(s.ms)}</span>
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 tabular-nums">{s.stopped || "-"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
-
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>
-              Visits <span className="text-ev-muted">· {visitCount}</span>
-            </CardTitle>
-            {visitCount > visits.length && <CardDescription>Latest {visits.length}.</CardDescription>}
-          </CardHeader>
-          {visits.length === 0 ? (
-            <CardContent>
-              <p className="text-[13px] text-ev-muted">
-                {published ? "Not opened yet." : "Visits are counted once this lead is published."}
-              </p>
-            </CardContent>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <SuitePanel title="Where they clicked on our rebuild">
+          <p className="m-0 mb-4 max-w-[70ch] text-[13px] leading-normal text-t-meta">
+            Desktop clicks on {rebuildDomain}, as dots. Positions are approximate when the visitor&rsquo;s window wasn&rsquo;t
+            1440px wide.
+            {clickGap > 0 &&
+              ` ${clickGap} click${clickGap === 1 ? "" : "s"} from phones or small windows are listed on the right but not mapped.`}
+          </p>
+          {mapPages.length > 0 ? (
+            <ClickMap rebuildUrl={preview.rebuildUrl} pages={mapPages} />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-[13px]">
-                <thead>
-                  <tr className="border-b border-ev-panel text-[11px] font-medium uppercase tracking-[0.12em] text-ev-muted">
-                    <th className="px-5 py-3 font-medium">When</th>
-                    <th className="px-5 py-3 font-medium">Device</th>
-                    <th className="px-5 py-3 font-medium">Time on page</th>
-                    <th className="px-5 py-3 font-medium">Scrolled</th>
-                    <th className="px-5 py-3 font-medium">Left at</th>
-                    <th className="px-5 py-3 font-medium">What they did</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visits.map((visit) => (
-                    <tr key={visit.id} className="border-b border-ev-panel last:border-0">
-                      <td className="whitespace-nowrap px-5 py-3.5 text-ev-body">{formatDateTime(visit.openedAt)}</td>
-                      <td className="px-5 py-3.5 text-ev-body">{deviceLabel(visit.device)}</td>
-                      <td className="px-5 py-3.5 tabular-nums">{formatDuration(visit.activeMs)}</td>
-                      <td className="px-5 py-3.5 tabular-nums">{visit.maxScrollPct > 0 ? `${visit.maxScrollPct}%` : "-"}</td>
-                      <td className="px-5 py-3.5 text-ev-body">{visit.lastSection ? sectionLabel(visit.lastSection) : "-"}</td>
-                      <td className="px-5 py-3.5">
-                        <VisitActivity summary={summarizeVisit(visit.events)} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <p className="m-0 text-[13px] text-t-meta">
+              {preview.rebuildHasSnippet === false
+                ? "No clicks yet: the tracking snippet isn't on the rebuild (see Click tracking)."
+                : "No desktop clicks on our rebuild yet."}
+            </p>
           )}
-        </Card>
-      </section>
+        </SuitePanel>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <SuitePanel title="Most clicked">
+            {ranked.length === 0 ? (
+              <p className="m-0 text-[13px] text-t-meta">Nothing yet.</p>
+            ) : (
+              <ol className="m-0 flex list-none flex-col gap-2.5 p-0 text-[13px]">
+                {ranked.map((item) => (
+                  <li key={`${item.path}|${item.label}|${item.href ?? ""}`} className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-t1" title={item.label}>
+                        {item.label}
+                      </span>
+                      <span className="block truncate font-mono text-[12px] text-t-meta" title={item.href ?? item.path}>
+                        {item.href ?? item.path}
+                      </span>
+                    </span>
+                    <span className="font-medium text-t-body tabular-nums">{item.count}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </SuitePanel>
+
+          <SuitePanel title="Click tracking">
+            <p className="m-0 mb-4 text-[13px] leading-normal text-t-meta">
+              {preview.rebuildHasSnippet === true
+                ? `Installed on ${rebuildDomain}.`
+                : preview.rebuildHasSnippet === false
+                  ? `Not found on ${rebuildDomain}. Add this line to the rebuild's <head> and redeploy it, then press Re-check under Embedding.`
+                  : `Not checked yet. Add this line to the rebuild's <head>, then press Re-check under Embedding.`}{" "}
+              Clicks on the lead&rsquo;s own site can&rsquo;t be tracked; we only see that they clicked into it.
+            </p>
+            <CopyField text={snippetTag} label="Copy snippet" />
+          </SuitePanel>
+        </div>
+      </div>
+
+      {sections.length > 0 && (
+        <SuitePanel
+          title="By section"
+          meta="In page order. Reached is the share of visits that got to a section; Left here is where visits ended."
+          flush
+        >
+          <DataTable minWidth={600}>
+            <thead>
+              <tr>
+                <th>Section</th>
+                <th className="num">Reached</th>
+                <th className="w-[35%]">Time spent</th>
+                <th className="num">Left here</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sections.map((s) => (
+                <tr key={s.key}>
+                  <td className="font-medium text-t1">{sectionLabel(s.key)}</td>
+                  <td className="num">{formatShare(s.reached, sectionVisits.length)}</td>
+                  <td className="tabular-nums">
+                    <span className="flex items-center gap-3">
+                      <span className="h-1.5 flex-1 overflow-hidden rounded bg-fill2">
+                        <span className="block h-full bg-t-body" style={{ width: `${(s.ms / maxSectionMs) * 100}%` }} />
+                      </span>
+                      <span className="w-16 text-right">{formatDuration(s.ms)}</span>
+                    </span>
+                  </td>
+                  <td className="num">{s.stopped || "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </SuitePanel>
+      )}
+
+      <SuitePanel
+        title="Visits"
+        meta={`${visitCount} total${visitCount > visits.length ? `, latest ${visits.length} shown` : ""}`}
+        flush={visits.length > 0}
+        fill
+      >
+        {visits.length === 0 ? (
+          <p className="m-0 text-[13px] text-t-meta">{published ? "Not opened yet." : "Visits are counted once this lead is published."}</p>
+        ) : (
+          <DataTable minWidth={720}>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Device</th>
+                <th className="num">Time on page</th>
+                <th className="num">Scrolled</th>
+                <th>Left at</th>
+                <th>What they did</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visits.map((visit) => (
+                <tr key={visit.id}>
+                  <td className="whitespace-nowrap text-t-body">{formatDateTime(visit.openedAt)}</td>
+                  <td className="text-t-body">{deviceLabel(visit.device)}</td>
+                  <td className="num">{formatDuration(visit.activeMs)}</td>
+                  <td className="num">{visit.maxScrollPct > 0 ? `${visit.maxScrollPct}%` : "-"}</td>
+                  <td className="text-t-body">{visit.lastSection ? sectionLabel(visit.lastSection) : "-"}</td>
+                  <td>
+                    <VisitActivity summary={summarizeVisit(visit.events)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+      </SuitePanel>
     </>
   );
 }

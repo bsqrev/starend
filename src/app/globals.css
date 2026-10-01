@@ -1,62 +1,62 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "./evacor-tokens.css" layer(base);
+@import "../components/suite-chrome/suite-chrome.css";
+@import "../components/suite-chrome/tailwind.css";
+@import "../components/suite-chrome/sonner.css";
+
+/* The app's own CSS comes last. It lays things out; it never restyles a design system component. */
+
+/* next/font loads Inter with its optical-size axis, which renders the Inter Display cut at heading sizes. */
+html,
+body {
+  font-family: var(--font-inter), "Inter Display", "Inter", sans-serif;
+}
 
 /* The compare frame's divider position, set as an inline --split by <Compare>. */
 .split-after {
   clip-path: inset(0 0 0 var(--split, 50%));
 }
 
-/* ── Prospect page (bsq-* system) ─────────────────────────────────────────── */
-
-/* The glass surface from careers.bsq.agency. */
-.bsq-glass {
-  background: linear-gradient(135deg, #ffffff11 0%, #ffffff03 52%, #ffffff0a 100%);
-  box-shadow: inset 5px 5px 40px 0 rgba(255, 255, 255, 0.05);
-}
+/* ---- The prospect page (/web/<slug>, the admin's draft view) ---------- */
+/* It is drawn by the system's components and tokens; what is below is behaviour and motion only. */
 
 /*
  * Set by <Compare>: from page load until the visitor clicks below the box, and while
  * the mouse is over the two sites. The wheel scrolls the sites, not the page.
  * body too, for iOS Safari, which ignores overflow on html alone for touch scrolling.
  */
-html.bsq-scroll-lock,
-html.bsq-scroll-lock body {
+html.pv-scroll-lock,
+html.pv-scroll-lock body {
   overflow: hidden;
   overscroll-behavior: none;
 }
 
 /* Set while the full preview of the rebuild is open: the page underneath doesn't scroll. */
-html.bsq-overlay-open,
-html.bsq-overlay-open body {
+html.pv-overlay-open,
+html.pv-overlay-open body {
   overflow: hidden;
 }
 
 /* Keep room for the scrollbar, so locking page scroll doesn't shift the layout where scrollbars take space. */
-html:has(.bsq-page) {
+html:has(.pv-page) {
   scrollbar-gutter: stable;
 }
 
-.bsq-page ::selection {
-  background: rgba(122, 231, 207, 0.3);
-  color: #f7f6f2;
-}
-
-/* Cards rise in as they scroll into view, where the browser supports scroll-driven animation. */
+/* Cards and rows rise in as they scroll into view, where the browser supports scroll-driven animation. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bsq-reveal {
-      animation: bsq-reveal linear both;
+    .pv-reveal {
+      animation: pv-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
   }
 }
 
-@keyframes bsq-reveal {
+@keyframes pv-reveal {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -64,29 +64,58 @@ html:has(.bsq-page) {
   }
 }
 
+/*
+ * Attention cues, drawn with transform and opacity only: a ring that expands and fades from the divider
+ * handle (and from the full-preview button once it starts to shake), the handle's arrows rocking
+ * sideways, and the full-preview button's shake. All off with reduced motion.
+ */
+.pv-ripple {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .bsq-pulse {
-    animation: bsq-pulse 2.4s ease-out infinite;
+  .pv-ripple {
+    animation: pv-ripple calc(var(--dur-3) * 6) var(--ease) infinite;
+  }
+
+  .pv-nudge {
+    animation: pv-nudge calc(var(--dur-3) * 1.5) var(--ease) infinite alternate;
+  }
+
+  .pv-shake {
+    animation: pv-shake calc(var(--dur-3) * 7) var(--ease) infinite;
   }
 }
 
-/* The full-preview button shakes and pulses every few seconds once the visitor has spent a while in the sites. */
-@media (prefers-reduced-motion: no-preference) {
-  .bsq-preview-nudge {
-    animation: bsq-preview-nudge 2.6s ease-in-out infinite;
+@keyframes pv-ripple {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }
 
-@keyframes bsq-preview-nudge {
+@keyframes pv-nudge {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes pv-shake {
   0%,
   45%,
   100% {
     transform: translateX(0);
-    box-shadow: 0 0 0 0 rgba(122, 231, 207, 0);
   }
   6% {
     transform: translateX(-4px);
-    box-shadow: 0 0 0 0 rgba(122, 231, 207, 0.55);
   }
   12% {
     transform: translateX(4px);
@@ -99,33 +128,5 @@ html:has(.bsq-page) {
   }
   30% {
     transform: translateX(0);
-    box-shadow: 0 0 0 12px rgba(122, 231, 207, 0);
-  }
-}
-
-/* The arrows on the divider handle rock sideways until the visitor pulls it. */
-@media (prefers-reduced-motion: no-preference) {
-  .bsq-nudge {
-    animation: bsq-nudge 1.2s ease-in-out infinite;
-  }
-}
-
-@keyframes bsq-nudge {
-  0%,
-  100% {
-    transform: translateX(-3px);
-  }
-  50% {
-    transform: translateX(3px);
-  }
-}
-
-@keyframes bsq-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(122, 231, 207, 0.55);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 14px rgba(122, 231, 207, 0);
   }
 }
