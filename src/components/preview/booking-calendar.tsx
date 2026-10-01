@@ -7,6 +7,8 @@ import { useTrack } from "./tracker";
 /** The strategy call on Cal.com. The namespace keeps this embed's settings apart from any other Cal embed. */
 const NAMESPACE = "strategy";
 const CAL_LINK = "khaledfarhad/strategy";
+/** Height of the footer strip under the booker in Cal's frame (measured: the card ends 81px above the frame's bottom; 72 leaves a hair of margin). */
+const CAL_FOOTER_PX = 72;
 
 /** Cal takes colours as strings, so resolve the design-system tokens instead of writing hex. */
 function token(name: string): string {
@@ -47,14 +49,18 @@ export default function BookingCalendar() {
     };
   }, []);
 
+  // The "Cal.com" wordmark sits in a footer strip at the bottom of Cal's own frame, which the page cannot restyle
+  // from outside. So the frame is cropped: the clip box hides the strip's height (CAL_FOOTER_PX) below the booker.
   return (
-    <div className="min-h-[500px] w-full">
-      <Cal
-        namespace={NAMESPACE}
-        calLink={CAL_LINK}
-        style={{ width: "100%", height: "100%", overflow: "auto" }}
-        config={{ layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "dark" }}
-      />
+    <div className="min-h-[320px] w-full overflow-hidden">
+      <div style={{ marginBottom: -CAL_FOOTER_PX }}>
+        <Cal
+          namespace={NAMESPACE}
+          calLink={CAL_LINK}
+          style={{ width: "100%", height: "100%", overflow: "auto" }}
+          config={{ layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "dark" }}
+        />
+      </div>
     </div>
   );
 }
