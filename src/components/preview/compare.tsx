@@ -294,10 +294,10 @@ export default function Compare({ before, after }: Props) {
         >
           {/* Labels float over the sites, so they are opaque (bg-raised). */}
           <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded border border-bd-active bg-raised px-2 py-1 text-[12px] font-medium text-t1 sm:left-3 sm:top-3 sm:px-2.5">
-            Your site today
+            Existing
           </span>
           <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded border border-bd-active bg-raised px-2 py-1 text-[12px] font-medium text-t1 sm:right-3 sm:top-3 sm:px-2.5">
-            The rebuild
+            Rebuild
           </span>
 
           <div
