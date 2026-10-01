@@ -192,6 +192,20 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       </h1>
                     )}
                     {model.lede && <p className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-t-body">{model.lede}</p>}
+                    <div className="mt-8 max-w-[56ch] border-t border-bd-rule pt-8 text-[17px] leading-relaxed text-t-body">
+                      <p className="text-[22px] font-medium leading-snug tracking-[-0.02em] text-t1">
+                        30 sec,
+                        <br />
+                        that&rsquo;s all any website gets to make a decision.
+                      </p>
+                      <p className="mt-4">
+                        Whether it&rsquo;s a potential client weighing up a call or someone simply passing through, that view is the
+                        only thing they take away.
+                      </p>
+                      <p className="mt-4">
+                        I know the window is narrow. But I&rsquo;m telling you, this specific one we built is worth every second of it.
+                      </p>
+                    </div>
                     <div className="mt-9 flex flex-wrap items-center gap-3">
                       <BookButton href={model.calLink} variant="secondary" />
                     </div>
