@@ -186,3 +186,7 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Found in reviewer mode: renaming the `rateLimit` table locally made **every sign-in answer 500** (Better Auth's database limiter throws), while tracking failed open. That means deploying the code before applying the migration, or a database hiccup in that table, locks every admin out.
 - Fix: Better Auth now uses `rateLimit.customStorage.consume`, backed by the same fail-open counter as the tracking limits (`overLimit`). Behaviour when the table works is unchanged (the 5 per minute sign-in limit and the 429 tests pass); when it does not, sign-in works and a `rate_limit.unavailable` warning is logged.
 - Test: `e2e/limiter-outage.spec.ts` renames the table, expects sign-in 200 and tracking to reach its lookup, and restores the table in a `finally`. Failed before (500), passes after. Docs updated; the Better Auth pruning of expired rows no longer applies, the retention job already purges them.
+
+## 2026-10-02 housekeeping
+
+- The F-29 merge also carries the third-pass test additions that were in the working tree (axe on the change-password page, the public 404 and every lead tab; the Analytics spec also asserts no sideways scroll with real data). All pass; they changed no product code.
