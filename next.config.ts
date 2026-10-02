@@ -17,7 +17,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
+    // Everywhere. No camera, microphone or location for this page or the sites framed in it; the prospect page
+    // frames other origins, so there is deliberately no frame-src or full CSP here.
+    const baseline = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+    ];
     return [
+      { source: "/:path*", headers: baseline },
       {
         // The portal itself must never be framed. (It frames other sites; that is unaffected.)
         source: "/admin/:path*",

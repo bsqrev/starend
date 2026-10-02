@@ -19,7 +19,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Rate limiting on public endpoints and sign-in (F-03)
 - [ ] No critical or high dependency vulnerabilities (F-11)
 - [x] Server-side requests cannot reach private networks (F-04)
-- [ ] Security headers (F-09)
+- [x] Security headers (F-09)
 
 ### Reliability
 - [x] Error boundaries (F-02)
@@ -62,7 +62,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | done |
 | F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | done |
 | F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
-| F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | open |
+| F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | done |
 | F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | open |
 | F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | open |
 | F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | done |
