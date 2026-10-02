@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { createLead, signIn } from "./helpers";
+import { createLead, signIn, uniqueClientIp } from "./helpers";
 
 const db = () => new pg.Client({ connectionString: process.env.DATABASE_URL });
 async function removeLeads(like: string) {
@@ -29,7 +29,6 @@ test.describe("daily admin work", () => {
 
   test("two leads cannot share a link, and the message says so", async ({ page }) => {
     const tag = Date.now();
-    await removeLeads("Dup Co%");
     const first = await createLead(page, { company: `Dup Co A ${tag}`, currentUrl: "http://localhost:9/", rebuildUrl: "http://localhost:9/" });
     await page.goto("/admin/previews/new");
     await page.locator("#company").fill(`Dup Co B ${tag}`);
@@ -39,7 +38,7 @@ test.describe("daily admin work", () => {
     await page.locator("#rebuildUrl").fill("http://localhost:9/");
     await page.getByRole("button", { name: "Create draft" }).click();
     await expect(page.getByText("Already used. Pick another")).toBeVisible();
-    await removeLeads("Dup Co%");
+    await removeLeads(`%${tag}`);
   });
 
   test("editing a lead saves, survives a reload, and the leads list shows it", async ({ page }) => {
@@ -55,7 +54,7 @@ test.describe("daily admin work", () => {
     await expect(page.locator("#notes")).toHaveValue("Private note for the team");
     await page.goto("/admin/leads");
     await expect(page.getByText(`Edit Co Renamed ${tag}`)).toBeVisible();
-    await removeLeads("Edit Co%");
+    await removeLeads(`%${tag}`);
   });
 
   test("publishing without a headline is refused with a reason; with one it goes live and the link works", async ({ page, browser }) => {
@@ -80,7 +79,7 @@ test.describe("daily admin work", () => {
     await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
     expect((await visitor.request.get(`/web/${slug}`)).status(), "unpublished is gone again").toBe(404);
     await visitor.close();
-    await removeLeads("Publish Co%");
+    await removeLeads(`%${tag}`);
   });
 
   test("categories: add, file a lead under it, delete it, the lead is kept", async ({ page }) => {
@@ -96,7 +95,7 @@ test.describe("daily admin work", () => {
     await expect(page.getByLabel(`Rename Cat ${tag}`)).toHaveCount(0);
     await page.goto(`/admin/previews/${id}`);
     await expect(page.locator("#company")).toHaveValue(`Cat Co ${tag}`);
-    await removeLeads("Cat Co%");
+    await removeLeads(`%${tag}`);
   });
 
   test("the library saves a change and says so", async ({ page }) => {
@@ -129,9 +128,9 @@ test("an admin resets another admin's password: shown once, and it forces a new 
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("textbox", { name: "Temporary password" })).toHaveCount(0);
 
-  const other = await page.context().browser()!.newContext({ extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` } });
+  const other = await page.context().browser()!.newContext({ extraHTTPHeaders: { "x-forwarded-for": uniqueClientIp() } });
   const p2 = await other.newPage();
-  await p2.goto("http://localhost:3100/admin/login");
+  await p2.goto("/admin/login");
   await p2.getByPlaceholder("Email").fill(email);
   await p2.getByPlaceholder("Password").fill(temporary);
   await p2.getByRole("button", { name: "Sign in" }).click();

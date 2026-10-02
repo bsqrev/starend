@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
-import { signIn } from "./helpers";
+import { signIn, uniqueClientIp } from "./helpers";
 
 const db = () => new pg.Client({ connectionString: process.env.DATABASE_URL });
 let slug = "";
@@ -29,7 +29,7 @@ test.afterAll(async () => {
 
 test("a prospect's visit shows up in the dashboard and on the lead's Analytics tab without errors", async ({ browser, page }) => {
   // The prospect: opens the page, scrolls, opens the full preview area, lingers.
-  const visitor = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` } });
+  const visitor = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": uniqueClientIp() } });
   const prospect = await visitor.newPage();
   await prospect.goto(`/web/${slug}`);
   await prospect.waitForLoadState("networkidle");

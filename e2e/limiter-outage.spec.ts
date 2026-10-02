@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { APP_ORIGIN, uniqueClientIp } from "./helpers";
 
 // Deploys apply the migration first, but a missed or failed one must not lock every admin out: the limiters fail open.
 test("sign-in and tracking still work when the rate-limit table is unavailable", async ({ request }) => {
@@ -7,7 +8,7 @@ test("sign-in and tracking still work when the rate-limit table is unavailable",
   await db.connect();
   await db.query(`alter table "rateLimit" rename to rate_limit_offline`);
   try {
-    const headers = { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}`, origin: "http://localhost:3100" };
+    const headers = { "x-forwarded-for": uniqueClientIp(), origin: APP_ORIGIN };
     // Tracking first: signing in sets a session cookie, and a signed-in caller is not counted at all.
     const track = await request.post("/api/track", { headers, data: { slug: "no-such-lead-here" } });
     expect(track.status()).toBe(404); // reached the lookup, so the limiter neither blocked nor crashed it

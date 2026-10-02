@@ -5,6 +5,7 @@ import { APIError } from "better-auth/api";
 import { audit } from "@/lib/audit.server";
 import { auth } from "@/lib/auth";
 import { requireSession } from "@/lib/auth-guard";
+import { overLimit } from "@/lib/rate-limit.server";
 import { prisma } from "@/lib/prisma";
 import { changePasswordSchema } from "@/lib/validation/password";
 import { fieldErrorsFrom } from "@/lib/validation/preview";
@@ -15,6 +16,11 @@ export type ChangePasswordResult =
 
 export async function changePassword(raw: unknown): Promise<ChangePasswordResult> {
   const session = await requireSession();
+  // auth.api.changePassword below is called directly, which skips Better Auth's HTTP rate limit, so a stolen session
+  // could otherwise guess the current password without limit. Counted per account, not per caller-chosen value.
+  const limit = await overLimit({ name: "change-password", who: session.user.id, limit: 5, windowMs: 60_000 });
+  if (limit.over) return { ok: false, error: "Too many attempts. Wait a minute and try again." };
+
   const parsed = changePasswordSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: "Check the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error) };

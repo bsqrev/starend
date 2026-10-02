@@ -34,8 +34,12 @@ export function tooManyRequests(retryAfter: number) {
   return NextResponse.json({ ok: false }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
 }
 
-/** Per-view limit for the tracking calls that follow a visit's start: a real page sends about 30 a minute. */
-export async function limitView(viewId: string) {
-  const result = await overLimit({ name: "track-view", who: viewId, limit: 120, windowMs: 60_000 });
+/**
+ * The tracking calls that follow a visit's start, counted per client address (never per visit id: the id is
+ * chosen by the caller, so keying on it would let one caller create a counter row per request). A real page
+ * sends about 30 a minute, so 600 leaves room for a busy office behind one address.
+ */
+export async function limitCalls(headers: { get(name: string): string | null }) {
+  const result = await overLimit({ name: "track-calls", who: requestIp(headers), limit: 600, windowMs: 60_000 });
   return result.over ? tooManyRequests(result.retryAfter) : null;
 }

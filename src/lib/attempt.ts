@@ -2,7 +2,10 @@
 // with everything the admin typed instead of being replaced by the error page. No imports: this file is compiled
 // into the plain-node test build.
 
-export const SERVER_UNREACHABLE = "Couldn’t reach the server. Nothing was lost on this page; try again in a moment.";
+// A lost answer does not mean a lost request: the action may have gone through. So it says "can't be sure", keeps the
+// edits on screen, and tells the admin to check before repeating something that would create a duplicate.
+export const SERVER_UNREACHABLE =
+  "Couldn’t reach the server, so we can’t be sure this was saved. Your edits are still on this page. Reload to check before trying again.";
 
 function isNextSignal(error: unknown): boolean {
   const digest = (error as { digest?: unknown } | null)?.digest;

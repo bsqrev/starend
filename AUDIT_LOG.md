@@ -190,3 +190,71 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 housekeeping
 
 - The F-29 merge also carries the third-pass test additions that were in the working tree (axe on the change-password page, the public 404 and every lead tab; the Analytics spec also asserts no sideways scroll with real data). All pass; they changed no product code.
+
+## 2026-10-02 F-30
+
+- Reviewer finding, reproduced: `new URL("http://[::ffff:169.254.169.254]/").hostname` is `[::ffff:a9fe:a9fe]` (hex groups), which the F-04 code did not unwrap, so mapped, NAT64 (`64:ff9b::/96`), 6to4 (`2002::/16`) and IPv4-compatible forms of loopback and link-local addresses were treated as public. My own tests only used the dotted form the parser never produces.
+- Fix: `isNonPublicIp` now parses IPv6 into eight groups (handles `::` and a dotted tail), unwraps the embedded IPv4 from mapped, compatible, NAT64 and 6to4 addresses and re-checks it, and blocks unique-local, link-local, multicast, Teredo and the documentation range. Anything unparseable is non-public.
+- Tests added first (failing): the hex forms directly, the same forms through `guardedFetch` and the real URL parser, and public IPv6 and public mapped addresses still passing. 125 unit tests pass.
+
+## 2026-10-02 F-31
+
+- Reviewer finding, reproduced: `/api/track/ping`, `event` and `events` upserted a counter row keyed by the caller-supplied visit id before looking the visit up, so a flood of random ids created one row per request (and each of those routes only did reads before F-03). Also `requestIp` keyed IPv6 clients by the full address (rotating the host part dodged the 60 per 10 minutes visit limit) and gave up, rather than trying `x-real-ip`, when `x-forwarded-for` carried a port or zone.
+- Fix: the three calls are now limited per client address (`limitCalls`, 600 a minute, room for a busy office), never per visit id; `requestIp` strips ports, brackets and zones, falls back to `x-real-ip`, and reduces IPv6 to its /64. 3 new unit tests (failing first) and an e2e test that fires pings and batches with six made-up visit ids and finds no counter row containing them: failed against the old code (stashed to confirm), passes now. OPERATIONS.md table updated.
+- Not changed, noted in OPERATIONS.md: Better Auth reads the client address itself (it treats a multi-value `x-forwarded-for` as untrusted) while ours reads the first entry. On Vercel the header is single-valued, so they agree.
+
+## 2026-10-02 F-32
+
+- Reviewer finding, verified in the code: `e2e/global-setup.ts` only checked `DATABASE_URL`, while `scripts/create-admin.mjs` (run by the setup and two specs) and `seed.mjs` prefer `DIRECT_URL`. A `.env` with a local `DATABASE_URL` and a hosted `DIRECT_URL` would have created the known e2e admin password in the hosted database, against the project's database rule.
+- New `src/lib/local-db.ts` (`assertLocalDatabases`, 3 unit tests, written first) checks both `DATABASE_URL` and `DIRECT_URL`; the setup uses it. Run live with a hosted `DIRECT_URL`: it refuses ("DIRECT_URL is not a local database"); with a local `.env` the suite runs.
+- Accepted and noted: `e2e/retention.spec.ts` runs the real retention job, which also applies to any other old rows in the local database. The guard keeps that to a developer's own machine, where rows older than 24 months do not exist for a project this young.
+
+## 2026-10-02 F-33
+
+- Reviewer finding, verified: `changePassword` calls `auth.api.changePassword` directly, which skips Better Auth's HTTP-level rate limit (my OPERATIONS.md claimed 5 a minute for change password, true only for the HTTP endpoint). A stolen session could guess the current password at full speed.
+- Fix: the action counts attempts per account (not per caller-chosen value) with the shared fail-open limiter, 5 a minute, and answers "Too many attempts. Wait a minute and try again." The guard test still passes (the session check stays first).
+- Test: `e2e/auth.spec.ts` makes wrong-password attempts through the form until the throttle message appears; failed before (nine incorrect answers, never throttled), passes after.
+
+## 2026-10-02 F-34
+
+- Reviewer finding, verified: the `session.create.after` hook did `prisma.user.findUnique` outside `audit()`'s try/catch, so a database failure right after the session row was written would turn a successful sign-in into a 500.
+- Fix: the hook body moved to `src/lib/sign-in-audit.ts` (`auditSignIn`, injected dependencies, 3 unit tests written first), with the lookup and the write both inside a try/catch. An unknown user records nothing.
+
+## 2026-10-02 F-35
+
+- Reviewer findings, verified: retention ran one `deleteMany` or `updateMany` per table (a large backlog against the 20 s client-side query timeout and no function `maxDuration`), and a missing or mistyped `CRON_SECRET` returned 401 with no log line, so retention could quietly never run.
+- Fix: `drain` (pure, 2 unit tests written first) repeats a batch until it reports zero or a time budget is spent; the job selects up to 2000 ids and deletes or anonymises that batch, for visits, anonymisation, audit rows and counters, within a 45 s budget (route `maxDuration = 60`). If the budget runs out the result says `complete: false` and the next day's run continues. A 401 now logs `retention.unauthorised` with whether a secret is configured (never its value).
+- Test: `e2e/retention.spec.ts` runs the dev server with `RETENTION_BATCH=2` and seeds five anonymise-able and five deletable visits (several batches each); it checks every one was handled and `complete` is true.
+- Accepted: pg's client-side `query_timeout` does not cancel a statement already running on the server; with batches of 2000 indexed-by-time rows that is not a practical concern.
+
+## 2026-10-02 F-36
+
+- Reviewer finding, verified: the guard test was a regex over `export async function`, so it skipped arrow-function exports, counted a guard written in a comment or string, accepted a guard anywhere in a 4-line window, and silently skipped any signature containing `()`.
+- Rewritten as a small parser inside the test: comments and strings are stripped, the parameter list is bracket-balanced, the return type and `=>` are skipped, and the **first statement** of every exported async function, arrow function and default export in a server-action file, and of every admin page and layout, must be `await requireAdmin()` or `requireSession()` (optionally assigned). It also asserts it found exactly 12 actions, so a parser that quietly stops matching fails loudly. One test checks the checker (8 cases: guard in a comment, in a string, second, an unguarded arrow export, a default parameter with `()`, a typed destructured page signature).
+- Mutation checks done by hand: an unguarded arrow-function action added to `actions.ts` fails; moving the guard second in `saveLibrary` fails; both reverted.
+
+## 2026-10-02 F-37
+
+- Reviewer findings, verified, fixed together because each is a few lines: (1) the pnpm overrides used open `>=` ranges and two jumped a major (`deepmerge-ts` 7 to 8 is intended, but `fast-uri` 3 to 4.2.1 was not); all six are now caret-capped (`^8.0.0`, `^3.1.8` and so on), resolved to deepmerge-ts 8.0.2 and fast-uri 3.1.8, `pnpm audit --prod` still clean. (2) `checkSnippet` returned on a non-200 without reading or cancelling the body; it now cancels it. (3) `/api/health` is public and ran a database query per call, with a timer it never cleared; the answer is now shared for 5 seconds per instance and in-flight calls share one query (`src/lib/cached.ts`, 3 unit tests written first: reuse and expiry, shared in-flight call, failures not cached), and the timeout is cleared in a `finally`.
+- Not changed, noted: `CREATE INDEX` without `CONCURRENTLY` in the earlier index migration locks writes while it builds; Prisma migrations run in a transaction so `CONCURRENTLY` is not available there, and at this table size the lock lasts milliseconds. For a much larger table, create the indexes by hand first.
+
+## 2026-10-02 F-38
+
+- Reviewer finding, verified: the form message after a failed server call said "Nothing was lost on this page", but a dropped response can mean the action did commit, and a retry then creates a duplicate or says "link already used".
+- New text: "Couldn’t reach the server, so we can’t be sure this was saved. Your edits are still on this page. Reload to check before trying again." The unit test now fails if the message promises nothing was saved, and requires "can’t be sure"; it failed with the old wording first.
+
+## 2026-10-02 F-39
+
+- Docs corrected after review: OPERATIONS.md now states that retention's anonymising removes the visitor id the returning-visitor signal needs (heat only sees returns inside 90 days), and that applying production migrations needs explicit approval first (it said to run them without that caveat, against the CLAUDE.md database rule); CLAUDE.md's truncated "Health:" line is complete and the public-endpoint rule names its two exceptions (health, cron). The change-password rate-limit table row was corrected under F-33.
+
+## 2026-10-02 F-40
+
+- e2e hygiene from the review: the port is no longer hardcoded (`APP_ORIGIN` from `E2E_PORT`, relative URLs where possible); cleanups no longer use broad patterns like `Dup Co%` (each test removes exactly its own rows by its own timestamp, or by id); a `globalTeardown` removes the drafts the specs create through the form (all with contact name "Test Contact") and also refuses a non-local database. The suite runs against `next dev`, as already noted; the production build is checked by `pnpm build` and by the Lighthouse run.
+
+## 2026-10-02 F-38 follow-up
+
+- The full run after F-38 caught \`e2e/action-failure.spec.ts\` still asserting the old message text (\"Couldn’t reach the server.\"). I had run only the unit tests after changing the wording. The spec now asserts the new sentence. Lesson: a change to user-facing text gets the browser suite, not only the unit suite.
+
+## 2026-10-02 flaky test fixed
+
+- \`e2e/rate-limit.spec.ts\` failed once in the full run ("another client address is not affected" got a 429): the pretend client addresses came from a pool of 250 and limits last ten minutes, so repeated runs collided. Every spec now takes a fresh address from \`uniqueClientIp()\` (documentation-range IPv6, 32 random bits in the /64 the limiter keys on). The product behaved correctly; the test was the problem.

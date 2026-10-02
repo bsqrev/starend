@@ -27,6 +27,15 @@ test("old visits lose their personal details, very old ones go, recent ones are 
         [ids[name], previewId, String(days)],
       );
     }
+    // More rows than one batch (the dev server runs with RETENTION_BATCH=2), so the batching loop has to go round again.
+    for (let i = 0; i < 5; i++) {
+      for (const days of [120, 800]) {
+        await db.query(
+          `insert into preview_views (id, "previewId", "openedAt", "ipAddress", "visitorId") values ($1, $2, now() - ($3 || ' days')::interval, '203.0.113.9', 'bulk')`,
+          [randomUUID(), previewId, String(days)],
+        );
+      }
+    }
     await db.query(`insert into "rateLimit" (id, key, count, "lastRequest") values ($1, $2, 3, $3)`, [randomUUID(), `app:test:${slug}`, Date.now() - 5 * 86_400_000]);
     await db.query(`insert into audit_log (id, "createdAt", "actorEmail", action) values ($1, now() - interval '400 days', 'old@example.test', 'auth.signed_in')`, [randomUUID()]);
 
@@ -41,6 +50,8 @@ test("old visits lose their personal details, very old ones go, recent ones are 
     const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
     expect(byId[ids.ancient]).toBeUndefined();
     expect(byId[ids.old]).toMatchObject({ ipAddress: null, city: null, network: null, visitorId: null, userAgent: null, referer: null, country: "DE", device: "desktop" });
+    expect(rows.filter((r) => r.visitorId === "bulk"), "all five old bulk visits were anonymised and all five ancient ones deleted").toEqual([]);
+    expect(body.complete).toBe(true);
     expect(byId[ids.recent]).toMatchObject({ ipAddress: "203.0.113.5", city: "Berlin", visitorId: "visitor-abc" });
 
     expect((await db.query(`select 1 from "rateLimit" where key = $1`, [`app:test:${slug}`])).rowCount).toBe(0);

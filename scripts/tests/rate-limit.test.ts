@@ -15,6 +15,23 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(requestIp(headers({ "x-forwarded-for": "not an ip; drop table" })), "unknown");
     assert.equal(requestIp(headers({ "x-forwarded-for": "1".repeat(200) })), "unknown");
   }],
+  ["a port, brackets or a zone are stripped before the address is used", () => {
+    assert.equal(requestIp(headers({ "x-forwarded-for": "203.0.113.9:51234" })), "203.0.113.9");
+    assert.equal(requestIp(headers({ "x-forwarded-for": "[2001:db8::1]:443" })), "2001:db8:0:0");
+    assert.equal(requestIp(headers({ "x-forwarded-for": "fe80::1%eth0" })), "fe80:0:0:0");
+  }],
+  ["IPv6 clients are keyed by their /64, so rotating the host part does not dodge a limit", () => {
+    const a = requestIp(headers({ "x-forwarded-for": "2001:db8:aaaa:bbbb:1111:2222:3333:4444" }));
+    const b = requestIp(headers({ "x-forwarded-for": "2001:db8:aaaa:bbbb:ffff:eeee:dddd:cccc" }));
+    const c = requestIp(headers({ "x-forwarded-for": "2001:db8:aaaa:cccc::1" }));
+    assert.equal(a, b);
+    assert.notEqual(a, c);
+    assert.equal(a, "2001:db8:aaaa:bbbb");
+  }],
+  ["a malformed x-forwarded-for falls back to x-real-ip instead of everyone sharing one bucket", () => {
+    assert.equal(requestIp(headers({ "x-forwarded-for": "garbage here", "x-real-ip": "198.51.100.4" })), "198.51.100.4");
+    assert.equal(requestIp(headers({ "x-forwarded-for": "garbage here" })), "unknown");
+  }],
   ["a bucket key is stable inside a window and changes at the boundary", () => {
     const w = 60_000;
     const start = 60_000 * 1000; // the start of a window

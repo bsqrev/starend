@@ -12,6 +12,9 @@ export const tests: Array<[string, () => Promise<void>]> = [
     });
     assert.deepEqual(out, { ok: false, error: SERVER_UNREACHABLE });
     assert.ok(!SERVER_UNREACHABLE.includes("ETIMEDOUT"), "internals are not shown");
+    // The request may have been processed and only the answer lost, so the message must not promise it was not.
+    assert.match(SERVER_UNREACHABLE, /can.t be sure|not sure|can.t tell/i);
+    assert.doesNotMatch(SERVER_UNREACHABLE, /nothing was lost|nothing was saved|wasn.t saved/i);
   }],
   ["Next's own redirect and not-found signals are not swallowed", async () => {
     const redirect = Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;replace;/admin/login;307;" });

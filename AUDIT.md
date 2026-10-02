@@ -82,17 +82,17 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-27 | P1 | UX / Reliability | If a server action throws (database timeout, dropped connection), the admin form's transition rethrows into the error boundary and the page, with everything typed into it, is replaced by an error screen | done |
 | F-28 | P2 | Docs | SETUP.md still tells people to clone `thekhaledfarhad/redesign-preview` | done |
 | F-29 | P1 | Reliability / Ops | Found in review: if the code is deployed before the `rateLimit` migration (or the table is unreachable), every sign-in answers 500, because Better Auth's database limiter throws | done |
-| F-30 | P1 | Security | SSRF guard bypass: hex-form IPv4-mapped IPv6 such as `[::ffff:7f00:1]` (what the URL parser actually produces) and NAT64, 6to4 and IPv4-compatible forms were classed public | open |
-| F-31 | P1 | Security | Tracking calls after a visit start upsert a counter row keyed by an attacker-chosen visit id (write amplification); the per-address key uses the full IPv6 address and gives up on a malformed header instead of falling back | open |
-| F-32 | P1 | Security / Ops | The e2e "local database only" guard checks `DATABASE_URL` but the admin script prefers `DIRECT_URL`, so a hosted `DIRECT_URL` would receive the test admin; some specs delete rows with broad `LIKE` patterns | open |
-| F-33 | P2 | Security | Change password through the server action bypasses Better Auth's HTTP rate limit, so a stolen session can guess the current password without limit | open |
-| F-34 | P2 | Reliability | The sign-in audit hook looks the user up outside its error handling: a database blip after the session row is written turns sign-in into a 500 | open |
-| F-35 | P2 | Reliability | Retention deletes in one statement per table (a large backlog could time out), the route has no `maxDuration`, and a missing or wrong `CRON_SECRET` is silent | open |
-| F-36 | P2 | Quality | The auth-guard test is a regex: it ignores arrow-function exports, matches comments, and uses a 4-line window | open |
-| F-37 | P2 | Security / Ops | pnpm overrides use open `>=` ranges (two jumped a major version); the snippet check leaks an unread body on a non-200; `/api/health` is unthrottled with an uncleared timer | open |
-| F-38 | P2 | UX | The "couldn't reach the server" message says nothing was lost, but a lost response can mean the action did commit | open |
-| F-39 | P2 | Docs | Retention's effect on the returning-visitor signal is undocumented; OPERATIONS.md release step runs production migrations without saying approval is needed; CLAUDE.md has a truncated line; change-password limit claim is wrong | open |
-| F-40 | P2 | Quality | e2e hygiene: hardcoded port 3100 in three specs, broad `DELETE ... LIKE` cleanups | open |
+| F-30 | P1 | Security | SSRF guard bypass: hex-form IPv4-mapped IPv6 such as `[::ffff:7f00:1]` (what the URL parser actually produces) and NAT64, 6to4 and IPv4-compatible forms were classed public | done |
+| F-31 | P1 | Security | Tracking calls after a visit start upsert a counter row keyed by an attacker-chosen visit id (write amplification); the per-address key uses the full IPv6 address and gives up on a malformed header instead of falling back | done |
+| F-32 | P1 | Security / Ops | The e2e "local database only" guard checks `DATABASE_URL` but the admin script prefers `DIRECT_URL`, so a hosted `DIRECT_URL` would receive the test admin; some specs delete rows with broad `LIKE` patterns | done |
+| F-33 | P2 | Security | Change password through the server action bypasses Better Auth's HTTP rate limit, so a stolen session can guess the current password without limit | done |
+| F-34 | P2 | Reliability | The sign-in audit hook looks the user up outside its error handling: a database blip after the session row is written turns sign-in into a 500 | done |
+| F-35 | P2 | Reliability | Retention deletes in one statement per table (a large backlog could time out), the route has no `maxDuration`, and a missing or wrong `CRON_SECRET` is silent | done |
+| F-36 | P2 | Quality | The auth-guard test is a regex: it ignores arrow-function exports, matches comments, and uses a 4-line window | done |
+| F-37 | P2 | Security / Ops | pnpm overrides use open `>=` ranges (two jumped a major version); the snippet check leaks an unread body on a non-200; `/api/health` is unthrottled with an uncleared timer | done |
+| F-38 | P2 | UX | The "couldn't reach the server" message says nothing was lost, but a lost response can mean the action did commit | done |
+| F-39 | P2 | Docs | Retention's effect on the returning-visitor signal is undocumented; OPERATIONS.md release step runs production migrations without saying approval is needed; CLAUDE.md has a truncated line; change-password limit claim is wrong | done |
+| F-40 | P2 | Quality | e2e hygiene: hardcoded port 3100 in three specs, broad `DELETE ... LIKE` cleanups | done |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.

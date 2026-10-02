@@ -19,7 +19,8 @@ test("the public 404 has no WCAG A/AA violations", async ({ page }) => {
 
 test("every tab of a lead has no WCAG A/AA violations", async ({ page }) => {
   await signIn(page);
-  const { id } = await createLead(page, { company: `A11y Tabs ${Date.now()}`, currentUrl: "http://localhost:9/", rebuildUrl: "http://localhost:9/" });
+  const company = `A11y Tabs ${Date.now()}`;
+  const { id } = await createLead(page, { company, currentUrl: "http://localhost:9/", rebuildUrl: "http://localhost:9/" });
   const found: string[] = [];
   for (const tab of ["lead", "links", "content", "analytics"]) {
     await page.goto(`/admin/previews/${id}?tab=${tab}`);
@@ -29,7 +30,7 @@ test("every tab of a lead has no WCAG A/AA violations", async ({ page }) => {
   }
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
-  await c.query(`delete from previews where company like 'A11y Tabs%'`);
+  await c.query(`delete from previews where id = $1`, [id]);
   await c.end();
   expect(found).toEqual([]);
 });

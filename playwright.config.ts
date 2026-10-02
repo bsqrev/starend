@@ -12,6 +12,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   globalSetup: "./e2e/global-setup.ts",
+  globalTeardown: "./e2e/global-teardown.ts",
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
@@ -22,6 +23,6 @@ export default defineConfig({
     url: `${BASE_URL}/admin/login`,
     reuseExistingServer: true,
     timeout: 120_000,
-    env: { NEXT_PUBLIC_APP_URL: BASE_URL, BETTER_AUTH_URL: BASE_URL, CRON_SECRET: "e2e-placeholder-cron-secret" },
+    env: { NEXT_PUBLIC_APP_URL: BASE_URL, BETTER_AUTH_URL: BASE_URL, CRON_SECRET: "e2e-placeholder-cron-secret", RETENTION_BATCH: "2" },
   },
 });

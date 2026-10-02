@@ -44,7 +44,7 @@ interaction events (clicks, sections read, text copied from the page, questions 
 
 | Data | Kept | Then |
 |---|---|---|
-| Identifying fields on a visit (IP, city, region, network, visitor id, user agent, referrer) | 90 days | Set to empty, the rest of the visit stays for the dashboard |
+| Identifying fields on a visit (IP, city, region, network, visitor id, user agent, referrer) | 90 days | Set to empty. The rest of the visit stays, so counts, time on page and sections read still show on the dashboard. One effect: the returning-visitor signal in a lead's heat needs the visitor id, so it only sees returns inside the 90 days |
 | The visit and its events | 24 months | Deleted |
 | Audit trail | 12 months | Deleted |
 | Rate-limit counters | 2 days | Deleted |
@@ -71,22 +71,24 @@ decision for the business, not a code change.
 
 | What | Limit | Key |
 |---|---|---|
-| Sign-in, change password | 5 per minute | client address |
+| Sign-in | 5 per minute | client address |
+| Change password (HTTP endpoint and the portal's form) | 5 per minute | client address, and per account for the form |
 | Everything else Better Auth serves | 100 per minute | client address |
 | Starting a visit (`POST /api/track`) | 60 per 10 minutes | client address |
-| Tracking calls after the start | 120 per minute | visit id |
+| Tracking calls after the start | 600 per minute | client address |
 
 Over the limit answers `429` with `Retry-After`. Counters live in the `rateLimit` table, so every serverless
 instance agrees. The client address is read from `x-forwarded-for`, which Vercel sets itself. Behind any other
 proxy that passes the header through untouched a caller could spoof it, and with no header at all every request
-shares one bucket. If the limiter's database call fails (a missed migration, an outage), every limiter fails open: sign-in and tracking
+shares one bucket (Better Auth, which reads the address itself, treats a multi-value header as untrusted and does the same). If the limiter's database call fails (a missed migration, an outage), every limiter fails open: sign-in and tracking
 keep working and a `rate_limit.unavailable` warning is logged. Apply migrations before deploying anyway.
 
 ## Releasing
 
 1. `pnpm typecheck && pnpm lint && pnpm test && pnpm build`, and `pnpm test:e2e` against a local database.
-2. If the change has a migration, apply it to production **before** the code that needs it: pull the production
-   connection strings as shown in SETUP.md, run `migrate deploy`, delete the file. Migrations here only add
+2. If the change has a migration, apply it to production **before** the code that needs it. That touches the production
+   database, so it needs explicit approval first (CLAUDE.md): pull the production connection strings as shown in
+   SETUP.md, run `migrate deploy`, delete the file. Migrations here only add
    (tables, columns, indexes), so the previous code keeps working against the new schema.
 3. Push to `main`; Vercel builds and deploys it.
 4. Check `GET /api/health`, sign in, open a published `/web/<slug>`, look at **Activity**.
