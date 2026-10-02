@@ -59,7 +59,7 @@ export const tests: Array<[string, () => void]> = [
     assert.match(cron, /CRON_SECRET/);
     assert.match(cron, /timingSafeEqual/);
     for (const route of ["route.ts", "ping/route.ts", "event/route.ts", "events/route.ts"]) {
-      assert.match(readFileSync(`src/app/api/track/${route}`, "utf8"), /overLimit|limitView/, route);
+      assert.match(readFileSync(`src/app/api/track/${route}`, "utf8"), /overLimit|limitCalls/, route);
     }
   }],
 ];

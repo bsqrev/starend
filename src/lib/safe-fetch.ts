@@ -18,7 +18,7 @@ function ipv4Parts(ip: string): number[] | null {
 }
 
 /** Eight 16-bit groups of an IPv6 address (handles "::" and a dotted IPv4 tail), or null if it is not one. */
-function parseIpv6(text: string): number[] | null {
+export function parseIpv6(text: string): number[] | null {
   let value = text.toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
   const tail = value.match(/(\d+\.\d+\.\d+\.\d+)$/);
   if (tail) {

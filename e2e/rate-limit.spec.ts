@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import pg from "pg";
 
 // Each test uses its own pretend client address (the host sets x-forwarded-for in production), so runs don't share a window.
 const fakeIp = () => `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
@@ -43,4 +44,21 @@ test("the right password from another address still signs in", async ({ request 
     data: { email: process.env.E2E_ADMIN_EMAIL, password: process.env.E2E_ADMIN_PASSWORD },
   });
   expect(res.status()).toBe(200);
+});
+
+test("tracking calls are counted per client address, never per caller-chosen visit id", async ({ request }) => {
+  const headers = { "x-forwarded-for": fakeIp(), "content-type": "application/json" };
+  const ids = Array.from({ length: 6 }, (_, i) => `flood${Date.now()}x${i}abcdef`);
+  for (const viewId of ids) {
+    await request.post("/api/track/ping", { headers, data: { viewId, activeMs: 1, maxScrollPct: 1 } });
+    await request.post("/api/track/events", { headers, data: { viewId, events: [] } });
+  }
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  try {
+    const rows = await db.query(`select key from "rateLimit" where key like $1`, [`%${ids[0]}%`]);
+    expect(rows.rows, "no counter row is created per visit id").toEqual([]);
+  } finally {
+    await db.end();
+  }
 });
