@@ -370,10 +370,10 @@ export default function Compare({ before, after, labels }: Props) {
           }}
         >
           {/* Labels are plain captions, not buttons: no border, muted text. They float over the sites, so they keep an opaque (bg-raised) backing. */}
-          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t3 sm:left-3 sm:top-3">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t-muted sm:left-3 sm:top-3">
             Existing
           </span>
-          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t3 sm:right-3 sm:top-3">
+          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t-muted sm:right-3 sm:top-3">
             Rebuild
           </span>
 
