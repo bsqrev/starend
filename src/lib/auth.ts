@@ -6,7 +6,7 @@ import { audit } from "./audit.server";
 import { auditSignIn } from "./sign-in-audit";
 import { log } from "./log";
 import { prisma } from "./prisma";
-import { authLimiterWho } from "./rate-limit";
+import { AUTH_RULES, authLimiterWho } from "./rate-limit";
 import { overLimit } from "./rate-limit.server";
 
 export const auth = betterAuth({
@@ -36,10 +36,7 @@ export const auth = betterAuth({
     enabled: true,
     window: 60,
     max: 100,
-    customRules: {
-      "/sign-in/email": { window: 60, max: 5 },
-      "/change-password": { window: 60, max: 5 },
-    },
+    customRules: AUTH_RULES,
     customStorage: {
       consume: async (key, rule) => {
         const result = await overLimit({ name: "auth", who: authLimiterWho(key), limit: rule.max, windowMs: rule.window * 1000 });

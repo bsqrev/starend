@@ -61,7 +61,9 @@ test("tracking calls are counted per client address, never per caller-chosen vis
     expect(rows.rows, "no counter row is created per visit id").toEqual([]);
     const prefix = headers["x-forwarded-for"].replace(/::1$/, "");
     const byAddress = await db.query(`select key from "rateLimit" where key like $1`, [`app:track-calls:${prefix}:%`]);
-    expect(byAddress.rows.length, "the calls were counted against the client's /64").toBe(1);
+    // One row, or two if the twelve calls happened to straddle a one-minute window boundary.
+    expect(byAddress.rows.length, "the calls were counted against the client's /64").toBeGreaterThanOrEqual(1);
+    expect(byAddress.rows.length).toBeLessThanOrEqual(2);
   } finally {
     await db.end();
   }
@@ -76,6 +78,10 @@ test("made-up auth paths do not create a counter row each", async ({ request }) 
   try {
     const rows = await db.query(`select key from "rateLimit" where key like $1`, [`%${marker}%`]);
     expect(rows.rows).toEqual([]);
+    // ...and the requests were not simply uncounted: they share one "<address>|*" counter.
+    const shared = await db.query(`select key, count from "rateLimit" where key like 'app:auth:%|*:%' and "lastRequest" > $1 order by "lastRequest" desc limit 1`, [Date.now() - 60_000]);
+    expect(shared.rows.length, "a shared counter exists").toBe(1);
+    expect(shared.rows[0].count).toBeGreaterThanOrEqual(6);
   } finally {
     await db.end();
   }

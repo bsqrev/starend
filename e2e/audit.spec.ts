@@ -45,7 +45,7 @@ test("the audit trail keeps the admin's full address, not the /64 the limiter co
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
   try {
-    const signedIn = await c.query(`select "ipAddress" from audit_log where "actorEmail" = $1 and action = 'auth.signed_in' order by "createdAt" desc limit 1`, [process.env.E2E_ADMIN_EMAIL]);
+    const signedIn = await c.query(`select "ipAddress" from audit_log where "actorEmail" = $1 and action = 'auth.signed_in' order by "createdAt" desc limit 1`, [process.env.E2E_ADMIN_EMAIL!.toLowerCase()]);
     const created = await c.query(`select "ipAddress" from audit_log where "targetId" = $1 and action = 'lead.created'`, [id]);
     expect(signedIn.rows[0]?.ipAddress).toBe(address);
     expect(created.rows[0]?.ipAddress).toBe(address);

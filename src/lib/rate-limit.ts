@@ -54,8 +54,15 @@ export function retryAfterSeconds(windowMs: number, now: number): number {
   return Math.max(1, Math.ceil((windowMs - (now % windowMs)) / 1000));
 }
 
-/** The paths Better Auth limits with their own rule (see auth.ts). Everything else shares one counter per address. */
-const OWN_RULE_PATHS = new Set(["/sign-in/email", "/change-password"]);
+/**
+ * The paths Better Auth limits with their own rule, used by auth.ts as its `customRules` and below to decide which
+ * paths keep their own counter. One list, so adding a rule cannot leave its path folded into the shared counter.
+ */
+export const AUTH_RULES = {
+  "/sign-in/email": { window: 60, max: 5 },
+  "/change-password": { window: 60, max: 5 },
+};
+const OWN_RULE_PATHS = new Set(Object.keys(AUTH_RULES));
 
 /**
  * Better Auth's limiter key is "<address>|<path>" for any request, including paths that do not exist, so used

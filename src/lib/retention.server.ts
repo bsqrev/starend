@@ -73,10 +73,11 @@ export async function runRetention(now = new Date()) {
     { budgetMs: share(5_000) },
   );
   // Sessions and verification rows are few (one per admin sign-in), so one statement each is fine.
-  const sessionsDeleted = (await prisma.session.deleteMany({ where: { expiresAt: { lt: now } } })).count;
-  const verificationsDeleted = (await prisma.verification.deleteMany({ where: { expiresAt: { lt: now } } })).count;
+  const timeForSmallSteps = share(5_000) > 0;
+  const sessionsDeleted = timeForSmallSteps ? (await prisma.session.deleteMany({ where: { expiresAt: { lt: now } } })).count : 0;
+  const verificationsDeleted = timeForSmallSteps ? (await prisma.verification.deleteMany({ where: { expiresAt: { lt: now } } })).count : 0;
 
-  const complete = visitsDeleted.complete && visitsAnonymised.complete && auditDeleted.complete && rateLimitDeleted.complete;
+  const complete = visitsDeleted.complete && visitsAnonymised.complete && auditDeleted.complete && rateLimitDeleted.complete && timeForSmallSteps;
   const result = {
     visitsDeleted: visitsDeleted.total,
     visitsAnonymised: visitsAnonymised.total,
