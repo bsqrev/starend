@@ -51,7 +51,8 @@ Full instructions: **[docs/SETUP.md](docs/SETUP.md)**.
 |---|---|
 | `pnpm dev` | Run the app locally |
 | `pnpm build` | `prisma generate` + production build |
-| `pnpm typecheck` / `pnpm lint` / `pnpm test` | Checks CI runs on every PR |
+| `pnpm typecheck` / `pnpm lint` / `pnpm test` | Checks CI runs on every PR (lint allows no warnings) |
+| `pnpm test:e2e` | Playwright browser tests, local database only |
 | `pnpm db:migrate` | Apply migrations locally; create a new one after editing `prisma/schema.prisma` |
 | `pnpm db:deploy` | Apply committed migrations to a deployed database |
 | `pnpm db:seed` | Add the Guy Muller Law example as a draft |
@@ -65,7 +66,8 @@ prisma/                 schema + migrations
 scripts/                admin/seed/capture scripts, unit tests
 src/app/admin/          portal: login, dashboard, create/edit, draft view, server actions
 src/app/web/[slug]/     public preview page
-src/app/api/            Better Auth handler, open tracking
+src/app/api/            Better Auth handler, open tracking, health check, retention cron
+e2e/                    Playwright browser tests
 src/components/preview/ the prospect-facing page and the compare frame
 src/components/admin/   portal components
 src/components/ui/      design-system primitives
@@ -76,5 +78,6 @@ src/lib/                prisma, auth, validation, embed check, helpers
 
 - [docs/SETUP.md](docs/SETUP.md): local setup, environment, migrations, CI
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): routes, data model, auth, decisions
+- [docs/OPERATIONS.md](docs/OPERATIONS.md): environment variables, health, retention, rate limits, releasing, rollback
 - [docs/NEW-PREVIEW.md](docs/NEW-PREVIEW.md): the checklist for making and sending a preview
 - [CLAUDE.md](CLAUDE.md): rules for AI coding agents working in this repo

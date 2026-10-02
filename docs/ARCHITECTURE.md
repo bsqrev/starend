@@ -6,7 +6,7 @@ One Next.js app with two audiences:
 
 | Audience | Routes | Access |
 |---|---|---|
-| Brandsquare admins | `/admin`, `/admin/login`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]`, `/admin/admins`, `/admin/change-password` | Better Auth session |
+| Brandsquare admins | `/admin`, `/admin/login`, `/admin/leads`, `/admin/library`, `/admin/previews/new`, `/admin/previews/[id]`, `/admin/view/[id]`, `/admin/admins`, `/admin/activity`, `/admin/change-password` | Better Auth session |
 | Prospects | `/web/[slug]` | Anyone with the link, published previews only |
 
 `/` and `/web` redirect to `https://brandsquare.agency` (`ROOT_REDIRECT_URL`): the bare domain belongs to
@@ -50,6 +50,11 @@ lead never needs a deploy.
   **Questions** (FAQ). A row saved before Findings existed reads as having none. Until saved, pages use
   `src/lib/library-defaults.ts`: the 28 audit findings, draft pillars, included and process (all `sample`), and
   nothing made up for testimonials, case studies, guarantee or FAQ.
+- **AuditLog** (`audit_log`): who did what in the portal, written after each successful sensitive action by
+  `src/lib/audit.server.ts` (lead created, edited, published, unpublished, deleted; categories; library; password
+  reset and change; sign-in and sign-out). The actor is an email snapshot with no foreign key. Never holds secrets or page
+  content. Read at **Activity**. Purged after 12 months.
+- **RateLimit** (`rateLimit`): fixed-window counters, shared by Better Auth's sign-in limiter and our tracking limits.
 - **User / Session / Account / Verification**: Better Auth's tables.
 
 ## Auth
@@ -195,6 +200,17 @@ and Leads and the dashboard sort hottest first.
 analytics with a click map (desktop clicks drawn over the rebuild at 1440px).
 The embed check also records whether the rebuild's HTML includes the snippet.
 
+## Reliability and operations
+
+- `GET /api/health` pings the database. `src/instrumentation.ts` logs every unhandled error as one JSON line;
+  `error.tsx`, `global-error.tsx`, `not-found.tsx` and the portal's `loading.tsx` give every screen an error, empty
+  and loading state.
+- `GET /api/cron/retention` (Bearer `CRON_SECRET`, daily via `vercel.json`) anonymises and deletes old visitor data.
+- The embed check goes through `src/lib/safe-fetch.ts`, which refuses private, loopback and link-local addresses on
+  every redirect hop.
+- Everything an operator needs, including environment variables, retention, rate limits and rollback, is in
+  [OPERATIONS.md](OPERATIONS.md).
+
 ## Security notes
 
 - Headlines allow `<em>` only: everything is escaped, then bare `<em>`/`</em>` are
@@ -202,6 +218,9 @@ The embed check also records whether the rebuild's HTML includes the snippet.
 - URLs must be `http(s)`, validated server-side with the same zod schema the form uses.
 - `/admin/*` sends `X-Frame-Options: DENY`.
 - Opens by a signed-in admin aren't counted.
+- Rate limits on sign-in and tracking (`src/lib/rate-limit.server.ts`, Better Auth's `rateLimit`), baseline response headers in
+  `next.config.ts`, runtime validation of every server action's arguments (`src/lib/validation/action-input.ts`), and
+  tests that pin the auth guards, the list of API routes, row-level security and the absence of secrets in tracked files.
 - Row-level security is enabled on every table with no policies. On Supabase this
   closes the Data API (anon/authenticated keys) to all tables; Prisma connects as the
   table owner, which RLS doesn't restrict. New tables need `ENABLE ROW LEVEL SECURITY`
@@ -214,7 +233,7 @@ The embed check also records whether the rebuild's HTML includes the snippet.
 | Database rows instead of `leads.json` + per-lead Vercel projects | Publishing without a deploy; the earlier approach hit Vercel permission blocks and needed a project per lead |
 | Slug defaults to the lead's name (`guymullerlaw`), editable | Readable links. Trade-off: guessable. Mitigated by drafts being unreachable, no public index, and `noindex` |
 | Tailwind 4 + the vendored Evacor design system for the portal and the preview page | One visual language across the portal, the pitch page and the other Brandsquare apps; the pitch page keeps its own layout |
-| No test framework | Same convention as erp.bsq.ltd and chat.bsq.ltd |
+| Hand-rolled unit runner plus Playwright | Unit tests (`scripts/tests`) stay in the convention of erp.bsq.ltd and chat.bsq.ltd; browser flows, accessibility and layout run in Playwright (`e2e/`) |
 
 ## Production
 

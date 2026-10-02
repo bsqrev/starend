@@ -47,8 +47,8 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 
 ### Ops
 - [x] CI runs lint, typecheck, unit tests, e2e, audit and build (F-08; first real run happens on push)
-- [ ] Environment configuration documented (F-14)
-- [ ] Rollback plan documented (F-14)
+- [x] Environment configuration documented (docs/OPERATIONS.md, F-14)
+- [x] Rollback plan documented (docs/OPERATIONS.md, F-14)
 
 ## Findings
 
@@ -67,7 +67,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | done |
 | F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | done |
 | F-13 | P2 | Quality | Lint warning: unused `Status` import; Next warns about `scroll-behavior: smooth` | done |
-| F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
+| F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | done |
 | F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and `PreviewEvent.createdAt` (and the retention job) have no index | done |
 | F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | done |
 | F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | done |
