@@ -118,3 +118,10 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 F-13
 
 - `pnpm lint` is now `next lint --max-warnings 0`, so a warning fails CI. The vendored design-system folders are in `.eslintrc.json` `ignorePatterns` (read-only, their two `<img>` warnings are not ours to fix). Removed the unused `Status` import in `preview-page.tsx`. `<html>` carries `data-scroll-behavior="smooth"` to settle Next's warning about the design system's `scroll-behavior: smooth`. Lint failed on the unused import before the fix.
+
+## 2026-10-02 F-11
+
+- `pnpm audit` before: 19 advisories (11 high, 8 moderate); production-only: 8 (4 high). After: **0 in production dependencies, 2 high in dev tooling**: `extract-zip` via `puppeteer-core` (used only by `pnpm capture`) has no patched release anywhere. No critical advisories at any point.
+- Fix: `overrides` in `pnpm-workspace.yaml` pin the transitive packages to their first patched release (postcss 8.4.31 inside Next to 8.5.x, mysql2, deepmerge-ts 7 to 8, fast-uri, ip-address, basic-ftp, brace-expansion). `brace-expansion` got exact targets (1.1.21, 5.0.12) because a bare `>=` pulled the 5.x major into minimatch 3. Each line has a note to drop it once the parent ships the fix.
+- Verified after the install: unit tests, production build, `prisma generate` and the full browser suite (it runs against the same build). No test changed.
+- A scheduled `pnpm audit --prod --audit-level=high` now runs in CI (F-08).

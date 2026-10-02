@@ -17,7 +17,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Input validation on every server action and API route (F-10)
 - [ ] No secrets in code (scan, F-19)
 - [x] Rate limiting on public endpoints and sign-in (F-03)
-- [ ] No critical or high dependency vulnerabilities (F-11)
+- [x] No critical or high dependency vulnerabilities in production dependencies (F-11; 2 high remain in the dev-only capture tool, no fix exists)
 - [x] Server-side requests cannot reach private networks (F-04)
 - [x] Security headers (F-09)
 
@@ -64,7 +64,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
 | F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | done |
 | F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | done |
-| F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | open |
+| F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | done |
 | F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | done |
 | F-13 | P2 | Quality | Lint warning: unused `Status` import; Next warns about `scroll-behavior: smooth` | done |
 | F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
