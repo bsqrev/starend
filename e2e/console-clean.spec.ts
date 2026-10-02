@@ -16,7 +16,7 @@ test("the portal and the prospect page load without console noise from our own c
   });
   page.on("pageerror", (e) => noise.push(`pageerror: ${e.message.slice(0, 140)}`));
   page.on("response", (r) => {
-    if (r.url().startsWith(base) && r.status() >= 400 && !r.url().includes("/api/auth/") && !r.url().includes("favicon")) noise.push(`${r.status()} ${r.url().replace(base, "")}`);
+    if (r.url().startsWith(base) && r.status() >= 400 && !r.url().includes("favicon")) noise.push(`${r.status()} ${r.url().replace(base, "")}`);
   });
 
   const slug = `console${Date.now()}`;
