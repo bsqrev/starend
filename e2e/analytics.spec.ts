@@ -56,5 +56,9 @@ test("a prospect's visit shows up in the dashboard and on the lead's Analytics t
   await page.goto(`/admin/previews/${previewId}?tab=analytics`);
   await expect(page.getByRole("tabpanel")).toBeVisible();
   await expect(page.getByText(/visit/i).first()).toBeVisible();
+  // with real data in the tables the page still fits the screen
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.goto("/admin");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(problems).toEqual([]);
 });

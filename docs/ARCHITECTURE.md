@@ -54,7 +54,7 @@ lead never needs a deploy.
   `src/lib/audit.server.ts` (lead created, edited, published, unpublished, deleted; categories; library; password
   reset and change; sign-in and sign-out). The actor is an email snapshot with no foreign key. Never holds secrets or page
   content. Read at **Activity**. Purged after 12 months.
-- **RateLimit** (`rateLimit`): fixed-window counters, shared by Better Auth's sign-in limiter and our tracking limits.
+- **RateLimit** (`rateLimit`): fixed-window counters for the tracking limits and, through `customStorage`, Better Auth's sign-in limiter. Both fail open if the table is unavailable.
 - **User / Session / Account / Verification**: Better Auth's tables.
 
 ## Auth

@@ -180,3 +180,9 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 test quality note
 
 - My first version of the library save test asserted \`/saved/i\`, which the idle save bar text ("All changes saved") also satisfies, and read the field before the form had filled in, so it saved a blank title once and left an edited pillar in the local library (the blank was rejected by validation, the edit was not). Caught when the full run failed. The test now waits for the form, asserts the exact success sentence, restores the original and checks it after a reload. The local library row was deleted so it falls back to the defaults. Lesson applied to the other new specs: assertions name the exact message.
+
+## 2026-10-02 F-29
+
+- Found in reviewer mode: renaming the `rateLimit` table locally made **every sign-in answer 500** (Better Auth's database limiter throws), while tracking failed open. That means deploying the code before applying the migration, or a database hiccup in that table, locks every admin out.
+- Fix: Better Auth now uses `rateLimit.customStorage.consume`, backed by the same fail-open counter as the tracking limits (`overLimit`). Behaviour when the table works is unchanged (the 5 per minute sign-in limit and the 429 tests pass); when it does not, sign-in works and a `rate_limit.unavailable` warning is logged.
+- Test: `e2e/limiter-outage.spec.ts` renames the table, expects sign-in 200 and tracking to reach its lookup, and restores the table in a `finally`. Failed before (500), passes after. Docs updated; the Better Auth pruning of expired rows no longer applies, the retention job already purges them.
