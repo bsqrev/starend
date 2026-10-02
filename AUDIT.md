@@ -25,7 +25,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [ ] Error boundaries (F-02)
 - [ ] Error logging (F-07)
 - [ ] Timeouts and retries on external calls (F-20)
-- [ ] Health check endpoint (F-01)
+- [x] Health check endpoint (F-01)
 
 ### Performance
 - [ ] Lighthouse 90+ on key pages (F-21)
@@ -54,7 +54,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 
 | ID | Pri | Area | Finding | State |
 |---|---|---|---|---|
-| F-01 | P1 | Reliability | No health check endpoint | open |
+| F-01 | P1 | Reliability | No health check endpoint | done |
 | F-02 | P1 | Reliability / UX | No `error.tsx`, `global-error.tsx` or custom `not-found.tsx`: an unhandled server error shows the framework default | open |
 | F-03 | P1 | Security | No rate limiting: `POST /api/track` writes a row per call for anyone who knows a published slug; sign-in has only the in-memory default limiter | open |
 | F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | open |
