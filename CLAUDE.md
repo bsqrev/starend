@@ -68,4 +68,4 @@ pnpm only; don't add a package-lock.json.
 - **Audit work:** `AUDIT.md` is the checklist and findings list, `AUDIT_LOG.md` records every change and
   decision. One branch per finding (`fix/<id>-<name>`), a failing test first, merge to `main` locally only.
   This workflow never pushes or deploys; that needs an explicit request from the user.
-- **Health:** `GET /api/health` (database ping), once F-01 lands.
+- **Health:** `GET /api/health` (database ping), .
