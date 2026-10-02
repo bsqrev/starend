@@ -49,3 +49,12 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Decision: saving a lead with such a URL is still allowed (admin-only input, and a Vercel rebuild is public anyway); only the server-side fetch is refused. `EMBED_CHECK_ALLOW_PRIVATE=true` lets local development check a rebuild running on localhost; it is ignored when `NODE_ENV=production`.
 - Test runner (`scripts/run-tests.ts`) now awaits async tests. No test was weakened.
 - Known limit: DNS can change between the check and the connection (rebinding). Only an admin can trigger the request and the body is never returned, so the residual risk is low; documented in the code.
+
+## 2026-10-02 F-03
+
+- New table `rateLimit` (migration `20261002124855_rate_limit`, RLS enabled in the same migration), shared by Better Auth's database-backed limiter and by our own counters (keys prefixed `app:`).
+- Sign-in and change-password: 5 per minute per client address (Better Auth `rateLimit` config, storage `database` because serverless instances share no memory). Everything else Better Auth serves: 100 per minute.
+- `POST /api/track` (creates a visit row): 60 per 10 minutes per client address, checked before anything else. `/api/track/ping`, `event` and `events`: 120 per minute per visit id (a real page sends about 30). Over the limit: 429 with `Retry-After`. One atomic upsert per check. If the limiter's database call fails, the request is allowed and a warning is logged (tracking must not go down with the limiter).
+- Tests: `scripts/tests/rate-limit.test.ts` (5 unit tests; one of my own assertions was wrong about window alignment and was corrected, the code was right) and `e2e/rate-limit.spec.ts` (visit start throttled but not before 30 calls, other addresses unaffected, 5 wrong passwords throttled, right password from another address works). Each e2e test uses its own pretend address via `x-forwarded-for`, so runs do not share a window.
+- Reviewer pass: the client address is trusted from `x-forwarded-for`; that is correct on Vercel (the platform sets it) but means anyone fronting this app with a proxy that passes the header through unchanged can be spoofed. Documented in docs/OPERATIONS.md (F-14). Office networks share one address: 60 visits per 10 minutes is far above normal use.
+- Old counter rows are removed by the retention job (F-06).

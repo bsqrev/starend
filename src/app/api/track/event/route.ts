@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { MAX_EVENTS_PER_VIEW, VIEW_TTL_MS, eventInputSchema } from "@/lib/analytics";
+import { limitView } from "@/lib/rate-limit.server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
   const parsed = eventInputSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ ok: false }, { status: 400 });
   const event = parsed.data;
+  const limited = await limitView(event.viewId);
+  if (limited) return limited;
 
   const view = await prisma.previewView.findUnique({
     where: { id: event.viewId },

@@ -23,6 +23,18 @@ export const auth = betterAuth({
       mustChangePassword: { type: "boolean", defaultValue: false, input: false },
     },
   },
+  // Serverless instances don't share memory, so the counters live in the database ("rateLimit" table).
+  // Better Auth takes the client address from x-forwarded-for, which Vercel sets itself.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/change-password": { window: 60, max: 5 },
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,

@@ -82,6 +82,19 @@ model Verification {
   @@map("verification")
 }
 
+/// Fixed-window request counters. Better Auth's sign-in limiter writes here (its table is named
+/// "rateLimit"), and src/lib/rate-limit.server.ts uses the same table for the public tracking
+/// endpoints, with keys that start "app:". Old rows are purged by the retention job.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@index([lastRequest])
+  @@map("rateLimit")
+}
+
 // ── Previews ─────────────────────────────────────────────────────────────────
 
 enum PreviewStatus {
