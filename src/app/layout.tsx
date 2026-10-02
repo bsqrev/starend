@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="brand" className={`dark ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="brand" data-scroll-behavior="smooth" className={`dark ${inter.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: suiteThemeScript(THEME_STORAGE_KEY) }} />
       </head>

@@ -16,7 +16,6 @@ import { buttonVariants } from "@/components/evacor-ui/button";
 import { Panel, cardClasses } from "@/components/evacor-ui/card";
 import { cn } from "@/components/evacor-ui/cn";
 import { Pill } from "@/components/evacor-ui/pill";
-import { Status } from "@/components/evacor-ui/status";
 import { formatPoints } from "@/lib/points";
 import type { PreviewModel } from "@/lib/preview-model";
 import type { SectionKey } from "@/lib/sections";
