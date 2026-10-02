@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { auditSummary, type AuditAction } from "./audit";
 import { log } from "./log";
 import { prisma } from "./prisma";
-import { requestIp } from "./rate-limit";
+import { clientAddress } from "./rate-limit";
 
 type Actor = { id: string; email: string };
 type Target = { type?: string; id?: string; summary?: string | null };
@@ -34,8 +34,7 @@ export async function audit(actor: Actor, action: AuditAction, target: Target = 
 
 async function currentIp(): Promise<string | null> {
   try {
-    const ip = requestIp(await headers());
-    return ip === "unknown" ? null : ip;
+    return clientAddress(await headers());
   } catch {
     return null; // outside a request (a script, a test)
   }

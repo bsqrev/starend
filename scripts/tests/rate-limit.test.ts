@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { bucketKey, requestIp, retryAfterSeconds } from "../../src/lib/rate-limit";
+import { authLimiterWho, bucketKey, clientAddress, requestIp, retryAfterSeconds } from "../../src/lib/rate-limit";
 
 const headers = (init: Record<string, string>) => ({ get: (name: string) => init[name.toLowerCase()] ?? null });
 
-export const tests: Array<[string, () => void]> = [
+const baseTests: Array<[string, () => void]> = [
   ["the client is the first x-forwarded-for entry, trimmed", () => {
     assert.equal(requestIp(headers({ "x-forwarded-for": " 203.0.113.9 , 10.0.0.1" })), "203.0.113.9");
   }],
@@ -32,6 +32,24 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(requestIp(headers({ "x-forwarded-for": "garbage here", "x-real-ip": "198.51.100.4" })), "198.51.100.4");
     assert.equal(requestIp(headers({ "x-forwarded-for": "garbage here" })), "unknown");
   }],
+  ["the audit trail keeps the full address, the limiter keeps the /64", () => {
+    const h = headers({ "x-forwarded-for": "2001:db8:aaaa:bbbb:1:2:3:4" });
+    assert.equal(clientAddress(h), "2001:db8:aaaa:bbbb:1:2:3:4");
+    assert.equal(requestIp(h), "2001:db8:aaaa:bbbb");
+    assert.equal(clientAddress(headers({ "x-forwarded-for": "203.0.113.9:443" })), "203.0.113.9");
+    assert.equal(clientAddress(headers({})), null);
+  }],
+  ["an IPv4-mapped IPv6 client is its IPv4 address, for the audit trail and for the limiter", () => {
+    const h = headers({ "x-forwarded-for": "::ffff:203.0.113.9" });
+    assert.equal(clientAddress(h), "203.0.113.9");
+    assert.equal(requestIp(h), "203.0.113.9");
+    assert.equal(requestIp(headers({ "x-forwarded-for": "::ffff:cb00:7109" })), "203.0.113.9");
+  }],
+  ["an IPv4 address has one spelling: leading zeros and out-of-range octets are not addresses", () => {
+    for (const bad of ["010.1.1.1", "01.2.3.4", "1.2.3.04", "256.1.1.1", "1.2.3"]) assert.equal(requestIp(headers({ "x-forwarded-for": bad })), "unknown", bad);
+    assert.equal(requestIp(headers({ "x-forwarded-for": "10.1.1.1" })), "10.1.1.1");
+    assert.equal(requestIp(headers({ "x-forwarded-for": "0.0.0.0" })), "0.0.0.0");
+  }],
   ["a bucket key is stable inside a window and changes at the boundary", () => {
     const w = 60_000;
     const start = 60_000 * 1000; // the start of a window
@@ -47,3 +65,24 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(retryAfterSeconds(60_000, 120_000), 60);
   }],
 ];
+
+
+const authTests: Array<[string, () => void]> = [
+  ["the two paths with their own rule keep their own counter", () => {
+    assert.equal(authLimiterWho("203.0.113.9|/sign-in/email"), "203.0.113.9|/sign-in/email");
+    assert.equal(authLimiterWho("203.0.113.9|/change-password"), "203.0.113.9|/change-password");
+  }],
+  ["any other path shares one counter per address, so random paths cannot create rows without bound", () => {
+    const a = authLimiterWho("203.0.113.9|/random-1");
+    const b = authLimiterWho("203.0.113.9|/random-2/../x");
+    assert.equal(a, b);
+    assert.notEqual(a, authLimiterWho("203.0.113.10|/random-1"));
+    assert.ok(a.length < 80);
+  }],
+  ["a key with no path, or a huge one, is still bounded", () => {
+    assert.equal(authLimiterWho("203.0.113.9"), "203.0.113.9|*");
+    assert.ok(authLimiterWho("x".repeat(500) + "|/a").length <= 80);
+  }],
+];
+
+export const tests: Array<[string, () => void]> = [...baseTests, ...authTests];

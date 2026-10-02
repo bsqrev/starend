@@ -258,3 +258,14 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 flaky test fixed
 
 - \`e2e/rate-limit.spec.ts\` failed once in the full run ("another client address is not affected" got a 429): the pretend client addresses came from a pool of 250 and limits last ten minutes, so repeated runs collided. Every spec now takes a fresh address from \`uniqueClientIp()\` (documentation-range IPv6, 32 random bits in the /64 the limiter keys on). The product behaved correctly; the test was the problem.
+
+## 2026-10-02 F-41
+
+- Second independent review, verified: after F-31 the audit trail called `requestIp`, which now returns the /64 for IPv6, so an admin on `2001:db8:aaaa:bbbb:1:2:3:4` was logged as `2001:db8:aaaa:bbbb` (not an address), and an IPv4-mapped client as `0:0:0:0`.
+- Fix: `rate-limit.ts` now has one parser (`parseClient`) giving both the address (for records) and the bucket (for limits); `clientAddress` feeds the audit trail, `requestIp` feeds limits. IPv4-mapped IPv6 becomes its IPv4 for both. The sign-in row also reads the request's address instead of Better Auth's shortened session copy. Tests: unit (failing first on the missing export) and `e2e/audit.spec.ts` (a sign-in and a lead creation from a full IPv6 address are stored whole).
+
+## 2026-10-02 F-43
+
+- Second independent review, verified: (a) Better Auth runs its limiter before route matching with the key `<address>|<path>`, so each made-up `/api/auth/<x>` created a counter row (the same amplification F-31 closed for tracking); (b) IPv4 had several spellings (`010.1.1.1` and `10.1.1.1` were separate buckets); (c) IPv4-mapped IPv6 collapsed into the single bucket `0:0:0:0`.
+- Fix: (a) `authLimiterWho` keeps the per-path counter only for the two paths with their own rule (sign-in, change password) and folds every other path into one `<address>|*` counter, with the address part capped; (b) an IPv4 address is accepted only in canonical form (no leading zeros, octets 0 to 255), else the next header is tried; (c) mapped addresses are their IPv4. Unit tests written first; `e2e/rate-limit.spec.ts` requests six made-up auth paths and finds no row containing them, and the tracking test now also asserts the positive: a `track-calls` row exists for the client's /64.
+- Still noted in OPERATIONS.md: Better Auth ignores a multi-value `x-forwarded-for` unless trusted proxies are configured, while ours takes the first entry; identical on Vercel.

@@ -59,6 +59,23 @@ test("tracking calls are counted per client address, never per caller-chosen vis
   try {
     const rows = await db.query(`select key from "rateLimit" where key like $1`, [`%${ids[0]}%`]);
     expect(rows.rows, "no counter row is created per visit id").toEqual([]);
+    const prefix = headers["x-forwarded-for"].replace(/::1$/, "");
+    const byAddress = await db.query(`select key from "rateLimit" where key like $1`, [`app:track-calls:${prefix}:%`]);
+    expect(byAddress.rows.length, "the calls were counted against the client's /64").toBe(1);
+  } finally {
+    await db.end();
+  }
+});
+
+test("made-up auth paths do not create a counter row each", async ({ request }) => {
+  const headers = { "x-forwarded-for": uniqueClientIp(), origin: APP_ORIGIN };
+  const marker = `probe${Date.now()}`;
+  for (let i = 0; i < 6; i++) await request.get(`/api/auth/${marker}-${i}`, { headers });
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  try {
+    const rows = await db.query(`select key from "rateLimit" where key like $1`, [`%${marker}%`]);
+    expect(rows.rows).toEqual([]);
   } finally {
     await db.end();
   }
