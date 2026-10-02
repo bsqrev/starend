@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_BATCH_EVENTS, MAX_EVENTS_PER_VIEW, MAX_EVENT_AGE_MS, VIEW_TTL_MS, eventInputSchema } from "@/lib/analytics";
+import { limitView } from "@/lib/rate-limit.server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,8 @@ export async function POST(req: Request) {
   const batch = batchSchema.safeParse(body);
   if (!batch.success) return NextResponse.json({ ok: false }, { status: 400 });
   const { viewId } = batch.data;
+  const limited = await limitView(viewId);
+  if (limited) return limited;
 
   const view = await prisma.previewView.findUnique({
     where: { id: viewId },

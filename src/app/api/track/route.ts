@@ -3,6 +3,7 @@ import { deviceFromUserAgent, startInputSchema } from "@/lib/analytics";
 import { auth } from "@/lib/auth";
 import { lookupNetwork } from "@/lib/ip-network.server";
 import { prisma } from "@/lib/prisma";
+import { overLimit, requestIp, tooManyRequests } from "@/lib/rate-limit.server";
 import { isValidSlug } from "@/lib/slug";
 import { visitorGeo } from "@/lib/visitor-geo";
 
@@ -14,6 +15,10 @@ export const dynamic = "force-dynamic";
  * region, city, and the network when IPINFO_TOKEN is set). Signed-in admins aren't counted.
  */
 export async function POST(req: Request) {
+  // Every call here can write a row, so cap it per client address before doing anything else.
+  const limit = await overLimit({ name: "track-start", who: requestIp(req.headers), limit: 60, windowMs: 10 * 60_000 });
+  if (limit.over) return tooManyRequests(limit.retryAfter);
+
   let body: unknown;
   try {
     body = await req.json();

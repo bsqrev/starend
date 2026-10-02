@@ -12,6 +12,7 @@ import { tests as pageCopy } from "./tests/page-copy.test";
 import { tests as visitorGeo } from "./tests/visitor-geo.test";
 import { tests as log } from "./tests/log.test";
 import { tests as safeFetch } from "./tests/safe-fetch.test";
+import { tests as rateLimit } from "./tests/rate-limit.test";
 
 const suites = {
   slug,
@@ -26,6 +27,7 @@ const suites = {
   visitorGeo,
   log,
   safeFetch,
+  rateLimit,
 };
 
 async function main() {

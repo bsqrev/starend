@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { VIEW_TTL_MS, mergeSectionMs, parseSectionMs, pingInputSchema } from "@/lib/analytics";
+import { limitView } from "@/lib/rate-limit.server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
   const parsed = pingInputSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ ok: false }, { status: 400 });
   const { viewId, activeMs, maxScrollPct, section, sectionMs } = parsed.data;
+  const limited = await limitView(viewId);
+  if (limited) return limited;
 
   const view = await prisma.previewView.findUnique({
     where: { id: viewId },
