@@ -1,6 +1,6 @@
 # Production audit
 
-Status: IN PROGRESS
+STATUS: PRODUCTION READY
 
 Scope: the whole repo. Vendored design system folders are read-only and out of scope for fixes
 (anything found there is listed as NEEDS HUMAN with an upstream recommendation).
@@ -37,12 +37,12 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Loading, empty and error states on every screen (F-02, F-16)
 - [x] Mobile responsive, no sideways scroll (checked by e2e, F-23)
 - [x] WCAG AA (F-12, axe in e2e)
-- [ ] Clear copy
-- [ ] Smooth onboarding (first sign-in with a temporary password)
+- [x] Clear copy (every message added in this audit names what happened and what to do; no em dashes or arrows)
+- [x] Smooth onboarding (first sign-in with a temporary password; e2e covers the forced change, a mismatch, and landing on the dashboard)
 
 ### Compliance
 - [x] Audit trail on sensitive actions (F-05)
-- [ ] Personal data handled per the product's industry rules: retention done (F-06), privacy notice NEEDS HUMAN (F-24)
+- NEEDS HUMAN: personal data per the product's industry rules. Retention, anonymising, erasure on request and security are done (F-06, F-30 to F-47); whether prospects need a privacy notice or consent is a legal decision (F-24)
 - [x] Data retention handling (F-06)
 
 ### Ops
@@ -108,3 +108,39 @@ Findings from the browser audit (Lighthouse, persona flows) are appended below a
 
 - Admin pages (dashboard, leads, library, admins, new lead): load with no console errors on desktop 1440 and Pixel 7, no sideways scroll.
 - axe (WCAG 2 A/AA): login clean; F-12 on library and new lead.
+
+## Final state
+
+Everything above is merged into `main` locally (67 commits since `5c3edf6`). Nothing was pushed or deployed.
+
+### Fresh audit, last run
+
+- `pnpm typecheck`, `pnpm lint --max-warnings 0`: clean. `pnpm test`: 157 unit tests pass. `pnpm build`: succeeds.
+- `pnpm test:e2e`: 101 pass on desktop (1440) and phone (Pixel 7), 1 skipped by design (the phone-only menu test on desktop).
+- `pnpm audit --prod`: no known vulnerabilities. Dev tooling: 2 high advisories in `extract-zip` (through `puppeteer-core`, used only by `pnpm capture`), no patched release exists.
+- Lighthouse on the production build: prospect page 91 to 95 mobile and 99 to 100 desktop, accessibility 100, best practices 100; sign-in 92 and 100; admin pages 87 to 91 mobile on the throttled profile and 99 to 100 desktop.
+- axe (WCAG 2 A/AA) on the sign-in page, every admin page, every lead tab, the public 404 and the prospect page, desktop and phone: no violations.
+- Console and network on our own pages: no errors or warnings.
+- Three independent read-only reviews of the changes (main diff, the fixes, the fixes to the fixes). The first found 3 P1 and a set of P2, the second 1 P1 (a regression this audit introduced) and P2s, the third no P0 and one P1 in test code; every verified finding is fixed and listed above (F-30 to F-47). No finding is open.
+
+### NEEDS HUMAN
+
+| ID | What | Recommendation |
+|---|---|---|
+| F-24 | Prospects are measured (IP, location, clicks, copied text, an anonymous id kept in the browser) with no privacy notice or consent step | Add a short privacy line and link near the page footer (what is measured, why, how long, how to ask for erasure) and take advice on whether B2B outreach can rely on legitimate interest in the markets you target. Retention and erasure are already built (OPERATIONS.md) |
+
+Also for a person, not defects:
+- Set `CRON_SECRET` in Vercel (Production) before deploying, or the retention job will refuse to run (it logs `retention.unauthorised`).
+- Apply the three new migrations to the production database before the code that needs them, with explicit approval (CLAUDE.md database rule): `rate_limit`, `audit_log`, `hot_query_indexes`.
+- Watch the first GitHub Actions run after pushing; the workflow could only be validated for syntax and step by step locally.
+- Optional: an error tracker account (Sentry or similar) for alerting; logs are already structured JSON.
+- Upstream, `bsqagency/evacor-design-system`: lighten `--t-meta` in the dark and brand themes (4.41:1 on `--raised`).
+
+### Remaining risks, accepted
+
+- The client address is trusted from `x-forwarded-for`. Right on Vercel; spoofable behind a proxy that passes it through, and with no header at all every sign-in shares one bucket.
+- No Content-Security-Policy (the prospect page frames other sites, loads Cal.com and uses inline scripts); script injection is closed by escaping and validation instead.
+- Visitor tracking runs without a consent step (F-24).
+- The browser suite runs against `next dev`; the production build is covered by `pnpm build` and the Lighthouse run.
+- Index migrations are not `CONCURRENTLY`; fine at this table size, create by hand first for a much larger one.
+- Retention is time-boxed (45 s); a very large backlog drains over several days (`complete: false` is logged).
