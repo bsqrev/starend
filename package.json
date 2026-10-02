@@ -10,7 +10,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "next lint --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "node -e \"require('fs').rmSync('.test-build',{recursive:true,force:true})\" && tsc -p scripts/tsconfig.test.json && node .test-build/scripts/run-tests.js",
     "postinstall": "prisma generate",

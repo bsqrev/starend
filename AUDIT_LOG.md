@@ -114,3 +114,7 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - New `src/lib/validation/action-input.ts` (`idSchema`, `statusSchema`) with 3 unit tests written first (module missing, then green). Every server action that takes an id or a status now validates it after `requireAdmin()` and before touching the database, and answers "That request wasn’t valid" instead of a Prisma error. Form payloads were already zod-validated. The auth guard test still passes, so the guard stays first.
 - The F-09 commit rides on this branch (cut from it); both merged together after one full run.
+
+## 2026-10-02 F-13
+
+- `pnpm lint` is now `next lint --max-warnings 0`, so a warning fails CI. The vendored design-system folders are in `.eslintrc.json` `ignorePatterns` (read-only, their two `<img>` warnings are not ours to fix). Removed the unused `Status` import in `preview-page.tsx`. `<html>` carries `data-scroll-behavior="smooth"` to settle Next's warning about the design system's `scroll-behavior: smooth`. Lint failed on the unused import before the fix.
