@@ -18,3 +18,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Upstream recommendation for `bsqagency/evacor-design-system`: lighten `--t-meta` in the dark and brand themes by a few percent so it passes on `--raised` too.
 - Test: `e2e/a11y.spec.ts` (axe WCAG 2 A/AA on login and every admin page, desktop and mobile). Failed before, passes now.
 - Reviewer pass: one-line class change, no behaviour change; text still reads clearly in the screenshot.
+
+## 2026-10-02 F-01
+
+- Added `GET /api/health` (`src/app/api/health/route.ts`): `SELECT 1` with a 5s timeout, 200 `{ok,db}` or 503, `no-store`, no internals in the body. Not behind the admin middleware (matcher is /admin only). Test: `e2e/health.spec.ts`.
+- Reviewer pass: endpoint is unauthenticated by design, returns no version or error text; the error is logged server side only.
