@@ -1,10 +1,12 @@
 import "server-only";
 import { log } from "./log";
 import { prisma } from "./prisma";
-import { cutoffs, drain, retentionConfig } from "./retention";
+import { batchSize, cutoffs, drain, retentionConfig, shareOf } from "./retention";
 
 /** Rows per statement. Small enough to finish well inside the database query timeout. */
-const BATCH = Math.max(1, Number(process.env.RETENTION_BATCH) || 2000);
+const BATCH = batchSize(process.env);
+/** Deleting a visit also deletes its events (up to 2000 each), so those batches are a fifth the size. */
+const VISIT_DELETE_BATCH = Math.max(1, Math.floor(BATCH / 5));
 /** The cron route's maxDuration is 60 seconds; leave room to answer. */
 const BUDGET_MS = 45_000;
 
@@ -13,17 +15,11 @@ export async function runRetention(now = new Date()) {
   const config = retentionConfig(process.env);
   const cut = cutoffs(config, now);
   const started = Date.now();
-  const left = () => Math.max(1_000, BUDGET_MS - (Date.now() - started));
+  // Each step gets at most its cap of what is left, so the first steps cannot use the whole budget and starve the
+  // later ones, and a step that finds no time left does not run at all.
+  const share = (capMs: number) => shareOf(BUDGET_MS - (Date.now() - started), capMs);
 
-  // Deleting first means the anonymise step never wastes work on rows that are about to go.
-  const visitsDeleted = await drain(
-    async () => {
-      const rows = await prisma.previewView.findMany({ where: { openedAt: { lt: cut.deleteBefore } }, select: { id: true }, take: BATCH });
-      if (rows.length === 0) return 0;
-      return (await prisma.previewView.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } })).count;
-    },
-    { budgetMs: left() },
-  );
+  // Anonymising comes first: it is the step that protects people, and deleting rows after 24 months can wait a day.
   const visitsAnonymised = await drain(
     async () => {
       const rows = await prisma.previewView.findMany({
@@ -50,7 +46,15 @@ export async function runRetention(now = new Date()) {
         })
       ).count;
     },
-    { budgetMs: left() },
+    { budgetMs: share(15_000) },
+  );
+  const visitsDeleted = await drain(
+    async () => {
+      const rows = await prisma.previewView.findMany({ where: { openedAt: { lt: cut.deleteBefore } }, select: { id: true }, take: VISIT_DELETE_BATCH });
+      if (rows.length === 0) return 0;
+      return (await prisma.previewView.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } })).count;
+    },
+    { budgetMs: share(15_000) },
   );
   const auditDeleted = await drain(
     async () => {
@@ -58,7 +62,7 @@ export async function runRetention(now = new Date()) {
       if (rows.length === 0) return 0;
       return (await prisma.auditLog.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } })).count;
     },
-    { budgetMs: left() },
+    { budgetMs: share(5_000) },
   );
   const rateLimitDeleted = await drain(
     async () => {
@@ -66,7 +70,7 @@ export async function runRetention(now = new Date()) {
       if (rows.length === 0) return 0;
       return (await prisma.rateLimit.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } })).count;
     },
-    { budgetMs: left() },
+    { budgetMs: share(5_000) },
   );
   // Sessions and verification rows are few (one per admin sign-in), so one statement each is fine.
   const sessionsDeleted = (await prisma.session.deleteMany({ where: { expiresAt: { lt: now } } })).count;

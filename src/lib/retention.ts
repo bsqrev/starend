@@ -46,6 +46,7 @@ export type DrainResult = { total: number; complete: boolean };
  * client-side query timeout, and the budget stops the whole job from outliving the function's maximum duration.
  */
 export async function drain(batch: () => Promise<number>, opts: { budgetMs: number; now?: () => number }): Promise<DrainResult> {
+  if (opts.budgetMs <= 0) return { total: 0, complete: false }; // no time left: do not start a batch we cannot finish
   const now = opts.now ?? Date.now;
   const started = now();
   let total = 0;
@@ -55,4 +56,15 @@ export async function drain(batch: () => Promise<number>, opts: { budgetMs: numb
     if (done === 0) return { total, complete: true };
     if (now() - started >= opts.budgetMs) return { total, complete: false };
   }
+}
+
+/** Rows per batch: RETENTION_BATCH if it is a whole number from 1 up (capped at 5000), otherwise 500. */
+export function batchSize(env: Record<string, string | undefined>): number {
+  const parsed = Number(env.RETENTION_BATCH);
+  return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 5000) : 500;
+}
+
+/** What a step may spend: its own cap, or whatever is left of the job's budget, never negative. */
+export function shareOf(remainingMs: number, capMs: number): number {
+  return Math.max(0, Math.min(remainingMs, capMs));
 }

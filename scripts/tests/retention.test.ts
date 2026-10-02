@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cutoffs, drain, retentionConfig } from "../../src/lib/retention";
+import { batchSize, cutoffs, drain, retentionConfig, shareOf } from "../../src/lib/retention";
 
 const DAY = 86_400_000;
 
@@ -48,4 +48,28 @@ const asyncTests: Array<[string, () => Promise<void>]> = [
   }],
 ];
 
-export const tests: Array<[string, () => void | Promise<void>]> = [...syncTests, ...asyncTests];
+
+
+
+const hardeningTests: Array<[string, () => void | Promise<void>]> = [
+  ["the batch size is a whole number from 1 up, otherwise the default", () => {
+    assert.equal(batchSize({}), 500);
+    assert.equal(batchSize({ RETENTION_BATCH: "50" }), 50);
+    for (const bad of ["2.5", "0", "-4", "abc", ""]) assert.equal(batchSize({ RETENTION_BATCH: bad }), 500, bad);
+    assert.equal(batchSize({ RETENTION_BATCH: "50000" }), 5000, "capped");
+  }],
+  ["each step gets at most its share of what is left, and none starts when time is up", () => {
+    assert.equal(shareOf(45_000, 15_000), 15_000);
+    assert.equal(shareOf(8_000, 15_000), 8_000);
+    assert.equal(shareOf(0, 15_000), 0);
+    assert.equal(shareOf(-5, 15_000), 0);
+  }],
+  ["drain does not run a batch at all when it has no time", async () => {
+    let calls = 0;
+    const out = await drain(async () => { calls++; return 10; }, { budgetMs: 0 });
+    assert.deepEqual(out, { total: 0, complete: false });
+    assert.equal(calls, 0);
+  }],
+];
+
+export const tests: Array<[string, () => void | Promise<void>]> = [...syncTests, ...asyncTests, ...hardeningTests];
