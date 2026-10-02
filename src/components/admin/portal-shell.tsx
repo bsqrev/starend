@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { BookOpen, LayoutDashboard, LayoutList, Users } from "lucide-react";
+import { BookOpen, History, LayoutDashboard, LayoutList, Users } from "lucide-react";
 import { signOutAction } from "@/app/admin/actions";
 import BrandMark from "@/components/admin/brand-mark";
 import { SuiteShell, type SuiteNavGroup } from "@/components/suite-chrome/suite-chrome";
@@ -21,6 +21,7 @@ const NAV: SuiteNavGroup[] = [
     label: "Account",
     items: [
       { key: "admins", label: "Admins", href: "/admin/admins", icon: <Users /> },
+      { key: "activity", label: "Activity", href: "/admin/activity", icon: <History /> },
     ],
   },
 ];
@@ -32,6 +33,7 @@ function locate(pathname: string): { key: string; title: string } {
   if (pathname.startsWith("/admin/previews")) return { key: "leads", title: "Lead" };
   if (pathname.startsWith("/admin/library")) return { key: "library", title: "Library" };
   if (pathname.startsWith("/admin/admins")) return { key: "admins", title: "Admins" };
+  if (pathname.startsWith("/admin/activity")) return { key: "activity", title: "Activity" };
   return { key: "dashboard", title: "Dashboard" };
 }
 

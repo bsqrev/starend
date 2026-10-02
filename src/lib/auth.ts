@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { audit } from "./audit.server";
 import { prisma } from "./prisma";
 
 export const auth = betterAuth({
@@ -40,6 +41,15 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   databaseHooks: {
+    session: {
+      create: {
+        // A session is created exactly when someone signs in, so this is the sign-in record.
+        after: async (session) => {
+          const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { id: true, email: true } });
+          if (user) await audit(user, "auth.signed_in", {}, session.ipAddress ?? null);
+        },
+      },
+    },
     user: {
       create: {
         // Backstop under every path that could create a user through the auth

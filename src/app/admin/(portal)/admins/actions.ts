@@ -2,6 +2,7 @@
 
 import { hashPassword } from "better-auth/crypto";
 import { revalidatePath } from "next/cache";
+import { audit } from "@/lib/audit.server";
 import { requireAdmin } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { generateTemporaryPassword } from "@/lib/temporary-password";
@@ -42,7 +43,7 @@ export async function resetAdminPassword(userId: string): Promise<ResetPasswordR
     await tx.session.deleteMany({ where: { userId: user.id } });
   });
 
-  console.info(`[admins] ${session.user.email} reset the password for ${user.email}`);
+  await audit(session.user, "admin.password_reset", { type: "admin", id: user.id, summary: user.email });
   revalidatePath("/admin/admins");
   return { ok: true, email: user.email, temporaryPassword };
 }

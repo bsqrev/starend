@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
 
-const ADMIN_PAGES = ["/admin", "/admin/leads", "/admin/library", "/admin/admins", "/admin/previews/new"];
+const ADMIN_PAGES = ["/admin", "/admin/leads", "/admin/library", "/admin/admins", "/admin/activity", "/admin/previews/new"];
 
 test("login page has no WCAG A/AA violations", async ({ page }) => {
   await page.goto("/admin/login");
