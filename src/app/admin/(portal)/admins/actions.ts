@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit.server";
 import { requireAdmin } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
+import { INVALID_REQUEST, idSchema } from "@/lib/validation/action-input";
 import { generateTemporaryPassword } from "@/lib/temporary-password";
 
 export type ResetPasswordResult =
@@ -18,6 +19,7 @@ export type ResetPasswordResult =
  */
 export async function resetAdminPassword(userId: string): Promise<ResetPasswordResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(userId).success) return { ok: false, error: INVALID_REQUEST };
   if (session.user.id === userId) {
     return { ok: false, error: "Use “Change password” to change your own password." };
   }
