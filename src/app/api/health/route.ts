@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { log } from "@/lib/log";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export async function GET() {
     ]);
     return NextResponse.json({ ok: true, db: true }, { headers: NO_STORE });
   } catch (error) {
-    console.error("[health] database check failed", error instanceof Error ? error.message : error);
+    log.error("health.database_failed", { error });
     return NextResponse.json({ ok: false, db: false }, { status: 503, headers: NO_STORE });
   }
 }

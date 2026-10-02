@@ -10,6 +10,7 @@ import { tests as analytics } from "./tests/analytics.test";
 import { tests as library } from "./tests/library.test";
 import { tests as pageCopy } from "./tests/page-copy.test";
 import { tests as visitorGeo } from "./tests/visitor-geo.test";
+import { tests as log } from "./tests/log.test";
 
 const suites = {
   slug,
@@ -22,6 +23,7 @@ const suites = {
   pageCopy,
   library,
   visitorGeo,
+  log,
 };
 
 let failed = 0;

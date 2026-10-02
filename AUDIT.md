@@ -23,7 +23,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 
 ### Reliability
 - [x] Error boundaries (F-02)
-- [ ] Error logging (F-07)
+- [x] Error logging (F-07)
 - [ ] Timeouts and retries on external calls (F-20)
 - [x] Health check endpoint (F-01)
 
@@ -60,7 +60,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | open |
 | F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | open |
 | F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | open |
-| F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | open |
+| F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | done |
 | F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
 | F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | open |
 | F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | open |
