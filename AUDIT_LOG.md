@@ -11,3 +11,10 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Added Playwright (`@playwright/test`, `@axe-core/playwright`), `playwright.config.ts` (desktop 1440 and Pixel 7 projects, own dev server on port 3100) and `e2e/global-setup.ts`, which refuses to run unless `DATABASE_URL` is local.
 - Decision: the e2e suite lives in `e2e/` beside the unit tests in `scripts/tests/`. The existing hand-rolled unit runner stays; it matches the other Brandsquare apps.
 - Decision: no pushes and no deploys at any point (task rule). CLAUDE.md allows pushing to `main` when asked to ship; this run was not asked to ship, so everything stays local.
+
+## 2026-10-02 F-12
+
+- Cause: the design system's `--t-meta` (#7e7e7e) on the form save bar's raised surface measures 4.41:1 (AA needs 4.5:1). Fix: the save bar status text uses `--t-muted` (#919191) instead. The vendored token is untouched.
+- Upstream recommendation for `bsqagency/evacor-design-system`: lighten `--t-meta` in the dark and brand themes by a few percent so it passes on `--raised` too.
+- Test: `e2e/a11y.spec.ts` (axe WCAG 2 A/AA on login and every admin page, desktop and mobile). Failed before, passes now.
+- Reviewer pass: one-line class change, no behaviour change; text still reads clearly in the screenshot.

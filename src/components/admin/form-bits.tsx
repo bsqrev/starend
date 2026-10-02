@@ -219,7 +219,7 @@ export function SaveBar({
           {status.text}
         </p>
       ) : (
-        <p className="m-0 text-[13px] text-t-meta">{dirty ? "Unsaved changes" : "All changes saved"}</p>
+        <p className="m-0 text-[13px] text-t-muted">{dirty ? "Unsaved changes" : "All changes saved"}</p>
       )}
     </div>
   );

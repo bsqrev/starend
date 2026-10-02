@@ -36,7 +36,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 ### UX
 - [ ] Loading, empty and error states on every screen (F-02, F-16)
 - [ ] Mobile responsive, no sideways scroll (checked by e2e)
-- [ ] WCAG AA (F-12, axe in e2e)
+- [x] WCAG AA (F-12, axe in e2e)
 - [ ] Clear copy
 - [ ] Smooth onboarding (first sign-in with a temporary password)
 
@@ -65,7 +65,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | open |
 | F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | open |
 | F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | open |
-| F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | open |
+| F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | done |
 | F-13 | P2 | Quality | Lint warning: unused `Status` import; Next warns about `scroll-behavior: smooth` | open |
 | F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
 | F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and the rate limiter's per-IP lookup have no index | open |
