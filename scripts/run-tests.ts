@@ -20,6 +20,7 @@ import { tests as secrets } from "./tests/secrets.test";
 import { tests as dbConfig } from "./tests/db-config.test";
 import { tests as attempt } from "./tests/attempt.test";
 import { tests as localDb } from "./tests/local-db.test";
+import { tests as signInAudit } from "./tests/sign-in-audit.test";
 
 const suites = {
   slug,
@@ -42,6 +43,7 @@ const suites = {
   dbConfig,
   attempt,
   localDb,
+  signInAudit,
 };
 
 async function main() {

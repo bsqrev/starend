@@ -214,3 +214,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Reviewer finding, verified: `changePassword` calls `auth.api.changePassword` directly, which skips Better Auth's HTTP-level rate limit (my OPERATIONS.md claimed 5 a minute for change password, true only for the HTTP endpoint). A stolen session could guess the current password at full speed.
 - Fix: the action counts attempts per account (not per caller-chosen value) with the shared fail-open limiter, 5 a minute, and answers "Too many attempts. Wait a minute and try again." The guard test still passes (the session check stays first).
 - Test: `e2e/auth.spec.ts` makes wrong-password attempts through the form until the throttle message appears; failed before (nine incorrect answers, never throttled), passes after.
+
+## 2026-10-02 F-34
+
+- Reviewer finding, verified: the `session.create.after` hook did `prisma.user.findUnique` outside `audit()`'s try/catch, so a database failure right after the session row was written would turn a successful sign-in into a 500.
+- Fix: the hook body moved to `src/lib/sign-in-audit.ts` (`auditSignIn`, injected dependencies, 3 unit tests written first), with the lookup and the write both inside a try/catch. An unknown user records nothing.

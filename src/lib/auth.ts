@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { audit } from "./audit.server";
+import { auditSignIn } from "./sign-in-audit";
 import { prisma } from "./prisma";
 import { overLimit } from "./rate-limit.server";
 
@@ -52,10 +53,11 @@ export const auth = betterAuth({
     session: {
       create: {
         // A session is created exactly when someone signs in, so this is the sign-in record.
-        after: async (session) => {
-          const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { id: true, email: true } });
-          if (user) await audit(user, "auth.signed_in", {}, session.ipAddress ?? null);
-        },
+        after: (session) =>
+          auditSignIn(session, {
+            findUser: (id) => prisma.user.findUnique({ where: { id }, select: { id: true, email: true } }),
+            record: (user, ip) => audit(user, "auth.signed_in", {}, ip),
+          }),
       },
     },
     user: {
