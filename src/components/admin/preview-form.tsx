@@ -279,9 +279,11 @@ export default function PreviewForm(props: Props) {
       title="Findings"
       meta={`${findings.fields.length} of ${MAX_FINDINGS}`}
       action={
-        <>
+        // The header's action slot sizes to its content, so the cap is in viewport units: the picker and the
+        // button wrap onto two lines on a phone instead of pushing the page wider than the screen.
+        <div className="flex max-w-[calc(100vw-96px)] flex-wrap items-center gap-2">
           {libraryFindings.length > 0 && (
-            <div className="w-[420px] max-w-full">
+            <div className="w-[min(420px,calc(100vw-96px))]">
               <Select
                 value=""
                 onValueChange={(value) => {
@@ -314,7 +316,7 @@ export default function PreviewForm(props: Props) {
           >
             <Plus /> Add finding
           </BusyButton>
-        </>
+        </div>
       }
     >
       {findings.fields.map((field, index) => {

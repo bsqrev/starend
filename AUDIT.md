@@ -35,7 +35,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 
 ### UX
 - [x] Loading, empty and error states on every screen (F-02, F-16)
-- [ ] Mobile responsive, no sideways scroll (checked by e2e)
+- [x] Mobile responsive, no sideways scroll (checked by e2e, F-23)
 - [x] WCAG AA (F-12, axe in e2e)
 - [ ] Clear copy
 - [ ] Smooth onboarding (first sign-in with a temporary password)
@@ -73,6 +73,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | open |
 | F-18 | P2 | Security | No test pins "every table has row-level security" | open |
 | F-19 | P2 | Security | No secret scan in CI | open |
+| F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.
 

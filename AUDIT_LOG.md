@@ -72,3 +72,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Tests: `e2e/audit.spec.ts` (create, publish, delete leave three rows with the actor; sign-ins recorded; page needs a session). Activity added to the axe and layout suites.
 - Found while testing on a phone: the `DataTable` scroll area was not keyboard-focusable (axe `scrollable-region-focusable`). Fixed for every table in the portal: the wrapper is a focusable, named region.
 - Decision: audit rows are kept 12 months (F-06 purges older ones). Admin client addresses are stored in them; this is a security record and the retention period is documented.
+
+## 2026-10-02 F-23
+
+- Found by the mobile persona: Pixel 7 emulation reported a 591px layout in a 412px screen on `/admin/previews/<id>?tab=content`. Cause: the Findings panel's action slot (vendored `SuitePanel`, sized to its content) held a fixed 420px picker beside the Add finding button. Fix in app code only: the pair sits in a wrapping row capped at the viewport width (`preview-form.tsx`).
+- Test: `e2e/layout.spec.ts` (no admin page and no lead tab is wider than the screen, desktop and Pixel 7). Failed before, passes after. Reviewer pass: re-ran the audit flow on mobile, where the Save changes button now clicks normally.
