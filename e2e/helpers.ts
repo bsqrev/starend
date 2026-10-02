@@ -13,11 +13,10 @@ export function uniqueClientIp(): string {
   return `2001:db8:${group()}:${group()}::1`;
 }
 
-export async function signIn(page: Page) {
+export async function signIn(page: Page, clientIp: string = uniqueClientIp()) {
   // Better Auth throttles sign-in per client address (5 a minute). Without a header every browser test would
   // share one bucket, so each sign-in gets its own pretend address, as separate people would on a real host.
-  const ip = uniqueClientIp();
-  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": ip });
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": clientIp });
   await page.goto("/admin/login");
   await page.getByPlaceholder("Email").fill(process.env.E2E_ADMIN_EMAIL!);
   await page.getByPlaceholder("Password").fill(process.env.E2E_ADMIN_PASSWORD!);

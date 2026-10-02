@@ -258,3 +258,31 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 flaky test fixed
 
 - \`e2e/rate-limit.spec.ts\` failed once in the full run ("another client address is not affected" got a 429): the pretend client addresses came from a pool of 250 and limits last ten minutes, so repeated runs collided. Every spec now takes a fresh address from \`uniqueClientIp()\` (documentation-range IPv6, 32 random bits in the /64 the limiter keys on). The product behaved correctly; the test was the problem.
+
+## 2026-10-02 F-41
+
+- Second independent review, verified: after F-31 the audit trail called `requestIp`, which now returns the /64 for IPv6, so an admin on `2001:db8:aaaa:bbbb:1:2:3:4` was logged as `2001:db8:aaaa:bbbb` (not an address), and an IPv4-mapped client as `0:0:0:0`.
+- Fix: `rate-limit.ts` now has one parser (`parseClient`) giving both the address (for records) and the bucket (for limits); `clientAddress` feeds the audit trail, `requestIp` feeds limits. IPv4-mapped IPv6 becomes its IPv4 for both. The sign-in row also reads the request's address instead of Better Auth's shortened session copy. Tests: unit (failing first on the missing export) and `e2e/audit.spec.ts` (a sign-in and a lead creation from a full IPv6 address are stored whole).
+
+## 2026-10-02 F-43
+
+- Second independent review, verified: (a) Better Auth runs its limiter before route matching with the key `<address>|<path>`, so each made-up `/api/auth/<x>` created a counter row (the same amplification F-31 closed for tracking); (b) IPv4 had several spellings (`010.1.1.1` and `10.1.1.1` were separate buckets); (c) IPv4-mapped IPv6 collapsed into the single bucket `0:0:0:0`.
+- Fix: (a) `authLimiterWho` keeps the per-path counter only for the two paths with their own rule (sign-in, change password) and folds every other path into one `<address>|*` counter, with the address part capped; (b) an IPv4 address is accepted only in canonical form (no leading zeros, octets 0 to 255), else the next header is tried; (c) mapped addresses are their IPv4. Unit tests written first; `e2e/rate-limit.spec.ts` requests six made-up auth paths and finds no row containing them, and the tracking test now also asserts the positive: a `track-calls` row exists for the client's /64.
+- Still noted in OPERATIONS.md: Better Auth ignores a multi-value `x-forwarded-for` unless trusted proxies are configured, while ours takes the first entry; identical on Vercel.
+
+## 2026-10-02 F-42
+
+- Second independent review, verified in `pg-connection-string`: a `?host=` or `?hostaddr=` query parameter overrides the host of the URL, so `postgresql://u@localhost/db?host=db.x.supabase.co` passed my guard and connected to the hosted database. `isLocalDatabaseUrl` now returns false for any URL carrying a `host` or `hostaddr` parameter (any case). Unit test written first (failed), plus a check that ordinary query parameters such as `schema` still pass.
+- Also: `reuseExistingServer` is now `false`. A dev server someone else had started on the test port could be pointed at another database than the one the guard checked, and would also make the retention test pass vacuously (batch size not applied). Verified by hand: with a server on the port Playwright refuses to start; with the port free it runs.
+
+## 2026-10-02 F-44
+
+- Second independent review, verified: (a) `BATCH` counted visits, but deleting a visit cascades to up to 2000 events, so one batch could be millions of rows and run into the 20 s query timeout, after which the same rows would be picked every day; (b) the budget floor of 1 s let each later step still run a full batch after the 45 s was spent; (c) the delete steps could use the whole budget and leave anonymising one batch a day (a privacy backlog); (d) `RETENTION_BATCH=2.5` made every run throw.
+- Fix: `batchSize` (whole number from 1, capped at 5000, default 500) and visit-delete batches a fifth of that; `shareOf` gives each step at most its cap (15 s anonymise, 15 s delete, 5 s each for audit and counters) of what is left, and `drain` does not start at all when no time is left; anonymising now runs before deleting. 3 unit tests written first (failing on missing exports); the batching e2e still passes (visit delete batch of 1 under `RETENTION_BATCH=2`).
+- Accepted: a step that needs more than its share carries on the next day (`complete: false` is logged and returned).
+
+## 2026-10-02 F-45
+
+- Second independent review, all verified: the guard parser (a) let an expression-bodied arrow (`export const f = async (x) => dangerous(x);`) borrow the next function's body and be reported guarded, (b) never examined `= async x =>`, `= async function`, `export default async () =>`, `export { f }` or `export const f = wrap(...)`, so the count of 12 could not notice them, (c) missed a file with a comment before `"use server"` or an inline directive, (d) stripped block comments before strings so a string containing `/*` could swallow code, and (e) two route assertions were satisfied by an import line alone.
+- Rewrite: `scripts/tests/guard-parser.ts` is a one-pass scanner (comments, strings and template literals handled together), reads expression bodies as the body, covers all those export forms, and **fails on any export in an action file it does not understand**; `isActionFile` handles leading comments and inline directives; the route checks match `await overLimit(`/`await limitCalls(` and the cron route's `if (!secret) return false`, on stripped code. 5 test groups check the checker itself (accepted forms, every rejected form from the review, unrecognised exports, directive detection). Mutation checks by hand: an unguarded expression-bodied arrow and an `export { hidden }` in `actions.ts` both fail the test; reverted.
+- Also: a failed user lookup in the sign-in audit now reaches an `onError` hook (logged as `audit.signin_lookup_failed`) instead of vanishing (unit test first); the console-clean spec no longer ignores every `/api/auth/` response.

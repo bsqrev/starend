@@ -10,6 +10,13 @@ export const tests: Array<[string, () => void]> = [
       assert.equal(isLocalDatabaseUrl(url), false, url);
     }
   }],
+  ["a query parameter that overrides the host makes a local-looking URL not local", () => {
+    // pg-connection-string lets ?host= (and ?hostaddr=) win over the host in the URL.
+    for (const url of ["postgresql://u@localhost/db?host=db.x.supabase.co", "postgresql://u@localhost/db?sslmode=require&hostaddr=203.0.113.5", "postgresql://u@localhost/db?HOST=db.x.supabase.co"]) {
+      assert.equal(isLocalDatabaseUrl(url), false, url);
+    }
+    assert.ok(isLocalDatabaseUrl("postgresql://u@localhost:5432/db?schema=public&connection_limit=5"));
+  }],
   ["every connection string that scripts or the app might use must be local", () => {
     assert.doesNotThrow(() => assertLocalDatabases({ DATABASE_URL: "postgresql://u@localhost/db", DIRECT_URL: "" }));
     assert.doesNotThrow(() => assertLocalDatabases({ DATABASE_URL: "postgresql://u@localhost/db" }));

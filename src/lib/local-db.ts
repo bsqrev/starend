@@ -2,7 +2,11 @@
 
 export function isLocalDatabaseUrl(url: string): boolean {
   try {
-    return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(new URL(url).hostname);
+    const parsed = new URL(url);
+    // pg-connection-string lets a ?host= or ?hostaddr= parameter win over the host in the URL, so a URL that looks
+    // local can still connect somewhere else. Such a URL is never treated as local.
+    for (const key of parsed.searchParams.keys()) if (/^host(addr)?$/i.test(key)) return false;
+    return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(parsed.hostname);
   } catch {
     return false;
   }

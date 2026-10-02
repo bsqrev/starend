@@ -21,7 +21,9 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec next dev -p ${PORT}`,
     url: `${BASE_URL}/admin/login`,
-    reuseExistingServer: true,
+    // Never adopt a server someone else started: it could be pointed at a different database than the one the
+    // setup just checked, and the retention test would not be exercising the batch size set below.
+    reuseExistingServer: false,
     timeout: 120_000,
     env: { NEXT_PUBLIC_APP_URL: BASE_URL, BETTER_AUTH_URL: BASE_URL, CRON_SECRET: "e2e-placeholder-cron-secret", RETENTION_BATCH: "2" },
   },

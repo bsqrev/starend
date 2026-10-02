@@ -16,6 +16,16 @@ export const tests: Array<[string, () => Promise<void>]> = [
       record: async () => { throw new Error("must not be called"); },
     }));
   }],
+  ["a failed lookup is reported to the caller's error hook, not swallowed silently", async () => {
+    const seen: unknown[] = [];
+    await auditSignIn({ userId: "u1", ipAddress: null }, {
+      findUser: async () => { throw new Error("connection terminated"); },
+      record: async () => undefined,
+      onError: (error) => { seen.push(error); },
+    });
+    assert.equal(seen.length, 1);
+    assert.match(String((seen[0] as Error).message), /connection terminated/);
+  }],
   ["if recording fails the sign-in still completes, and an unknown user records nothing", async () => {
     await assert.doesNotReject(auditSignIn({ userId: "u1", ipAddress: null }, {
       findUser: async () => ({ id: "u1", email: "a@example.test" }),

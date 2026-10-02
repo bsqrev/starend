@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { createLead, signIn } from "./helpers";
+import pg from "pg";
+import { createLead, signIn, uniqueClientIp } from "./helpers";
 
 test("publishing and deleting a lead leave an audit trail an admin can read", async ({ page }) => {
   await signIn(page);
@@ -35,3 +36,20 @@ test("the activity page needs a session", async ({ page }) => {
   await page.goto("/admin/activity");
   await expect(page).toHaveURL(/\/admin\/login/);
 });
+
+test("the audit trail keeps the admin's full address, not the /64 the limiter counts", async ({ page }) => {
+  const address = `2001:db8:${Math.floor(Math.random() * 0xffff).toString(16)}:${Math.floor(Math.random() * 0xffff).toString(16)}:1:2:3:4`;
+  await signIn(page, address);
+  const company = `Audit Address ${Date.now()}`;
+  const { id } = await createLead(page, { company, currentUrl: "http://localhost:9/", rebuildUrl: "http://localhost:9/" });
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  try {
+    const signedIn = await c.query(`select "ipAddress" from audit_log where "actorEmail" = $1 and action = 'auth.signed_in' order by "createdAt" desc limit 1`, [process.env.E2E_ADMIN_EMAIL]);
+    const created = await c.query(`select "ipAddress" from audit_log where "targetId" = $1 and action = 'lead.created'`, [id]);
+    expect(signedIn.rows[0]?.ipAddress).toBe(address);
+    expect(created.rows[0]?.ipAddress).toBe(address);
+  } finally {
+    await c.end();
+  }
+}); 

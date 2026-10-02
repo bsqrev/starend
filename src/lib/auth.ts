@@ -4,7 +4,9 @@ import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { audit } from "./audit.server";
 import { auditSignIn } from "./sign-in-audit";
+import { log } from "./log";
 import { prisma } from "./prisma";
+import { authLimiterWho } from "./rate-limit";
 import { overLimit } from "./rate-limit.server";
 
 export const auth = betterAuth({
@@ -40,7 +42,7 @@ export const auth = betterAuth({
     },
     customStorage: {
       consume: async (key, rule) => {
-        const result = await overLimit({ name: "auth", who: key, limit: rule.max, windowMs: rule.window * 1000 });
+        const result = await overLimit({ name: "auth", who: authLimiterWho(key), limit: rule.max, windowMs: rule.window * 1000 });
         return result.over ? { allowed: false, retryAfter: result.retryAfter } : { allowed: true, retryAfter: null };
       },
     },
@@ -56,7 +58,9 @@ export const auth = betterAuth({
         after: (session) =>
           auditSignIn(session, {
             findUser: (id) => prisma.user.findUnique({ where: { id }, select: { id: true, email: true } }),
-            record: (user, ip) => audit(user, "auth.signed_in", {}, ip),
+            // The address is read from the request (full, as the host reports it); Better Auth's own copy on the session is shortened for IPv6.
+            record: (user) => audit(user, "auth.signed_in"),
+            onError: (error) => log.warn("audit.signin_lookup_failed", { error }),
           }),
       },
     },

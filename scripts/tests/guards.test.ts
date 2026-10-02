@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { exportsOf, isActionFile, stripNoise, unguarded } from "./guard-parser";
 
 // Source-level guards: fail when someone adds an admin page, server action or API route without the check it needs.
 // Runs from the repository root (pnpm test).
@@ -10,55 +11,6 @@ function walk(dir: string): string[] {
     const full = join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
-}
-
-const GUARD_FIRST = /^(?:const\s+\w+\s*=\s*)?await\s+(?:requireAdmin|requireSession)\(\)\s*;/;
-
-/** Comments and string contents removed, so a guard mentioned in either can never count as a guard. */
-export function stripNoise(source: string): string {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, " ")
-    .replace(/(^|[^:\\])\/\/[^\n]*/g, "$1")
-    .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""')
-    .replace(/`(?:[^`\\]|\\.)*`/g, "``");
-}
-
-/** Index just past the matching close for the open bracket at `open`. */
-function closeOf(text: string, open: number, openCh: string, closeCh: string): number {
-  let depth = 0;
-  for (let i = open; i < text.length; i++) {
-    if (text[i] === openCh) depth++;
-    else if (text[i] === closeCh && --depth === 0) return i + 1;
-  }
-  return -1;
-}
-
-/** The first statement of every exported async function, arrow function or default export in `source`. */
-export function exportedFunctionStarts(source: string): Array<{ name: string; first: string }> {
-  const text = stripNoise(source);
-  const found: Array<{ name: string; first: string }> = [];
-  const heads = /export\s+(?:default\s+)?async\s+function\s*(\w*)\s*\(|export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*async\s*\(/g;
-  for (const m of text.matchAll(heads)) {
-    const name = m[1] || m[2] || "default";
-    const openParen = m.index! + m[0].length - 1;
-    let i = closeOf(text, openParen, "(", ")");
-    if (i < 0) continue;
-    // Skip an optional return type and "=>" to reach the body's "{", ignoring braces inside <...> and (...).
-    let angle = 0;
-    for (; i < text.length; i++) {
-      const c = text[i]!;
-      if (c === "<") angle++;
-      else if (c === ">" && text[i - 1] !== "=") angle--;
-      else if (c === "(") i = closeOf(text, i, "(", ")") - 1;
-      else if (c === "{" && angle <= 0) break;
-    }
-    found.push({ name, first: text.slice(i + 1).trimStart() });
-  }
-  return found;
-}
-
-export function unguarded(source: string): string[] {
-  return exportedFunctionStarts(source).filter((fn) => !GUARD_FIRST.test(fn.first)).map((fn) => fn.name);
 }
 
 const root = join(process.cwd(), "src", "app");
@@ -71,32 +23,68 @@ export const tests: Array<[string, () => void]> = [
   ["every admin page and layout checks the session before anything else", () => {
     const pages = files.filter((f) => f.startsWith("src/app/admin/") && /\/(page|layout)\.tsx$/.test(f) && !PUBLIC_ADMIN_PAGES.has(f));
     assert.ok(pages.length >= 8, "found the admin pages");
-    const bad = pages.filter((f) => unguarded(readFileSync(f, "utf8")).length > 0 || exportedFunctionStarts(readFileSync(f, "utf8")).length === 0);
+    const bad = pages.filter((f) => {
+      const source = readFileSync(f, "utf8");
+      return exportsOf(source, { onlyDefault: true }).functions.length !== 1 || unguarded(source, { onlyDefault: true }).length > 0;
+    });
     assert.deepEqual(bad, []);
   }],
-  ["every exported server action checks the session before anything else", () => {
-    const actionFiles = files.filter((f) => /\.tsx?$/.test(f) && /^\s*["']use server["']/.test(readFileSync(f, "utf8")));
+  ["every exported server action checks the session before anything else, and every export is understood", () => {
+    const actionFiles = files.filter((f) => /\.tsx?$/.test(f) && isActionFile(readFileSync(f, "utf8")));
     assert.ok(actionFiles.length >= 4, "found the action files");
     const bad: string[] = [];
-    for (const file of actionFiles) for (const name of unguarded(readFileSync(file, "utf8"))) bad.push(`${file}: ${name}`);
+    let count = 0;
+    for (const file of actionFiles) {
+      const source = readFileSync(file, "utf8");
+      const found = exportsOf(source);
+      count += found.functions.length;
+      for (const name of unguarded(source)) bad.push(`${file}: ${name} is not guarded first`);
+      for (const text of found.unrecognised) bad.push(`${file}: unrecognised export: ${text}`);
+    }
     assert.deepEqual(bad, []);
-    const count = actionFiles.reduce((n, f) => n + exportedFunctionStarts(readFileSync(f, "utf8")).length, 0);
     assert.equal(count, 12, `parsed ${count} actions; update this number when an action is added or removed`);
   }],
   ["the guard checker itself: what it accepts and what it rejects", () => {
-    const ok = `"use server";\nexport async function a(id: string): Promise<{ ok: true }> {\n  const session = await requireAdmin();\n  return { ok: true };\n}`;
-    assert.deepEqual(unguarded(ok), []);
+    const fn = (body: string, head = "export async function a(id: string)") => `${head} {\n${body}\n}`;
+    // accepted
+    assert.deepEqual(unguarded(fn("  const session = await requireAdmin();\n  return 1;", "export async function a(id: string): Promise<{ ok: true }>")), []);
     assert.deepEqual(unguarded(`export const b = async (id: string) => {\n  await requireSession();\n};`), []);
-    assert.deepEqual(unguarded(`export default async function P({ params }: { params: Promise<{ id: string }> }) {\n  await requireAdmin();\n}`), []);
-    assert.deepEqual(unguarded(`export async function d(x = g()) {\n  const s = await requireAdmin();\n}`), []);
-    // guard only in a comment or a string
-    assert.deepEqual(unguarded(`export async function c() {\n  // await requireAdmin();\n  return 1;\n}`), ["c"]);
-    assert.deepEqual(unguarded(`export async function c() {\n  const x = "await requireAdmin();";\n}`), ["c"]);
-    // guard present but not first
-    assert.deepEqual(unguarded(`export async function e(id: string) {\n  await prisma.thing.delete({ where: { id } });\n  await requireAdmin();\n}`), ["e"]);
-    // arrow function export without a guard, and a default parameter containing ()
+    assert.deepEqual(unguarded(`export const b2 = async function (id: string) {\n  await requireSession();\n};`), []);
+    assert.deepEqual(unguarded(`export const b3 = async id => {\n  await requireSession();\n};`), []);
+    assert.deepEqual(unguarded(`export default async function P({ params }: { params: Promise<{ id: string }> }) {\n  await requireAdmin();\n}`, { onlyDefault: true }), []);
+    assert.deepEqual(unguarded(fn("  const s = await requireAdmin();", "export async function d(x = g())")), []);
+    // rejected: guard in a comment or a string, guard second
+    assert.deepEqual(unguarded(fn("  // await requireAdmin();\n  return 1;")), ["a"]);
+    assert.deepEqual(unguarded(fn('  const x = "await requireAdmin();";')), ["a"]);
+    assert.deepEqual(unguarded(fn("  await prisma.thing.delete({ where: { id } });\n  await requireAdmin();")), ["a"]);
+    // rejected: unguarded arrows, including expression bodies that must not borrow the next function's body
     assert.deepEqual(unguarded(`export const f = async (id: string) => {\n  return 1;\n};`), ["f"]);
-    assert.deepEqual(unguarded(`export async function g(x = h()) {\n  return 1;\n}`), ["g"]);
+    assert.deepEqual(unguarded(`export const f = async (x: string) => dangerous(x);\n\nexport async function g() {\n  await requireAdmin();\n}`), ["f"]);
+    assert.deepEqual(unguarded(`export const f = async x => dangerous(x);`), ["f"]);
+    assert.deepEqual(unguarded(`export const f = async function (x) {\n  return 1;\n};`), ["f"]);
+    assert.deepEqual(unguarded(`export default async () => {\n  return 1;\n};`), ["default"]);
+    assert.deepEqual(unguarded(fn("  return 1;", "export async function h(x = k())")), ["h"]);
+    // a string containing /* must not swallow code up to some later */
+    assert.deepEqual(unguarded(`const glob = "src/**/*.ts";\nexport async function z() {\n  return 1;\n}\n/* later */`), ["z"]);
+    assert.ok(!/dangerous/.test(stripNoise('const a = "x"; // dangerous\n/* dangerous */ const b = `dangerous`;')));
+  }],
+  ["exports the checker does not understand fail instead of being skipped", () => {
+    for (const source of [
+      "export { thing };",
+      "export const wrapped = wrap(async () => 1);",
+      "export function sync() { return 1; }",
+      "export default somethingElse;",
+    ]) {
+      assert.ok(exportsOf(source).unrecognised.length > 0, source);
+    }
+    assert.deepEqual(exportsOf("export type A = { a: 1 };\nexport interface B {}").unrecognised, []);
+  }],
+  ["a file counts as a server-action file with a comment before the directive, or an inline directive", () => {
+    assert.ok(isActionFile('"use server";\nexport async function a() {}'));
+    assert.ok(isActionFile('// actions for leads\n/* more */\n"use server";\nexport async function a() {}'));
+    assert.ok(isActionFile('export async function a() {\n  "use server";\n}'));
+    assert.equal(isActionFile('export const x = "use server";'), false);
+    assert.equal(isActionFile('// "use server"\nexport const x = 1;'), false);
   }],
   ["no API route is added without being reviewed here", () => {
     const routes = files.filter((f) => f.startsWith("src/app/api/") && f.endsWith("/route.ts")).sort();
@@ -111,12 +99,14 @@ export const tests: Array<[string, () => void]> = [
       "src/app/api/track/route.ts",
     ]);
   }],
-  ["the cron route fails closed and the tracking routes are rate limited", () => {
-    const cron = readFileSync("src/app/api/cron/retention/route.ts", "utf8");
-    assert.match(cron, /CRON_SECRET/);
-    assert.match(cron, /timingSafeEqual/);
+  ["the cron route fails closed and the tracking routes call the limiter", () => {
+    const cron = stripNoise(readFileSync("src/app/api/cron/retention/route.ts", "utf8"));
+    assert.match(cron, /process\.env\.CRON_SECRET/);
+    assert.match(cron, /timingSafeEqual\(/);
+    assert.match(cron, /if\s*\(\s*!secret\s*\)\s*return false/, "no secret configured means nobody is let in");
     for (const route of ["route.ts", "ping/route.ts", "event/route.ts", "events/route.ts"]) {
-      assert.match(readFileSync(`src/app/api/track/${route}`, "utf8"), /overLimit|limitCalls/, route);
+      const code = stripNoise(readFileSync(`src/app/api/track/${route}`, "utf8"));
+      assert.match(code, /await\s+(overLimit|limitCalls)\(/, `${route} awaits the limiter`);
     }
   }],
 ];
