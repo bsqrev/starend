@@ -9,7 +9,7 @@ import CtaLink from "./cta-link";
  * Phone-only booking bar: appears once the visitor is past the intro, hides at the final call to action.
  * It is the page's one accent button while it shows; the final call to action takes over when this hides.
  */
-export default function MobileCta({ calLink }: { calLink: string }) {
+export default function MobileCta({ calLink, label }: { calLink: string; label: string }) {
   const [pastHero, setPastHero] = useState(false);
   const [atCta, setAtCta] = useState(false);
 
@@ -44,7 +44,7 @@ export default function MobileCta({ calLink }: { calLink: string }) {
       )}
     >
       <CtaLink href={calLink} where="sticky" className={cn(buttonVariants({ variant: "accent" }), "flex h-12 w-full items-center justify-center text-[15px]")}>
-        Book 15 minutes
+        {label}
       </CtaLink>
     </div>
   );

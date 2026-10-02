@@ -2,23 +2,19 @@ import type { Preview } from "@prisma/client";
 import { z } from "zod";
 import { renderHeadline } from "./headline";
 import { DEFAULT_LIBRARY } from "./library-defaults";
-import { compareRow, type ScoreRowView } from "./scorecard";
+import { effectiveCopy, parseCopy, resolveCopy, type CopyValues } from "./page-copy";
 import { libraryInputSchema, visibleLibrary, type LibraryInput } from "./validation/library";
 import {
   brandSchema,
   EMPTY_BRAND,
   findingSchema,
   parseColors,
-  scorecardRowSchema,
   type BrandInput,
   type Finding,
   type PreviewInput,
-  type ScorecardRow,
 } from "./validation/preview";
 
 export type Side = { kind: "live"; url: string } | { kind: "image"; src: string };
-
-export type ScoreRow = ScorecardRow & ScoreRowView;
 
 export type BrandModel = {
   theirColors: string[];
@@ -38,13 +34,12 @@ export type PreviewModel = {
   after: Side;
   headlineHtml: string;
   lede: string;
-  scorecard: ScoreRow[];
-  scorecardNote: string;
   findings: Finding[];
   /** null when nothing was sampled from either site. */
   brand: BrandModel | null;
   turnaround: string;
-  calLink: string;
+  /** Every fixed text on the page, this lead's edits over the defaults, with tokens filled in. */
+  copy: CopyValues;
   /** Library entries this render may show: sample entries only in the admin's draft view. */
   library: LibraryInput;
   showSamples: boolean;
@@ -64,11 +59,6 @@ function parseFindings(value: unknown): Finding[] {
     ? value.map((row) => (row && typeof row === "object" && !("points" in row) ? { ...row, points: 0 } : row))
     : value;
   const parsed = z.array(findingSchema).safeParse(rows);
-  return parsed.success ? parsed.data : [];
-}
-
-function parseScorecard(value: unknown): ScorecardRow[] {
-  const parsed = z.array(scorecardRowSchema).safeParse(value);
   return parsed.success ? parsed.data : [];
 }
 
@@ -110,12 +100,15 @@ export function toPreviewModel(p: Preview, library: LibraryInput, { showSamples 
     after: { kind: "live", url: p.rebuildUrl },
     headlineHtml: renderHeadline(p.headline),
     lede: p.lede,
-    scorecard: parseScorecard(p.scorecard).map((row) => ({ ...row, ...compareRow(row.theirs, row.ours, row.better) })),
-    scorecardNote: p.scorecardNote,
     findings: parseFindings(p.findings),
     brand: toBrandModel(parseBrand(p.brand)),
     turnaround: p.turnaround,
-    calLink: p.calLink,
+    copy: resolveCopy(p.copy, {
+      company: p.company,
+      contact: p.contactName,
+      domain: displayDomain(p.currentUrl),
+      turnaround: p.turnaround,
+    }),
     library: visibleLibrary(library, showSamples),
     showSamples,
   };
@@ -125,6 +118,8 @@ export function toFormValues(p: Preview): PreviewInput {
   return {
     company: p.company,
     contactName: p.contactName,
+    categoryId: p.categoryId ?? "",
+    notes: p.notes,
     slug: p.slug,
     currentUrl: p.currentUrl,
     rebuildUrl: p.rebuildUrl,
@@ -132,11 +127,9 @@ export function toFormValues(p: Preview): PreviewInput {
     beforeImageUrl: p.beforeImageUrl ?? "",
     headline: p.headline,
     lede: p.lede,
-    scorecard: parseScorecard(p.scorecard),
-    scorecardNote: p.scorecardNote,
     findings: parseFindings(p.findings),
     brand: parseBrand(p.brand),
     turnaround: p.turnaround,
-    calLink: p.calLink,
+    copy: effectiveCopy(parseCopy(p.copy)),
   };
 }

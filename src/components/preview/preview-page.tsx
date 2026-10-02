@@ -18,7 +18,7 @@ import { cn } from "@/components/evacor-ui/cn";
 import { Pill } from "@/components/evacor-ui/pill";
 import { Status } from "@/components/evacor-ui/status";
 import { formatPoints } from "@/lib/points";
-import type { PreviewModel, ScoreRow } from "@/lib/preview-model";
+import type { PreviewModel } from "@/lib/preview-model";
 import type { SectionKey } from "@/lib/sections";
 import type { PillarIcon } from "@/lib/validation/library";
 import AuditFeed from "./audit-feed";
@@ -60,6 +60,21 @@ function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 
+/** A title whose end can be muted. */
+function Title({ main, muted }: { main: string; muted: string }) {
+  return (
+    <>
+      {main}
+      {muted && (
+        <>
+          {" "}
+          <span className="text-t-muted">{muted}</span>
+        </>
+      )}
+    </>
+  );
+}
+
 function Section({
   id,
   eyebrow,
@@ -90,7 +105,7 @@ function Section({
  * sticky bar takes over until it comes into view): the accent is the one commit action per
  * screen. Any other copy of it, like the one in the intro, is the monochrome secondary.
  */
-function BookButton({ href, variant }: { href: string; variant: "accent" | "secondary" }) {
+function BookButton({ href, variant, label }: { href: string; variant: "accent" | "secondary"; label: string }) {
   const where = variant === "accent" ? "final" : "intro";
   if (variant === "accent") {
     return (
@@ -99,55 +114,21 @@ function BookButton({ href, variant }: { href: string; variant: "accent" | "seco
         where={where}
         className={cn(buttonVariants({ variant: "accent" }), "inline-flex h-14 items-center justify-center px-7 text-[16px] max-sm:w-full")}
       >
-        Book 15 minutes
+        {label}
       </CtaLink>
     );
   }
   return (
     <CtaLink href={href} where={where} className={cn(buttonVariants({ variant: "secondary" }), "inline-flex h-11 items-center gap-2")}>
-      Book 15 minutes
+      {label}
       <ArrowRight className="size-4" aria-hidden />
     </CtaLink>
   );
 }
 
-/** One bar of the scorecard. Indicator colour only says "better" (mint); everything else is monochrome. */
-function Bar({ pct, tone }: { pct: number | null; tone: "theirs" | "ours" | "ours-better" }) {
-  if (pct === null) return null;
-  const fill = tone === "ours-better" ? "bg-ind-mint-b" : tone === "ours" ? "bg-t1" : "bg-t-faint";
-  return (
-    <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-fill2">
-      <div className={cn("h-full rounded", fill)} style={{ width: `${Math.max(pct, 2)}%` }} />
-    </div>
-  );
-}
-
-function ScoreRowView({ row }: { row: ScoreRow }) {
-  return (
-    <div data-item={`scorecard|${row.label}`} className="pv-reveal grid gap-4 border-b border-bd-rule py-5 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_88px] sm:items-center sm:gap-8">
-      <div>
-        <p className="text-[16px] font-medium text-t1">{row.label}</p>
-        <p className="mt-0.5 text-[13px] text-t-meta">{row.better === "lower" ? "Lower is better" : "Higher is better"}</p>
-      </div>
-      <div className="grid grid-cols-2 gap-4 sm:contents">
-        <div>
-          <p className={cn(LABEL, "text-t-meta sm:hidden")}>Your site</p>
-          <p className="text-[24px] font-medium tabular-nums tracking-[-0.02em] text-t-muted">{row.theirs}</p>
-          <Bar pct={row.theirsPct} tone="theirs" />
-        </div>
-        <div>
-          <p className={cn(LABEL, "text-t1 sm:hidden")}>Rebuild</p>
-          <p className="text-[24px] font-medium tabular-nums tracking-[-0.02em] text-t1">{row.ours}</p>
-          <Bar pct={row.oursPct} tone={row.oursWins ? "ours-better" : "ours"} />
-        </div>
-      </div>
-      <div className="sm:text-right">{row.delta && <Status tone="mint">{row.delta}</Status>}</div>
-    </div>
-  );
-}
-
 /** Their audit, as a two-column block: what it is and the running total on the left, the list that scrolls on its own on the right. */
 function Audit({ model }: { model: PreviewModel }) {
+  const t = model.copy;
   const problems = model.findings.filter((f) => f.points < 0);
   const strengths = model.findings.filter((f) => f.points > 0);
   const against = problems.reduce((sum, f) => sum + f.points, 0);
@@ -155,9 +136,9 @@ function Audit({ model }: { model: PreviewModel }) {
   // Findings saved before points existed have none: show the list, without a score.
   const scored = problems.length + strengths.length > 0;
   const totals = [
-    { label: "Against", value: formatPoints(against), note: `${problems.length} ${problems.length === 1 ? "problem" : "problems"}` },
-    { label: "For", value: formatPoints(forThem), note: `${strengths.length} ${strengths.length === 1 ? "strength" : "strengths"}` },
-    { label: "Net", value: formatPoints(against + forThem), note: "on this audit" },
+    { label: t.findingsAgainst, value: formatPoints(against), note: `${problems.length} ${problems.length === 1 ? "problem" : "problems"}` },
+    { label: t.findingsFor, value: formatPoints(forThem), note: `${strengths.length} ${strengths.length === 1 ? "strength" : "strengths"}` },
+    { label: t.findingsNet, value: formatPoints(against + forThem), note: t.findingsNetNote },
   ];
   return (
     <section id="findings" data-section="findings" className={cn("scroll-mt-6", SECTION_Y)}>
@@ -166,7 +147,7 @@ function Audit({ model }: { model: PreviewModel }) {
           <p className={cn(LABEL, "flex items-center gap-3 text-t1")}>
             <span className="h-4 w-0.5 shrink-0 bg-t1" aria-hidden />
             <span className="shrink-0 tabular-nums text-t-meta">001</span>
-            What we audited on {model.domain}
+            {t.findingsEyebrow}
           </p>
           <p className="m-0 shrink-0 whitespace-nowrap text-[13px] tabular-nums text-t-meta">({model.findings.length})</p>
         </div>
@@ -174,13 +155,13 @@ function Audit({ model }: { model: PreviewModel }) {
           <div className="flex flex-col justify-between gap-12 lg:pr-14">
             <div>
               <h2 className="m-0 max-w-[16ch] text-[clamp(30px,4.4vw,44px)] font-medium leading-[1.12] tracking-[-0.025em] text-t1">
-                Where the current site <span className="text-t-muted">loses people.</span>
+                <Title main={t.findingsTitle} muted={t.findingsTitleMuted} />
               </h2>
-              <p className="mt-5 max-w-[44ch] text-[16px] leading-relaxed text-t-body">
-                {scored
-                  ? "We went through every page, on a phone and on a desktop. The counts are measured on the live site. The points are our judgement: a problem costs 1 to 7, a strength earns up to 3."
-                  : "We went through the site on a phone and on a desktop. Every figure here is measured on the live site."}
-              </p>
+              {(scored ? t.findingsIntroScored : t.findingsIntroPlain) && (
+                <p className="mt-5 max-w-[44ch] whitespace-pre-line text-[16px] leading-relaxed text-t-body">
+                  {scored ? t.findingsIntroScored : t.findingsIntroPlain}
+                </p>
+              )}
             </div>
             {scored && (
               <dl className="m-0 grid grid-cols-3 gap-4 border-t border-bd-rule pt-6">
@@ -195,7 +176,16 @@ function Audit({ model }: { model: PreviewModel }) {
             )}
           </div>
           <div className="lg:border-l lg:border-bd-rule lg:pl-14">
-            <AuditFeed items={model.findings} />
+            <AuditFeed
+              items={model.findings}
+              labels={{
+                problem: t.findingsProblem,
+                strength: t.findingsStrength,
+                note: t.findingsFeedNote,
+                pause: t.findingsPause,
+                play: t.findingsPlay,
+              }}
+            />
           </div>
         </div>
       </div>
@@ -205,20 +195,18 @@ function Audit({ model }: { model: PreviewModel }) {
 
 /** The prospect-facing page: the side-by-side box is the first thing on it. Shared by /web/[slug] and the admin's draft view. */
 export default function PreviewPage({ model, track }: { model: PreviewModel; track: boolean }) {
-  const { library, showSamples } = model;
-  const wins = model.scorecard.filter((row) => row.oursWins && row.delta);
+  const { library, showSamples, copy: t } = model;
   const hasProof = library.testimonials.length > 0 || library.caseStudies.length > 0;
   const hasOffer = library.included.length > 0 || library.process.length > 0 || Boolean(library.guarantee.title);
   const hasRebuild = library.pillars.length > 0 || model.brand !== null;
 
   const nav: Array<{ key: SectionKey; label: string; show: boolean }> = [
-    { key: "compare", label: "Side by side", show: true },
-    { key: "scorecard", label: "Scorecard", show: model.scorecard.length > 0 },
-    { key: "findings", label: "Findings", show: model.findings.length > 0 },
-    { key: "rebuild", label: "The rebuild", show: hasRebuild },
-    { key: "proof", label: "Proof", show: hasProof },
-    { key: "offer", label: "What you get", show: hasOffer },
-    { key: "faq", label: "Questions", show: library.faqs.length > 0 },
+    { key: "compare", label: t.menuCompare, show: true },
+    { key: "findings", label: t.menuFindings, show: model.findings.length > 0 },
+    { key: "rebuild", label: t.menuRebuild, show: hasRebuild },
+    { key: "proof", label: t.menuProof, show: hasProof },
+    { key: "offer", label: t.menuOffer, show: hasOffer },
+    { key: "faq", label: t.menuFaq, show: library.faqs.length > 0 },
   ];
   const links = nav.filter((item) => item.show);
 
@@ -234,7 +222,11 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             {/* Side by side */}
             <section id="compare" data-section="compare" className="pt-3 sm:pt-4">
               <div className={WRAP}>
-                <Compare before={model.before} after={model.after} domain={model.domain} />
+                <Compare
+                  before={model.before}
+                  after={model.after}
+                  labels={{ compare: t.compareLabel, fullPreview: t.compareFullPreview, scrollBelow: t.compareScrollBelow }}
+                />
               </div>
             </section>
 
@@ -243,9 +235,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
               <div className={WRAP}>
                 <Panel className="grid gap-10 p-[18px] sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-10">
                   <div data-item="intro|Headline and pitch">
-                    <Eyebrow>
-                      Prepared for {model.contactName} · {model.company}
-                    </Eyebrow>
+                    <Eyebrow>{t.heroEyebrow}</Eyebrow>
                     {model.headlineHtml ? (
                       <h1
                         className="mt-5 max-w-[20ch] text-[clamp(36px,5.4vw,60px)] font-medium leading-[1.08] tracking-[-0.035em] text-t1 [&_em]:not-italic [&_em]:text-t-muted"
@@ -257,51 +247,25 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       </h1>
                     )}
                     {model.lede && <p className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-t-body">{model.lede}</p>}
-                    <div className="mt-8 max-w-[56ch] border-t border-bd-rule pt-8 text-[17px] leading-relaxed text-t-body">
-                      <p className="text-[22px] font-medium leading-snug tracking-[-0.02em] text-t1">
-                        30 sec,
-                        <br />
-                        that&rsquo;s all any website gets to make a decision.
-                      </p>
-                      <p className="mt-4">
-                        Whether it&rsquo;s a potential client weighing up a call or someone simply passing through, that view is the
-                        only thing they take away.
-                      </p>
-                      <p className="mt-4">
-                        I know the window is narrow. But I&rsquo;m telling you, this specific one we built is worth every second of it.
-                      </p>
-                    </div>
+                    {(t.heroPitchTitle || t.heroPitchBody1 || t.heroPitchBody2) && (
+                      <div className="mt-8 max-w-[56ch] border-t border-bd-rule pt-8 text-[17px] leading-relaxed text-t-body">
+                        {t.heroPitchTitle && (
+                          <p className="whitespace-pre-line text-[22px] font-medium leading-snug tracking-[-0.02em] text-t1">{t.heroPitchTitle}</p>
+                        )}
+                        {t.heroPitchBody1 && <p className="mt-4 whitespace-pre-line">{t.heroPitchBody1}</p>}
+                        {t.heroPitchBody2 && <p className="mt-4 whitespace-pre-line">{t.heroPitchBody2}</p>}
+                      </div>
+                    )}
                     <div className="mt-9 flex flex-wrap items-center gap-3">
-                      <BookButton href="#cta" variant="secondary" />
+                      <BookButton href="#cta" variant="secondary" label={t.heroButton} />
                     </div>
                   </div>
 
                   {/* One frame per region: the summary is set off from the intro by a rule, not a second box. */}
                   <aside className="border-t border-bd-rule pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
-                    {wins.length > 0 ? (
+                    {model.findings.length > 0 ? (
                       <>
-                        <p className={cn(LABEL, "text-t-muted")}>Measured today</p>
-                        <ul className="mt-4 divide-y divide-bd-rule">
-                          {wins.slice(0, 3).map((row) => (
-                            <li key={row.label} data-item={`summary|${row.label}`} className="py-4 first:pt-1 last:pb-0">
-                              <p className="text-[14px] text-t-body">{row.label}</p>
-                              <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                                <span className="text-[20px] tabular-nums text-t-muted line-through decoration-bd-active">{row.theirs}</span>
-                                <span className="text-[28px] font-medium tabular-nums tracking-[-0.02em] text-t1">{row.ours}</span>
-                                <Status tone="mint" className="ml-auto self-center">
-                                  {row.delta}
-                                </Status>
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                        <a href="#scorecard" className="mt-5 inline-flex min-h-11 items-center text-[14px] text-t1 underline-offset-4 hover:underline">
-                          Full scorecard
-                        </a>
-                      </>
-                    ) : model.findings.length > 0 ? (
-                      <>
-                        <p className={cn(LABEL, "text-t-muted")}>What we found</p>
+                        <p className={cn(LABEL, "text-t-muted")}>{t.heroSummary}</p>
                         <ul className="mt-4 divide-y divide-bd-rule">
                           {model.findings.slice(0, 3).map((f, i) => (
                             <li key={`${i}-${f.label}`} data-item={`summary|${f.label}`} className="py-4 first:pt-1">
@@ -311,12 +275,12 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                           ))}
                         </ul>
                         <a href="#findings" className="mt-1 inline-flex min-h-11 items-center text-[14px] text-t1 underline-offset-4 hover:underline">
-                          All findings
+                          {t.heroSummaryLink}
                         </a>
                       </>
                     ) : (
                       <>
-                        <p className={cn(LABEL, "text-t-muted")}>On this page</p>
+                        <p className={cn(LABEL, "text-t-muted")}>{t.heroMenuHeading}</p>
                         <ol className="mt-4 divide-y divide-bd-rule">
                           {links.map((item, i) => (
                             <li key={item.key}>
@@ -337,35 +301,6 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
               </div>
             </section>
 
-            {/* Scorecard */}
-            {model.scorecard.length > 0 && (
-              <Section
-                id="scorecard"
-                eyebrow="Measured, not claimed"
-                title={
-                  <>
-                    {model.domain} <span className="text-t-muted">vs. the rebuild</span>
-                  </>
-                }
-                intro={
-                  <>
-                    The same tests on both sites, the same day.{" "}
-                    {model.scorecardNote && <span className="text-t1">{model.scorecardNote}.</span>}
-                  </>
-                }
-              >
-                <div className={cn(LABEL, "hidden grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_88px] gap-8 border-b border-bd-rule pb-3 text-t-meta sm:grid")}>
-                  <span>Metric</span>
-                  <span>Your site</span>
-                  <span className="text-t1">Rebuild</span>
-                  <span className="text-right">Change</span>
-                </div>
-                {model.scorecard.map((row) => (
-                  <ScoreRowView key={row.label} row={row} />
-                ))}
-              </Section>
-            )}
-
             {/* Findings: the audit, scored. Problems cost points, strengths earn them. */}
             {model.findings.length > 0 && <Audit model={model} />}
 
@@ -373,13 +308,9 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             {hasRebuild && (
               <Section
                 id="rebuild"
-                eyebrow="Why the rebuild"
-                title={
-                  <>
-                    Built on a different level. <span className="text-t-muted">Inside and out.</span>
-                  </>
-                }
-                intro="What you dragged through is the real thing: the same code that would go live. Here is what's under it."
+                eyebrow={t.rebuildEyebrow}
+                title={<Title main={t.rebuildTitle} muted={t.rebuildTitleMuted} />}
+                intro={t.rebuildIntro || undefined}
               >
                 {library.pillars.length > 0 && (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -407,8 +338,8 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                     <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                       {(
                         [
-                          { title: `Today · ${model.domain}`, colors: model.brand.theirColors, font: model.brand.theirFont, ours: false },
-                          { title: "The rebuild", colors: model.brand.ourColors, font: model.brand.ourFont, ours: true },
+                          { title: t.rebuildToday, colors: model.brand.theirColors, font: model.brand.theirFont, ours: false },
+                          { title: t.rebuildOurs, colors: model.brand.ourColors, font: model.brand.ourFont, ours: true },
                         ] as const
                       ).map((side) => (
                         <div
@@ -429,7 +360,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                           )}
                           {side.font && (
                             <p className="mt-5 text-[15px] text-t-body">
-                              Type: <span className="text-t1">{side.font}</span>
+                              {t.rebuildType} <span className="text-t1">{side.font}</span>
                             </p>
                           )}
                         </div>
@@ -445,7 +376,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
 
             {/* Proof */}
             {hasProof && (
-              <Section id="proof" eyebrow="Proof" title="Work that already earns its keep">
+              <Section id="proof" eyebrow={t.proofEyebrow} title={<Title main={t.proofTitle} muted={t.proofTitleMuted} />}>
                 {library.caseStudies.length > 0 && (
                   <div className="grid gap-4 md:grid-cols-2">
                     {library.caseStudies.map((study, i) => (
@@ -474,7 +405,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                             rel="noreferrer"
                             className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-6 text-[14px] text-t1 underline-offset-4 hover:underline"
                           >
-                            See the site <ArrowUpRight className="size-4" aria-hidden />
+                            {t.proofLink} <ArrowUpRight className="size-4" aria-hidden />
                           </a>
                         )}
                       </article>
@@ -506,17 +437,13 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             {hasOffer && (
               <Section
                 id="offer"
-                eyebrow="What you get"
-                title={
-                  <>
-                    Finished properly in {model.turnaround}. <span className="text-t-muted">Not a template.</span>
-                  </>
-                }
+                eyebrow={t.offerEyebrow}
+                title={<Title main={t.offerTitle} muted={t.offerTitleMuted} />}
               >
                 <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
                   {library.included.length > 0 && (
                     <div>
-                      <h3 className={cn(LABEL, "text-t1")}>Included</h3>
+                      <h3 className={cn(LABEL, "text-t1")}>{t.offerIncluded}</h3>
                       <ul className="mt-5 border-t border-bd-rule">
                         {library.included.map((item, i) => (
                           <li key={`${i}-${item.title}`} data-item={`included|${item.title}`} className="flex gap-4 border-b border-bd-rule py-4">
@@ -538,7 +465,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
 
                   {library.process.length > 0 && (
                     <div>
-                      <h3 className={cn(LABEL, "text-t1")}>How it works</h3>
+                      <h3 className={cn(LABEL, "text-t1")}>{t.offerProcess}</h3>
                       <ol className="relative mt-5">
                         {library.process.map((step, i) => (
                           <li key={`${i}-${step.title}`} data-item={`step|${step.title}`} className="relative flex gap-5 pb-8 last:pb-0">
@@ -580,7 +507,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
 
             {/* Questions */}
             {library.faqs.length > 0 && (
-              <Section id="faq" eyebrow="Questions" title="What people usually ask before a call">
+              <Section id="faq" eyebrow={t.faqEyebrow} title={<Title main={t.faqTitle} muted={t.faqTitleMuted} />}>
                 <Faq items={library.faqs} showSamples={showSamples} />
               </Section>
             )}
@@ -591,15 +518,11 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 <Panel className="p-[18px] sm:p-7 lg:p-10">
                   <div className="grid gap-10">
                     <div>
-                      <Eyebrow>Next step</Eyebrow>
+                      <Eyebrow>{t.ctaEyebrow}</Eyebrow>
                       <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,4.8vw,52px)] font-medium leading-[1.08] tracking-[-0.03em] text-t1">
-                        Want the real thing, {model.contactName.split(" ")[0]}?
+                        {t.ctaTitle}
                       </h2>
-                      <p className="mt-5 max-w-[54ch] text-[17px] leading-relaxed text-t-body">
-                        What you dragged through is a working build, not a picture. Finished properly it&rsquo;s{" "}
-                        <span className="text-t1">{model.turnaround}</span>, with copy, photography direction, and a site you can
-                        update yourself. Fifteen minutes on a call and we&rsquo;ll walk you through the plan and the number.
-                      </p>
+                      {t.ctaBody && <p className="mt-5 max-w-[54ch] whitespace-pre-line text-[17px] leading-relaxed text-t-body">{t.ctaBody}</p>}
                     </div>
                     <BookingCalendar />
                   </div>
@@ -608,7 +531,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             </section>
           </main>
 
-          <MobileCta calLink="#cta" />
+          <MobileCta calLink="#cta" label={t.ctaSticky} />
         </div>
       </div>
     </PreviewTracker>

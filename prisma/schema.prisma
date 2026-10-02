@@ -18,19 +18,19 @@ datasource db {
 // ── Better Auth ──────────────────────────────────────────────────────────────
 
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  emailVerified      Boolean   @default(false)
+  image              String?
   /// Set whenever `pnpm admin:create` issues a temporary password; cleared once the
   /// admin chooses their own at /admin/change-password.
-  mustChangePassword Boolean @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  previews      Preview[] @relation("PreviewCreatedBy")
+  mustChangePassword Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  sessions           Session[]
+  accounts           Account[]
+  previews           Preview[] @relation("PreviewCreatedBy")
 
   @@map("user")
 }
@@ -101,6 +101,11 @@ model Preview {
   slug        String        @unique
   company     String
   contactName String
+  /// Private notes about the lead; never shown on the page.
+  notes       String        @default("")
+  /// Optional group (Healthcare, Real estate...), managed from the lead page.
+  categoryId  String?
+  category    LeadCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   /// The lead's current website (left side).
   currentUrl     String
@@ -120,18 +125,20 @@ model Preview {
   rebuildHasSnippet Boolean?
 
   /// May contain <em>…</em>; everything else is escaped when rendered.
-  headline   String @default("")
-  lede       String @default("")
-  /// Array of { label, theirs, ours, better } measured on both sites, validated by src/lib/validation/preview.ts.
+  headline      String @default("")
+  lede          String @default("")
+  /// No longer edited or shown (the scorecard was removed from the page); kept so old rows lose nothing.
   scorecard     Json   @default("[]")
-  /// When and how the scorecard was measured, shown under it.
   scorecardNote String @default("")
   /// Array of { metric, label, detail }, validated by src/lib/validation/preview.ts.
-  findings   Json   @default("[]")
+  findings      Json   @default("[]")
   /// { theirColors, ourColors, theirFont, ourFont, note }, validated by src/lib/validation/preview.ts.
-  brand      Json   @default("{}")
-  turnaround String @default("three weeks")
-  calLink    String @default("https://cal.com/brandsquare/15min")
+  brand         Json   @default("{}")
+  turnaround    String @default("three weeks")
+  /// Unused: the booking calendar is embedded on the page. Kept so old rows lose nothing.
+  calLink       String @default("https://cal.com/brandsquare/15min")
+  /// This lead's edits to the page's fixed text: { [key in src/lib/page-copy.ts]?: string }. Missing keys use the defaults.
+  copy          Json   @default("{}")
 
   status      PreviewStatus @default(DRAFT)
   publishedAt DateTime?
@@ -145,30 +152,41 @@ model Preview {
   events PreviewEvent[]
 
   @@index([status])
+  @@index([categoryId])
   @@map("previews")
+}
+
+/// A group a lead can be filed under. Created, renamed and deleted from the lead page; deleting one leaves its leads uncategorised.
+model LeadCategory {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  previews  Preview[]
+
+  @@map("lead_categories")
 }
 
 /// One visit: a published preview opened by someone who isn't a signed-in admin.
 model PreviewView {
-  id        String   @id @default(cuid())
-  previewId String
-  preview   Preview  @relation(fields: [previewId], references: [id], onDelete: Cascade)
-  openedAt  DateTime @default(now())
-  referer   String?
-  userAgent String?
+  id           String         @id @default(cuid())
+  previewId    String
+  preview      Preview        @relation(fields: [previewId], references: [id], onDelete: Cascade)
+  openedAt     DateTime       @default(now())
+  referer      String?
+  userAgent    String?
   /// "phone" | "tablet" | "desktop", from the user agent.
   device       String?
   /// Time the page was visible, reported every 15s and when the visitor leaves.
-  activeMs     Int       @default(0)
+  activeMs     Int            @default(0)
   /// Deepest scroll position reached on the preview page, 0–100.
-  maxScrollPct Int       @default(0)
+  maxScrollPct Int            @default(0)
   lastSeenAt   DateTime?
   /// Anonymous id kept in the visitor's browser, so a lead coming back shows as returning. null for visits before it existed.
   visitorId    String?
   /// Section on screen at the last ping: where the visitor stopped. Keys from src/lib/sections.ts.
   lastSection  String?
   /// Visible milliseconds per section key.
-  sectionMs    Json      @default("{}")
+  sectionMs    Json           @default("{}")
   /// Visitor's IP address, from the request headers. null for visits before it existed or when the host gives none.
   ipAddress    String?
   /// ISO 3166-1 alpha-2 country code, region and city from the host's IP geolocation (Vercel's x-vercel-ip-* headers). Approximate: city level at best.

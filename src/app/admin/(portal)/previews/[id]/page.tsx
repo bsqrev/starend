@@ -13,7 +13,7 @@ import { CopyField } from "@/components/admin/copy-button";
 import { DataTable } from "@/components/admin/data-table";
 import EmbedStatus from "@/components/admin/embed-status";
 import { HeatBadge } from "@/components/admin/heat-badge";
-import PreviewForm from "@/components/admin/preview-form";
+import PreviewForm, { TABS, type TabId } from "@/components/admin/preview-form";
 import StatusControls from "@/components/admin/status-controls";
 import { buttonVariants } from "@/components/evacor-ui/button";
 import { Status } from "@/components/evacor-ui/status";
@@ -33,6 +33,7 @@ import {
 } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth-guard";
 import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
+import { listCategories } from "@/lib/categories.server";
 import { getLibrary } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
 import { displayDomain, toFormValues } from "@/lib/preview-model";
@@ -50,14 +51,18 @@ export default async function EditPreviewPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ visit?: string | string[] }>;
+  searchParams: Promise<{ visit?: string | string[]; tab?: string | string[] }>;
 }) {
   await requireAdmin();
   const { id } = await params;
-  const visitParam = (await searchParams).visit;
+  const query = await searchParams;
+  const visitParam = query.visit;
   const requestedVisit = Array.isArray(visitParam) ? visitParam[0] : visitParam;
+  const tabParam = Array.isArray(query.tab) ? query.tab[0] : query.tab;
+  // A visit link opens that visit's timeline, which lives on the Analytics tab.
+  const initialTab: TabId = TABS.find((t) => t.id === tabParam)?.id ?? (requestedVisit ? "analytics" : "lead");
 
-  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows, fullPreviewVisits, microRows] = await Promise.all([
+  const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows, fullPreviewVisits, microRows, categories, library] = await Promise.all([
     prisma.preview.findUnique({ where: { id } }),
     prisma.previewView.count({ where: { previewId: id } }),
     prisma.previewView.aggregate({ where: { previewId: id, activeMs: { gt: 0 } }, _avg: { activeMs: true } }),
@@ -98,6 +103,8 @@ export default async function EditPreviewPage({
       take: 20000,
       select: { type: true, side: true, viewId: true, data: true },
     }),
+    listCategories(),
+    getLibrary(),
   ]);
   if (!preview) notFound();
 
@@ -159,62 +166,9 @@ export default async function EditPreviewPage({
 
   const clickGap = clicks.length - mapClicks.length;
 
-  return (
+  const analytics = (
     <>
-      <SuiteHero
-        title={preview.company}
-        subtitle={
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            {published ? <Status tone="sky">Published</Status> : <Status>Draft</Status>}
-            <HeatBadge heat={heat.heat} reason={heat.reason} />
-            {heat.heat !== "unopened" && <span>{heat.reason}</span>}
-          </span>
-        }
-        actions={
-          <>
-            <Link href="/admin/leads" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-              Back to leads
-            </Link>
-            <a href="#form-lead" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-              Edit name and link
-            </a>
-            <a href="#analytics" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-              Jump to analytics
-            </a>
-          </>
-        }
-      />
-
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <PreviewForm
-          mode="edit"
-          id={preview.id}
-          published={published}
-          defaultValues={toFormValues(preview)}
-          publicBase={`${appOrigin()}/web/`}
-          libraryFindings={(await getLibrary()).findings}
-        />
-
-        <aside className="order-first flex min-w-0 flex-col gap-4 lg:sticky lg:top-[72px] lg:order-none">
-          <StatusControls
-            id={preview.id}
-            published={published}
-            publicUrl={publicPreviewUrl(preview.slug)}
-            publishedAt={formatDateTime(preview.publishedAt)}
-          />
-
-          <EmbedStatus
-            id={preview.id}
-            checkedAt={formatDateTime(preview.embedCheckedAt)}
-            sides={[
-              { label: "Their site", url: preview.currentUrl, frameable: preview.currentFrameable, note: preview.currentEmbedNote, usingScreenshot: preview.beforeKind === "IMAGE" },
-              { label: "Our rebuild", url: preview.rebuildUrl, frameable: preview.rebuildFrameable, note: preview.rebuildEmbedNote, usingScreenshot: false },
-            ]}
-          />
-        </aside>
-      </div>
-
-      <SuitePanel id="analytics" title="Analytics" meta="All time. Visits by signed-in admins aren’t counted." className="scroll-mt-20">
+      <SuitePanel id="analytics" title="Analytics" className="scroll-mt-20">
         <div className="-mt-[18px]">
           <SuiteKpis
             kpis={[
@@ -239,19 +193,18 @@ export default async function EditPreviewPage({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <SuitePanel title="Where they clicked on our rebuild">
-          <p className="m-0 mb-4 max-w-[70ch] text-[13px] leading-normal text-t-meta">
-            Desktop clicks on {rebuildDomain}, as dots. Positions are approximate when the visitor&rsquo;s window wasn&rsquo;t
-            1440px wide.
-            {clickGap > 0 &&
-              ` ${clickGap} click${clickGap === 1 ? "" : "s"} from phones or small windows are listed on the right but not mapped.`}
-          </p>
+          {clickGap > 0 && (
+            <p className="m-0 mb-4 text-[13px] text-t-meta">
+              {clickGap} click{clickGap === 1 ? "" : "s"} from phones or small windows are listed but not mapped.
+            </p>
+          )}
           {mapPages.length > 0 ? (
             <ClickMap rebuildUrl={preview.rebuildUrl} pages={mapPages} />
           ) : (
             <p className="m-0 text-[13px] text-t-meta">
               {preview.rebuildHasSnippet === false
-                ? "No clicks yet: the tracking snippet isn't on the rebuild (see Click tracking)."
-                : "No desktop clicks on our rebuild yet."}
+                ? "No clicks yet: the tracking snippet isn't on the rebuild."
+                : "No desktop clicks yet."}
             </p>
           )}
         </SuitePanel>
@@ -283,10 +236,7 @@ export default async function EditPreviewPage({
             <p className="m-0 mb-4 text-[13px] leading-normal text-t-meta">
               {preview.rebuildHasSnippet === true
                 ? `Installed on ${rebuildDomain}.`
-                : preview.rebuildHasSnippet === false
-                  ? `Not found on ${rebuildDomain}. Add this line to the rebuild's <head> and redeploy it, then press Re-check under Embedding.`
-                  : `Not checked yet. Add this line to the rebuild's <head>, then press Re-check under Embedding.`}{" "}
-              Clicks on the lead&rsquo;s own site can&rsquo;t be tracked; we only see that they clicked into it.
+                : `Not found on ${rebuildDomain}. Add this line to the rebuild's <head>, then press Re-check under Links.`}
             </p>
             <CopyField text={snippetTag} label="Copy snippet" />
           </SuitePanel>
@@ -305,7 +255,6 @@ export default async function EditPreviewPage({
       {sections.length > 0 && (
         <SuitePanel
           title="By section"
-          meta="In page order. Reached is the share of visits that got to a section; Left here is where visits ended."
           flush
         >
           <DataTable minWidth={600}>
@@ -363,7 +312,7 @@ export default async function EditPreviewPage({
               {visits.map((visit) => (
                 <tr key={visit.id}>
                   <td className="whitespace-nowrap text-t-body">
-                    <Link href={`/admin/previews/${preview.id}?visit=${visit.id}#timeline`} className="text-t-body underline-offset-4 hover:text-t1 hover:underline">
+                    <Link href={`/admin/previews/${preview.id}?visit=${visit.id}&tab=analytics#timeline`} className="text-t-body underline-offset-4 hover:text-t1 hover:underline">
                       {formatDateTime(visit.openedAt)}
                     </Link>
                   </td>
@@ -390,6 +339,56 @@ export default async function EditPreviewPage({
         openedAt={timelineVisit?.openedAt ?? null}
         events={timelineEvents}
         basePath={`/admin/previews/${preview.id}`}
+      />
+    </>
+  );
+
+  return (
+    <>
+      <SuiteHero
+        title={preview.company}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            {published ? <Status tone="sky">Published</Status> : <Status>Draft</Status>}
+            <HeatBadge heat={heat.heat} reason={heat.reason} />
+            {heat.heat !== "unopened" && <span>{heat.reason}</span>}
+          </span>
+        }
+        actions={
+          <Link href="/admin/leads" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            Back to leads
+          </Link>
+        }
+      />
+
+      <PreviewForm
+        mode="edit"
+        id={preview.id}
+        published={published}
+        initialTab={initialTab}
+        defaultValues={toFormValues(preview)}
+        publicBase={`${appOrigin()}/web/`}
+        libraryFindings={library.findings}
+        categories={categories}
+        aside={
+          <StatusControls
+            id={preview.id}
+            published={published}
+            publicUrl={publicPreviewUrl(preview.slug)}
+            publishedAt={formatDateTime(preview.publishedAt)}
+          />
+        }
+        links={
+          <EmbedStatus
+            id={preview.id}
+            checkedAt={formatDateTime(preview.embedCheckedAt)}
+            sides={[
+              { label: "Their site", url: preview.currentUrl, frameable: preview.currentFrameable, note: preview.currentEmbedNote, usingScreenshot: preview.beforeKind === "IMAGE" },
+              { label: "Our rebuild", url: preview.rebuildUrl, frameable: preview.rebuildFrameable, note: preview.rebuildEmbedNote, usingScreenshot: false },
+            ]}
+          />
+        }
+        analytics={analytics}
       />
     </>
   );

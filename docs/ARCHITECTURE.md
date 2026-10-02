@@ -34,9 +34,11 @@ lead never needs a deploy.
 - **Preview**: one per lead. `slug` (unique, public URL), `company`, `contactName`,
   `currentUrl` (their site, left), `rebuildUrl` (our Vercel build, right),
   `beforeKind` LIVE | IMAGE with `beforeImageUrl`, embed-check results,
-  `headline`, `lede`, `scorecard` (JSON `{ label, theirs, ours, better }[]`) with `scorecardNote`,
+  `headline`, `lede`, `notes` (private, never on the page), `categoryId` (a **LeadCategory**, optional), `copy` (JSON of this lead's edits to the page's fixed text, keyed by `src/lib/page-copy.ts`; a missing key uses the default),
   `findings` (JSON array of `{ metric, label, detail, points }`: `points` is a whole number from -7 to 7, negative for a problem and positive for a strength; rows saved before points existed read as 0 and show no badge), `brand` (JSON palette and type for both sites),
-  `turnaround`, `calLink`, `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
+  `turnaround`, `status` DRAFT | PUBLISHED, `publishedAt`, `createdBy`.
+- **LeadCategory**: a group (Healthcare, Real estate...) a lead can be filed under. Added, renamed and deleted from the lead's Lead tab; deleting one leaves its leads uncategorised.
+  The old `scorecard`, `scorecardNote` and `calLink` columns stay in the table but are no longer read or written.
 - **PreviewView**: one row per open of a published preview (a visit): time, referer, user agent,
   device, where from (`ipAddress`, `country`, `region`, `city`, `network`), `activeMs`, `maxScrollPct`, `lastSeenAt`, anonymous `visitorId`, `lastSection` (where
   they stopped) and `sectionMs` (visible time per section).
@@ -93,8 +95,7 @@ Each section is hidden while it has nothing to show:
 | Key | Section | Content from |
 |---|---|---|
 | `compare` | Side by side, always the 1440px desktop layout (scaled down on smaller screens). Page scrolling is locked on load, so the wheel scrolls the site under the mouse. When the rebuild is live, scrolling below stays locked until the visitor has opened the full preview and closed it again; the full preview button glows gently until then, and the glow moves to a "Scroll Below" cue under the box once it unlocks (a click below the box, or that cue, hands the page scrolling over for the visit). Without a live rebuild there is no lock. Until the visitor pulls it, the divider keeps swinging left and right (paused while hovering the sites, off with reduced motion). "Full preview of the rebuild" opens the rebuild alone, like a Figma prototype, and takes the whole screen (browser full screen, so no tabs or address bar; Esc leaves it and returns to the page; where full screen is unavailable it fills the window). Its only control is a small, faint round glass close cross, always at the right on the 45 degree line from the top-right corner (equal distance from the top and right edges), with a very light dark patch behind it. It shows when the mouse goes to either the top-left or the top-right corner (never in the middle of the top edge; always shown on touch; Esc also closes). It sits well below the edge so it stays clear of the macOS menu bar that slides down in full screen | Lead |
-| `hero` | Intro, with the three biggest scorecard wins | Lead |
-| `scorecard` | Their site vs the rebuild, with bars and change | Lead |
+| `hero` | Intro, with the first three findings | Lead |
 | `findings` | The scored audit: a two-column block with the running totals (against, for, net) on the left and every finding as a list that scrolls on its own, one after another, on the right (`audit-feed.tsx`). Each row has its number, label, measured figure and detail, with the points large at the top right and a Problem or Strength pill. It moves only while on screen, pauses on hover or focus and with the Pause button (for touch), and with reduced motion becomes an ordinary scrollable box | Lead |
 | `rebuild` | Why the rebuild: pillars, then brand palette and type | Library + lead |
 | `proof` | Case studies and testimonials | Library |

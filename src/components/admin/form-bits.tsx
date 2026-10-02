@@ -82,7 +82,7 @@ export function FormSection({
   children,
 }: {
   id?: string;
-  title: ReactNode;
+  title?: ReactNode;
   meta?: ReactNode;
   description?: ReactNode;
   action?: ReactNode;

@@ -140,7 +140,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <tr key={row.id}>
                   <td>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/admin/previews/${row.id}#analytics`} className="font-medium text-t1 hover:underline">
+                      <Link href={`/admin/previews/${row.id}?tab=analytics`} className="font-medium text-t1 hover:underline">
                         {row.company}
                       </Link>
                       {row.status !== "PUBLISHED" && <Status>Draft</Status>}
@@ -183,7 +183,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <tr key={visit.id}>
                   <td className="whitespace-nowrap text-t-body">{formatDateTime(visit.openedAt)}</td>
                   <td>
-                    <Link href={`/admin/previews/${visit.preview.id}#analytics`} className="font-medium text-t1 hover:underline">
+                    <Link href={`/admin/previews/${visit.preview.id}?tab=analytics`} className="font-medium text-t1 hover:underline">
                       {visit.preview.company}
                     </Link>
                   </td>

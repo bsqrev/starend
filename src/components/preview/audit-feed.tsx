@@ -8,8 +8,10 @@ import { Status } from "@/components/evacor-ui/status";
 import { formatPoints } from "@/lib/points";
 import type { Finding } from "@/lib/validation/preview";
 
+export type AuditLabels = { problem: string; strength: string; note: string; pause: string; play: string };
+
 /** The number is the point of the list, so it is big and monochrome; the pill beside it carries the indicator colour. */
-function Points({ points }: { points: number }) {
+function Points({ points, labels }: { points: number; labels: AuditLabels }) {
   if (points === 0) return null;
   const abs = Math.abs(points);
   return (
@@ -21,13 +23,13 @@ function Points({ points }: { points: number }) {
         {formatPoints(points)}
       </span>
       <Status tone={points < 0 ? "crimson" : "mint"} aria-hidden>
-        {points < 0 ? "Problem" : "Strength"}
+        {points < 0 ? labels.problem : labels.strength}
       </Status>
     </div>
   );
 }
 
-function Rows({ items, hidden }: { items: Finding[]; hidden?: boolean }) {
+function Rows({ items, labels, hidden }: { items: Finding[]; labels: AuditLabels; hidden?: boolean }) {
   return (
     <ol className={cn("m-0 list-none p-0", hidden && "pv-audit-copy")} aria-hidden={hidden || undefined}>
       {items.map((f, i) => (
@@ -40,7 +42,7 @@ function Rows({ items, hidden }: { items: Finding[]; hidden?: boolean }) {
           <div className="min-w-0">
             <div className="flex items-start justify-between gap-4">
               <h3 className="m-0 text-[19px] font-medium leading-snug tracking-[-0.01em] text-t1 sm:text-[22px]">{f.label}</h3>
-              <Points points={f.points} />
+              <Points points={f.points} labels={labels} />
             </div>
             <p className="mt-1.5 text-[13px] tabular-nums text-t-muted">{f.metric}</p>
             <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-t-body">{f.detail}</p>
@@ -56,7 +58,7 @@ function Rows({ items, hidden }: { items: Finding[]; hidden?: boolean }) {
  * screen and not paused: the visitor can hover or focus it, or press Pause (also for touch screens). With reduced
  * motion it doesn't move at all and becomes an ordinary scrollable box.
  */
-export default function AuditFeed({ items }: { items: Finding[] }) {
+export default function AuditFeed({ items, labels }: { items: Finding[]; labels: AuditLabels }) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [held, setHeld] = useState(false);
@@ -88,15 +90,15 @@ export default function AuditFeed({ items }: { items: Finding[] }) {
       <div className="pv-audit-view h-[min(560px,72svh)] overflow-hidden" tabIndex={0} role="region" aria-label="Audit findings, scrolling list">
         {/* One list plus a copy: the track slides by exactly one list's height, then starts again, so there is no jump. */}
         <div className="pv-audit-track" style={{ ["--pv-audit-dur" as string]: `${Math.max(items.length, 4) * 8}s` }}>
-          <Rows items={items} />
-          <Rows items={items} hidden />
+          <Rows items={items} labels={labels} />
+          <Rows items={items} labels={labels} hidden />
         </div>
       </div>
       <div className="pv-audit-control mt-4 flex items-center justify-between gap-4">
-        <p className="m-0 text-[13px] text-t-meta">Scrolls on its own. Pause to read.</p>
+        <p className="m-0 text-[13px] text-t-meta">{labels.note}</p>
         <Button type="button" variant="secondary" size="sm" className="shrink-0 whitespace-nowrap max-sm:h-11" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
           {paused ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
-          {paused ? "Play" : "Pause"}
+          {paused ? labels.play : labels.pause}
         </Button>
       </div>
     </div>

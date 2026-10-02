@@ -3,7 +3,7 @@
 Brandsquare's internal portal for pitching website rebuilds. An admin pastes two
 links (the lead's current website and our rebuild on Vercel) and publishes a
 page where the prospect drags a divider between the two, both sites live and
-interactive, followed by a measured scorecard, findings, why the rebuild is better, proof,
+interactive, followed by findings, why the rebuild is better, proof,
 the offer, FAQ and a booking link. Every visit is tracked: time per section, scroll depth,
 where they stopped and what they clicked.
 

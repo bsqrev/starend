@@ -8,7 +8,7 @@ import { tests as slug } from "./tests/slug.test";
 import { tests as temporaryPassword } from "./tests/temporary-password.test";
 import { tests as analytics } from "./tests/analytics.test";
 import { tests as library } from "./tests/library.test";
-import { tests as scorecard } from "./tests/scorecard.test";
+import { tests as pageCopy } from "./tests/page-copy.test";
 import { tests as visitorGeo } from "./tests/visitor-geo.test";
 
 const suites = {
@@ -19,7 +19,7 @@ const suites = {
   passwordValidation,
   temporaryPassword,
   analytics,
-  scorecard,
+  pageCopy,
   library,
   visitorGeo,
 };

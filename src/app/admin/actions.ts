@@ -4,10 +4,12 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { requireAdmin, requireSession } from "@/lib/auth-guard";
 import { checkEmbed, checkSnippet } from "@/lib/embed-check.server";
 import { prisma } from "@/lib/prisma";
+import { compactCopy } from "@/lib/page-copy";
 import { fieldErrorsFrom, previewInputSchema, type PreviewInput } from "@/lib/validation/preview";
 
 export type ActionResult =
@@ -18,6 +20,8 @@ function columnsFrom(input: PreviewInput) {
   return {
     company: input.company,
     contactName: input.contactName,
+    notes: input.notes,
+    categoryId: input.categoryId || null,
     slug: input.slug,
     currentUrl: input.currentUrl,
     rebuildUrl: input.rebuildUrl,
@@ -25,12 +29,10 @@ function columnsFrom(input: PreviewInput) {
     beforeImageUrl: input.beforeImageUrl || null,
     headline: input.headline,
     lede: input.lede,
-    scorecard: input.scorecard,
-    scorecardNote: input.scorecardNote,
     findings: input.findings,
     brand: input.brand,
     turnaround: input.turnaround,
-    calLink: input.calLink,
+    copy: compactCopy(input.copy),
   };
 }
 
@@ -53,6 +55,16 @@ async function embedColumns(currentUrl: string, rebuildUrl: string) {
 function isSlugTaken(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
+
+function isMissingCategory(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
+}
+
+const CATEGORY_GONE: ActionResult = {
+  ok: false,
+  error: "That category was deleted. Pick another.",
+  fieldErrors: { categoryId: "Deleted. Pick another" },
+};
 
 const SLUG_TAKEN: ActionResult = {
   ok: false,
@@ -82,6 +94,7 @@ export async function createPreview(raw: unknown): Promise<ActionResult> {
     return { ok: true, id: created.id };
   } catch (error) {
     if (isSlugTaken(error)) return SLUG_TAKEN;
+    if (isMissingCategory(error)) return CATEGORY_GONE;
     throw error;
   }
 }
@@ -112,6 +125,7 @@ export async function updatePreview(id: string, raw: unknown): Promise<ActionRes
     });
   } catch (error) {
     if (isSlugTaken(error)) return SLUG_TAKEN;
+    if (isMissingCategory(error)) return CATEGORY_GONE;
     throw error;
   }
 
@@ -158,6 +172,55 @@ export async function deletePreview(id: string): Promise<ActionResult> {
   if (deleted.count === 0) return { ok: false, error: "This lead no longer exists." };
   revalidatePath("/admin");
   revalidatePath("/admin/leads");
+  return { ok: true, id };
+}
+
+export type CategoryResult = { ok: true; id: string } | { ok: false; error: string };
+
+const categoryNameSchema = z.string().trim().min(1, "Give it a name").max(40, "40 characters max");
+
+function revalidateCategories() {
+  revalidatePath("/admin/leads");
+  revalidatePath("/admin/previews/[id]", "page");
+  revalidatePath("/admin/previews/new");
+}
+
+/** Names are unique ignoring case: "Healthcare" and "healthcare" are the same category. */
+async function nameTaken(name: string, exceptId?: string): Promise<boolean> {
+  const clash = await prisma.leadCategory.findFirst({
+    where: { name: { equals: name, mode: "insensitive" }, ...(exceptId ? { NOT: { id: exceptId } } : {}) },
+    select: { id: true },
+  });
+  return clash !== null;
+}
+
+export async function createCategory(rawName: unknown): Promise<CategoryResult> {
+  await requireAdmin();
+  const parsed = categoryNameSchema.safeParse(rawName);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Give it a name" };
+  if (await nameTaken(parsed.data)) return { ok: false, error: "That category already exists." };
+  const created = await prisma.leadCategory.create({ data: { name: parsed.data }, select: { id: true } });
+  revalidateCategories();
+  return { ok: true, id: created.id };
+}
+
+export async function renameCategory(id: string, rawName: unknown): Promise<CategoryResult> {
+  await requireAdmin();
+  const parsed = categoryNameSchema.safeParse(rawName);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Give it a name" };
+  if (await nameTaken(parsed.data, id)) return { ok: false, error: "That category already exists." };
+  const updated = await prisma.leadCategory.updateMany({ where: { id }, data: { name: parsed.data } });
+  if (updated.count === 0) return { ok: false, error: "This category no longer exists." };
+  revalidateCategories();
+  return { ok: true, id };
+}
+
+/** Leads filed under it become uncategorised (the relation sets their category to null). */
+export async function deleteCategory(id: string): Promise<CategoryResult> {
+  await requireAdmin();
+  const deleted = await prisma.leadCategory.deleteMany({ where: { id } });
+  if (deleted.count === 0) return { ok: false, error: "This category no longer exists." };
+  revalidateCategories();
   return { ok: true, id };
 }
 

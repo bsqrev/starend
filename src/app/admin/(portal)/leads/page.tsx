@@ -86,8 +86,8 @@ export default async function LeadsPage() {
                 <td className="text-t-body">{formatDateTime(h.lastOpened)}</td>
                 <td className="text-right">
                   <Link
-                    href={`/admin/previews/${lead.id}#form-lead`}
-                    aria-label={`Edit ${lead.company}: name, contact and link`}
+                    href={`/admin/previews/${lead.id}`}
+                    aria-label={`Edit ${lead.company}`}
                     className={buttonVariants({ variant: "secondary", size: "sm" })}
                   >
                     Edit

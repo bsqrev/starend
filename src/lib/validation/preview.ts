@@ -1,12 +1,12 @@
 // Shared by the admin form (client) and the server actions. Only relative
 // imports: this file is also compiled into the plain-node test build.
 import { z } from "zod";
+import { copySchema, effectiveCopy } from "../page-copy";
 import { SLUG_MAX, SLUG_MIN, SLUG_PATTERN } from "../slug";
 
 export const MAX_FINDINGS = 30;
 /** Findings carry points: a problem costs 1 to 7, a strength earns 1 to 7 (we give praise sparingly). */
 export const MAX_POINTS = 7;
-export const MAX_SCORECARD_ROWS = 8;
 export const MAX_BRAND_COLORS = 6;
 
 export function isHttpUrl(value: string): boolean {
@@ -47,14 +47,6 @@ export const findingSchema = z.object({
   points: pointsSchema,
 });
 
-/** One measured metric, taken on both sites the same day with the same tool. */
-export const scorecardRowSchema = z.object({
-  label: z.string().trim().min(1, "Required").max(60, "60 characters max"),
-  theirs: z.string().trim().min(1, "Required").max(16, "16 characters max"),
-  ours: z.string().trim().min(1, "Required").max(16, "16 characters max"),
-  better: z.enum(["lower", "higher"]),
-});
-
 /** Their palette and type next to the rebuild's. Colours are sampled from the live sites. */
 export const brandSchema = z.object({
   theirColors: colorList,
@@ -68,6 +60,9 @@ export const previewInputSchema = z
   .object({
     company: z.string().trim().min(1, "Required").max(120),
     contactName: z.string().trim().min(1, "Required").max(120),
+    /** A LeadCategory id, or "" for none. */
+    categoryId: z.string().trim().max(64),
+    notes: z.string().trim().max(2000, "2000 characters max"),
     slug: z
       .string()
       .trim()
@@ -80,12 +75,11 @@ export const previewInputSchema = z
     beforeImageUrl: z.string().trim().max(2048),
     headline: z.string().trim().max(200, "200 characters max"),
     lede: z.string().trim().max(800, "800 characters max"),
-    scorecard: z.array(scorecardRowSchema).max(MAX_SCORECARD_ROWS, `${MAX_SCORECARD_ROWS} rows max`),
-    scorecardNote: z.string().trim().max(160, "160 characters max"),
     findings: z.array(findingSchema).max(MAX_FINDINGS, `${MAX_FINDINGS} findings max`),
     brand: brandSchema,
     turnaround: z.string().trim().min(1, "Required").max(60),
-    calLink: httpUrl,
+    /** Edits to the page's fixed text; see src/lib/page-copy.ts. */
+    copy: copySchema,
   })
   .superRefine((value, ctx) => {
     if (value.beforeKind === "IMAGE" && !isHttpUrl(value.beforeImageUrl)) {
@@ -95,35 +89,21 @@ export const previewInputSchema = z
         message: "Add the screenshot's URL, or switch the left side back to Live",
       });
     }
-    if (value.scorecard.length > 0 && !value.scorecardNote) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["scorecardNote"],
-        message: "Say when and how you measured, e.g. “Lighthouse 12.8, mobile, 14 Sep 2026”",
-      });
-    }
   });
 
 export type Finding = z.infer<typeof findingSchema>;
-export type ScorecardRow = z.infer<typeof scorecardRowSchema>;
 export type BrandInput = z.infer<typeof brandSchema>;
 export type PreviewInput = z.infer<typeof previewInputSchema>;
 
 export const EMPTY_BRAND: BrandInput = { theirColors: "", ourColors: "", theirFont: "", ourFont: "", note: "" };
 
-/** Rows worth measuring on every lead. Values stay empty until measured. */
-export const STANDARD_SCORECARD_ROWS: ScorecardRow[] = [
-  { label: "Lighthouse performance (mobile)", theirs: "", ours: "", better: "higher" },
-  { label: "Largest content on a phone", theirs: "", ours: "", better: "lower" },
-  { label: "Total blocking time", theirs: "", ours: "", better: "lower" },
-  { label: "Page weight", theirs: "", ours: "", better: "lower" },
-  { label: "Lighthouse accessibility", theirs: "", ours: "", better: "higher" },
-  { label: "Lighthouse SEO", theirs: "", ours: "", better: "higher" },
-];
+const expandedCopy = effectiveCopy({});
 
 export const EMPTY_PREVIEW_INPUT: PreviewInput = {
   company: "",
   contactName: "",
+  categoryId: "",
+  notes: "",
   slug: "",
   currentUrl: "",
   rebuildUrl: "",
@@ -131,12 +111,10 @@ export const EMPTY_PREVIEW_INPUT: PreviewInput = {
   beforeImageUrl: "",
   headline: "",
   lede: "",
-  scorecard: [],
-  scorecardNote: "",
   findings: [],
   brand: EMPTY_BRAND,
   turnaround: "three weeks",
-  calLink: "https://cal.com/brandsquare/15min",
+  copy: expandedCopy,
 };
 
 /** Flattens zod issues into { "findings.0.metric": "Required" } for the form. */

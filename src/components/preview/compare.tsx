@@ -10,7 +10,7 @@ import type { Side } from "@/lib/preview-model";
 import RebuildPreview from "./rebuild-preview";
 import { useTrack } from "./tracker";
 
-type Props = { before: Side; after: Side; domain: string };
+type Props = { before: Side; after: Side; labels: { compare: string; fullPreview: string; scrollBelow: string } };
 
 /**
  * Our rebuilds are desktop sites at this stage, so both sides always render the
@@ -29,7 +29,7 @@ const RAGE_CLICKS = 3;
 const RAGE_WINDOW_MS = 1000;
 const RAGE_RADIUS_PX = 60;
 
-export default function Compare({ before, after }: Props) {
+export default function Compare({ before, after, labels }: Props) {
   const track = useTrack();
   const frameRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -110,8 +110,8 @@ export default function Compare({ before, after }: Props) {
     },
     // It reports itself (FULL_PREVIEW_OPEN), so the page-wide link tracking leaves it out.
     "data-track-skip": true,
-    "aria-label": "Full preview of the rebuild",
-    title: "Full preview of the rebuild",
+    "aria-label": labels.fullPreview,
+    title: labels.fullPreview,
   };
 
   // Width and height both matter: rotation, full screen and resizes change the iframe size.
@@ -424,7 +424,7 @@ export default function Compare({ before, after }: Props) {
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bd-rule px-3 py-2.5 text-sm text-t-body sm:px-4">
           <label htmlFor="compare" className="sr-only text-[13px] sm:not-sr-only">
-            Compare
+            {labels.compare}
           </label>
           <input
             id="compare"
@@ -462,7 +462,7 @@ export default function Compare({ before, after }: Props) {
           onClick={scrollBelow}
           className="pointer-events-auto inline-flex h-11 items-center gap-2"
         >
-          Scroll Below
+          {labels.scrollBelow}
           <ChevronDown className="size-4" aria-hidden />
         </Button>
       </div>

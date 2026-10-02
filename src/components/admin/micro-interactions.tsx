@@ -319,7 +319,7 @@ export function VisitTimelinePanel({
             {visits.slice(0, 6).map((visit, i) => (
               <Link
                 key={visit.id}
-                href={`${basePath}?visit=${visit.id}#timeline`}
+                href={`${basePath}?visit=${visit.id}&tab=analytics#timeline`}
                 className={visit.id === selectedId ? "text-t1 underline underline-offset-4" : "text-t-meta hover:text-t1"}
               >
                 {i === 0 ? "Latest" : formatDateTime(visit.openedAt)}

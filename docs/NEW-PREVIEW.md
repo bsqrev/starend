@@ -48,9 +48,9 @@ If their site wins on something, fix the rebuild first or don't mention that top
 | Our rebuild | Full URL, e.g. `https://guymullerlaw.vercel.app/` |
 
 **Create draft** saves it and checks whether both sites can be embedded. Nothing is
-public yet. The add form only asks for these basics; the intro, scorecard, findings, brand
-and booking sections are on the lead's page, and every field there (company, contact, link
-included) can be edited any time.
+public yet. The add form only asks for these basics; the rest is on the lead's page in four tabs: **Lead** (name, contact, category, notes),
+**Links** (the link we send, their site, our rebuild), **Content** (intro, findings, brand and every fixed text
+on the page) and **Analytics**. Every field can be edited any time.
 
 ## Step 2: Check the Embedding panel
 
@@ -100,11 +100,6 @@ starting entries of **Library, Findings** (grouped by topic: conversion, trust, 
 security, content). In a lead's Findings, **Add from library** copies one in; then replace its numbers with what you
 measured on their site, the same day. Library findings never show on a page by themselves.
 
-**Scorecard:** run [PageSpeed Insights](https://pagespeed.web.dev/) (mobile) on **their site and
-our rebuild, the same day**. **Standard rows** in the Scorecard card adds the usual metrics; copy
-the numbers in and say how you measured, e.g. "PageSpeed Insights, mobile, 14 Sep 2026". Each row
-says who wins. If their site wins a row, fix the rebuild or delete the row.
-
 **Brand:** sample their main colours from the live site (DevTools or a colour picker) and list
 their typefaces. Do the same for the rebuild. Leave it empty if the difference isn't obvious.
 
@@ -119,7 +114,7 @@ counted). Check:
 - [ ] Left is their site, right is our rebuild, both scroll and click
 - [ ] The divider and slider work; the desktop layout shows on a phone too (scaled down)
 - [ ] "Prepared for {contact} at {company}" is right
-- [ ] Headline, intro, scorecard and findings read correctly
+- [ ] Headline, intro and findings read correctly
 - [ ] Anything tagged **SAMPLE** is filler from **Library**; it won't show on the live link
 - [ ] "Book 15 minutes" opens the right booking link
 

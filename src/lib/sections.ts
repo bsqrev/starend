@@ -5,7 +5,7 @@
 export const SECTION_KEYS = [
   "compare",
   "hero",
-  "scorecard",
+  "scorecard", // no longer on the page; kept so visits recorded earlier still read
   "findings",
   "rebuild",
   "proof",
