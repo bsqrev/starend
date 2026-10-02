@@ -81,6 +81,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-21 | P2 | Performance | Lighthouse 90+ on key pages (measured; prospect page was 87 and fixed by F-25 and F-26) | done |
 | F-27 | P1 | UX / Reliability | If a server action throws (database timeout, dropped connection), the admin form's transition rethrows into the error boundary and the page, with everything typed into it, is replaced by an error screen | done |
 | F-28 | P2 | Docs | SETUP.md still tells people to clone `thekhaledfarhad/redesign-preview` | done |
+| F-29 | P1 | Reliability / Ops | Found in review: if the code is deployed before the `rateLimit` migration (or the table is unreachable), every sign-in answers 500, because Better Auth's database limiter throws | done |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.

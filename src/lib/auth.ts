@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { audit } from "./audit.server";
 import { prisma } from "./prisma";
+import { overLimit } from "./rate-limit.server";
 
 export const auth = betterAuth({
   // Required in every environment, including the Vercel build: better-auth
@@ -24,16 +25,23 @@ export const auth = betterAuth({
       mustChangePassword: { type: "boolean", defaultValue: false, input: false },
     },
   },
-  // Serverless instances don't share memory, so the counters live in the database ("rateLimit" table).
-  // Better Auth takes the client address from x-forwarded-for, which Vercel sets itself.
+  // Serverless instances don't share memory, so the counters live in the database ("rateLimit" table), through
+  // our own fail-open store (src/lib/rate-limit.server.ts): if the table is missing or the database hiccups,
+  // sign-in still works instead of answering 500. Better Auth takes the client address from x-forwarded-for,
+  // which Vercel sets itself.
   rateLimit: {
     enabled: true,
-    storage: "database",
     window: 60,
     max: 100,
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/change-password": { window: 60, max: 5 },
+    },
+    customStorage: {
+      consume: async (key, rule) => {
+        const result = await overLimit({ name: "auth", who: key, limit: rule.max, windowMs: rule.window * 1000 });
+        return result.over ? { allowed: false, retryAfter: result.retryAfter } : { allowed: true, retryAfter: null };
+      },
     },
   },
   session: {

@@ -79,7 +79,8 @@ decision for the business, not a code change.
 Over the limit answers `429` with `Retry-After`. Counters live in the `rateLimit` table, so every serverless
 instance agrees. The client address is read from `x-forwarded-for`, which Vercel sets itself. Behind any other
 proxy that passes the header through untouched a caller could spoof it, and with no header at all every request
-shares one bucket. If the limiter's database call fails, tracking requests are allowed and a warning is logged.
+shares one bucket. If the limiter's database call fails (a missed migration, an outage), every limiter fails open: sign-in and tracking
+keep working and a `rate_limit.unavailable` warning is logged. Apply migrations before deploying anyway.
 
 ## Releasing
 
