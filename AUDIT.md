@@ -29,8 +29,8 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 
 ### Performance
 - [ ] Lighthouse 90+ on key pages (F-21)
-- [ ] No N+1 queries (F-22)
-- [ ] Indexes for the hot queries (F-15)
+- [x] No N+1 queries (F-22)
+- [x] Indexes for the hot queries (F-15)
 - [ ] Optimised images and bundle (F-21)
 
 ### UX
@@ -68,12 +68,13 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | done |
 | F-13 | P2 | Quality | Lint warning: unused `Status` import; Next warns about `scroll-behavior: smooth` | open |
 | F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
-| F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and the rate limiter's per-IP lookup have no index | open |
+| F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and `PreviewEvent.createdAt` (and the retention job) have no index | done |
 | F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | done |
 | F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | done |
 | F-18 | P2 | Security | No test pins "every table has row-level security" | done |
 | F-19 | P2 | Security | No secret scan in CI | open |
 | F-24 | P1 | Compliance | Prospects are tracked (IP, location, clicks, copied text, an anonymous visitor id in localStorage) with no privacy notice or consent on the page | NEEDS HUMAN |
+| F-22 | P2 | Performance | N+1 query review; the Leads list loaded every column of every lead | done |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.
