@@ -24,7 +24,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 ### Reliability
 - [x] Error boundaries (F-02)
 - [x] Error logging (F-07)
-- [ ] Timeouts and retries on external calls (F-20)
+- [x] Timeouts and retries on external calls (F-20, decision: bounded waits, no blind retries)
 - [x] Health check endpoint (F-01)
 
 ### Performance
@@ -75,6 +75,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-19 | P2 | Security | No secret scan in CI | done |
 | F-24 | P1 | Compliance | Prospects are tracked (IP, location, clicks, copied text, an anonymous visitor id in localStorage) with no privacy notice or consent on the page | NEEDS HUMAN |
 | F-22 | P2 | Performance | N+1 query review; the Leads list loaded every column of every lead | done |
+| F-20 | P2 | Reliability | No bound on a running database query; a bad `DATABASE_POOL_MAX` became NaN; retry and timeout policy undocumented | done |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.

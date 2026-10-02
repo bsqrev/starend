@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
+import { poolConfig } from "./db-config";
 import { log } from "./log";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -10,12 +11,7 @@ function createPrismaClient(): PrismaClient {
   // session mode holds a pooler slot per function instance and runs out under
   // load. A pool of 2 per instance leaves headroom without eating the cap.
   // (Same reasoning as chat.bsq.ltd's src/lib/prisma.ts.)
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: Number(process.env.DATABASE_POOL_MAX ?? 2),
-    idleTimeoutMillis: 10_000,
-    connectionTimeoutMillis: 8_000,
-  });
+  const pool = new Pool(poolConfig(process.env));
 
   pool.on("error", (err) => {
     log.error("prisma.pool_error", { error: err });

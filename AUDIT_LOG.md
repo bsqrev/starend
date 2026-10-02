@@ -132,3 +132,9 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - It caught something real on its first run: the Playwright config's cron secret was a non-placeholder looking value. It is a test constant, but the rule is right, so it is now `e2e-placeholder-cron-secret`. Mutation check by hand: a tracked file with a fake Stripe key failed the test.
 - One-off scan of the whole git history (all branches) for the same patterns: nothing found.
 - Correction to the F-11 entry: the browser suite runs against the dev server, not the production build. The production build is checked separately in the same run.
+
+## 2026-10-02 F-20
+
+- Reviewed every outbound call: the embed check (10s timeout, now through `guardedFetch`), the optional ipinfo lookup (2s, off unless a token is set, failure just leaves the network blank), the database pool (8s to connect). Cal.com loads in the visitor's browser, not on our server. Found one gap: no bound on a running query, and `DATABASE_POOL_MAX=abc` became `NaN`.
+- New `src/lib/db-config.ts` (`poolConfig`, 3 unit tests): `query_timeout` 20s (client-side on purpose: a server `statement_timeout` is a startup parameter Supabase's transaction pooler rejects), pool size must be an integer from 1 to 20 or it falls back to 2.
+- Decision: no automatic retries. Every external call is either admin-triggered (the admin can press Re-check) or best-effort (ipinfo), and a blind retry on a write could double-record a visit. Retrying reads would hide a database problem the health check and log should surface instead.
