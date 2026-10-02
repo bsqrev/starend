@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { cutoffs, retentionConfig } from "../../src/lib/retention";
+import { cutoffs, drain, retentionConfig } from "../../src/lib/retention";
 
 const DAY = 86_400_000;
 
-export const tests: Array<[string, () => void]> = [
+const syncTests: Array<[string, () => void]> = [
   ["defaults: anonymise visits at 90 days, delete at 24 months, audit trail 12 months", () => {
     assert.deepEqual(retentionConfig({}), { anonymiseAfterDays: 90, deleteAfterDays: 730, auditAfterDays: 365 });
   }],
@@ -30,3 +30,22 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(c.rateLimitBefore, now.getTime() - 2 * DAY);
   }],
 ];
+
+
+const asyncTests: Array<[string, () => Promise<void>]> = [
+  ["drain repeats a batch until it has nothing left and adds up the work", async () => {
+    const batches = [2000, 2000, 37, 0];
+    const out = await drain(async () => batches.shift() ?? 0, { budgetMs: 10_000, now: () => 0 });
+    assert.deepEqual(out, { total: 4037, complete: true });
+  }],
+  ["drain stops at its time budget and says it is not finished", async () => {
+    let clock = 0;
+    let calls = 0;
+    const out = await drain(async () => { calls++; clock += 20_000; return 2000; }, { budgetMs: 45_000, now: () => clock });
+    assert.equal(out.complete, false);
+    assert.equal(out.total, calls * 2000);
+    assert.ok(calls >= 2 && calls <= 3, `calls=${calls}`);
+  }],
+];
+
+export const tests: Array<[string, () => void | Promise<void>]> = [...syncTests, ...asyncTests];

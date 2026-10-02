@@ -37,3 +37,22 @@ export function cutoffs(config: RetentionConfig, now: Date) {
     rateLimitBefore: t - 2 * DAY,
   };
 }
+
+export type DrainResult = { total: number; complete: boolean };
+
+/**
+ * Runs `batch` (which handles up to one batch and returns how many rows it touched) until it reports 0 or the
+ * time budget is spent. Keeping each statement small stops a large backlog from running into the database's
+ * client-side query timeout, and the budget stops the whole job from outliving the function's maximum duration.
+ */
+export async function drain(batch: () => Promise<number>, opts: { budgetMs: number; now?: () => number }): Promise<DrainResult> {
+  const now = opts.now ?? Date.now;
+  const started = now();
+  let total = 0;
+  for (;;) {
+    const done = await batch();
+    total += done;
+    if (done === 0) return { total, complete: true };
+    if (now() - started >= opts.budgetMs) return { total, complete: false };
+  }
+}

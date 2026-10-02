@@ -22,6 +22,6 @@ export default defineConfig({
     url: `${BASE_URL}/admin/login`,
     reuseExistingServer: true,
     timeout: 120_000,
-    env: { NEXT_PUBLIC_APP_URL: BASE_URL, BETTER_AUTH_URL: BASE_URL, CRON_SECRET: "e2e-placeholder-cron-secret" },
+    env: { NEXT_PUBLIC_APP_URL: BASE_URL, BETTER_AUTH_URL: BASE_URL, CRON_SECRET: "e2e-placeholder-cron-secret", RETENTION_BATCH: "2" },
   },
 });

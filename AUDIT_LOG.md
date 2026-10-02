@@ -219,3 +219,10 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - Reviewer finding, verified: the `session.create.after` hook did `prisma.user.findUnique` outside `audit()`'s try/catch, so a database failure right after the session row was written would turn a successful sign-in into a 500.
 - Fix: the hook body moved to `src/lib/sign-in-audit.ts` (`auditSignIn`, injected dependencies, 3 unit tests written first), with the lookup and the write both inside a try/catch. An unknown user records nothing.
+
+## 2026-10-02 F-35
+
+- Reviewer findings, verified: retention ran one `deleteMany` or `updateMany` per table (a large backlog against the 20 s client-side query timeout and no function `maxDuration`), and a missing or mistyped `CRON_SECRET` returned 401 with no log line, so retention could quietly never run.
+- Fix: `drain` (pure, 2 unit tests written first) repeats a batch until it reports zero or a time budget is spent; the job selects up to 2000 ids and deletes or anonymises that batch, for visits, anonymisation, audit rows and counters, within a 45 s budget (route `maxDuration = 60`). If the budget runs out the result says `complete: false` and the next day's run continues. A 401 now logs `retention.unauthorised` with whether a secret is configured (never its value).
+- Test: `e2e/retention.spec.ts` runs the dev server with `RETENTION_BATCH=2` and seeds five anonymise-able and five deletable visits (several batches each); it checks every one was handled and `complete` is true.
+- Accepted: pg's client-side `query_timeout` does not cancel a statement already running on the server; with batches of 2000 indexed-by-time rows that is not a practical concern.
