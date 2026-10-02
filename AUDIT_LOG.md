@@ -34,3 +34,10 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 F-16
 
 - Added `src/app/admin/(portal)/loading.tsx` with the design system's `Skeleton`, announced as a status region. Shipped with F-02.
+
+## 2026-10-02 F-07
+
+- Added `src/lib/log.ts` (one JSON line per event, secrets redacted by key name, errors flattened, circular and huge values tamed) with 4 unit tests (`scripts/tests/log.test.ts`), written first and failing for the missing module.
+- Added `src/instrumentation.ts` `onRequestError`: every unhandled render, route or server-action error logs method, path (no query string), route, type and the digest shown on the error screen. No headers, cookies or bodies. Verified live with a temporary throw; the log line carried the digest.
+- Health and Prisma pool errors now use the logger. Decision: no third-party error tracker (Sentry etc.) because that needs an account and a DSN; listed in the final report as an optional add-on, and Vercel log drains read these JSON lines as is.
+- Reviewer pass: the redaction regex also hides keys containing "session"; acceptable over-redaction.

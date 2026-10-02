@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
+import { log } from "./log";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
@@ -17,7 +18,7 @@ function createPrismaClient(): PrismaClient {
   });
 
   pool.on("error", (err) => {
-    console.error("[prisma:pool] idle client error", err.message);
+    log.error("prisma.pool_error", { error: err });
   });
 
   return new PrismaClient({
