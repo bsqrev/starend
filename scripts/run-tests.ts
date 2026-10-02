@@ -16,6 +16,7 @@ import { tests as rateLimit } from "./tests/rate-limit.test";
 import { tests as retention } from "./tests/retention.test";
 import { tests as guards } from "./tests/guards.test";
 import { tests as actionInput } from "./tests/action-input.test";
+import { tests as secrets } from "./tests/secrets.test";
 
 const suites = {
   slug,
@@ -34,6 +35,7 @@ const suites = {
   retention,
   guards,
   actionInput,
+  secrets,
 };
 
 async function main() {
