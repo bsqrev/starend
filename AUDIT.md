@@ -1,6 +1,6 @@
-# Production audit
-
 STATUS: PRODUCTION READY
+
+# Production audit
 
 Scope: the whole repo. Vendored design system folders are read-only and out of scope for fixes
 (anything found there is listed as NEEDS HUMAN with an upstream recommendation).
