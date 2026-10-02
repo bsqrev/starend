@@ -237,3 +237,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - Reviewer findings, verified, fixed together because each is a few lines: (1) the pnpm overrides used open `>=` ranges and two jumped a major (`deepmerge-ts` 7 to 8 is intended, but `fast-uri` 3 to 4.2.1 was not); all six are now caret-capped (`^8.0.0`, `^3.1.8` and so on), resolved to deepmerge-ts 8.0.2 and fast-uri 3.1.8, `pnpm audit --prod` still clean. (2) `checkSnippet` returned on a non-200 without reading or cancelling the body; it now cancels it. (3) `/api/health` is public and ran a database query per call, with a timer it never cleared; the answer is now shared for 5 seconds per instance and in-flight calls share one query (`src/lib/cached.ts`, 3 unit tests written first: reuse and expiry, shared in-flight call, failures not cached), and the timeout is cleared in a `finally`.
 - Not changed, noted: `CREATE INDEX` without `CONCURRENTLY` in the earlier index migration locks writes while it builds; Prisma migrations run in a transaction so `CONCURRENTLY` is not available there, and at this table size the lock lasts milliseconds. For a much larger table, create the indexes by hand first.
+
+## 2026-10-02 F-38
+
+- Reviewer finding, verified: the form message after a failed server call said "Nothing was lost on this page", but a dropped response can mean the action did commit, and a retry then creates a duplicate or says "link already used".
+- New text: "Couldn’t reach the server, so we can’t be sure this was saved. Your edits are still on this page. Reload to check before trying again." The unit test now fails if the message promises nothing was saved, and requires "can’t be sure"; it failed with the old wording first.
