@@ -148,3 +148,14 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - New `docs/OPERATIONS.md`: environment variable table (required or not, what each does), health check, log events and how to find an error by its digest, what is stored about visitors and for how long, erasure on request, rate limits and their trust assumption, release steps, rollback (code, migrations, data, secrets, cron), admin accounts, dependency policy. `SETUP.md`, `ARCHITECTURE.md`, `README.md` and `CLAUDE.md` updated for everything added in this audit (browser tests, new tables, Activity page, health, cron, rules for new actions and endpoints).
 - Cleaned the six em-dash and arrow characters in `docs/NEW-PREVIEW.md`, which broke the repo's own copy rule. Arrows in code comments were left (the rule is for UI text and docs).
+
+## 2026-10-02 F-25
+
+- Found by Lighthouse on the production build and confirmed with axe: the EXISTING and REBUILD captions over the compare box were #7f7f7f on #131817 (4.47:1, AA needs 4.5:1). They now use the design system's `text-t-muted` (#919191). Test: `e2e/public-page.spec.ts` runs axe WCAG A/AA on the prospect page (desktop and phone); failed before, passes after.
+
+## 2026-10-02 F-26
+
+- Lighthouse (production build, mobile) on the prospect page: performance 87, LCP 4.0 s, and a best-practices failure for third-party cookies, all from `app.cal.com` loading its script, frame and fonts when the page opens. `BookingCalendar` now mounts the Cal embed only when the section is within 800px of the viewport (IntersectionObserver; mounts at once where it is unavailable).
+- Test: `e2e/public-page.spec.ts` records requests to `cal.com`: none before the visitor is near the section, some after scrolling to it. It failed before (80 requests on page open).
+- Reviewer pass: compared the booking section after scrolling, old code and new, in the same headless run: identical (the Cal frame is present, visible, 571px high in both; its contents do not render in this headless browser either way, so the booking UI itself could not be exercised here). The mobile Book button's `#cta` anchor scrolls to the section, which triggers the same observer.
+- Also in the new spec: the prospect page fits the screen and shows its headline, and opening it records a visit. See the Lighthouse results in AUDIT.md (F-21).

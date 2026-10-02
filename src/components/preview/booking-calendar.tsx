@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { useTrack } from "./tracker";
 
@@ -16,7 +16,7 @@ function token(name: string): string {
 }
 
 /** The booking calendar, inline in the "Book a call" section: the meeting is booked on the page itself. */
-export default function BookingCalendar() {
+function BookingFrame() {
   const track = useTrack();
   const trackRef = useRef(track);
   trackRef.current = track;
@@ -80,6 +80,41 @@ export default function BookingCalendar() {
           config={{ layout: "month_view", useSlotsViewOnSmallScreen: "true", theme: "dark" }}
         />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Cal.com's script, frame and cookies load only when the visitor is within a screen or so of the booking section,
+ * not on page open: it keeps a third party out of the first paint (it was holding up the largest paint) and
+ * means a visitor who never reaches the section never talks to app.cal.com at all.
+ */
+export default function BookingCalendar() {
+  const holder = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const node = holder.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={holder} className="min-h-[320px] w-full">
+      {near ? <BookingFrame /> : null}
     </div>
   );
 }
