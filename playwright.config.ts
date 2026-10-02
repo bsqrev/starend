@@ -1,0 +1,27 @@
+import { defineConfig, devices } from "@playwright/test";
+import "dotenv/config";
+
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+const BASE_URL = `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: "./e2e",
+  outputDir: "./.e2e-results",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [["list"]],
+  globalSetup: "./e2e/global-setup.ts",
+  use: { baseURL: BASE_URL, trace: "retain-on-failure" },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "mobile", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: {
+    command: `pnpm exec next dev -p ${PORT}`,
+    url: `${BASE_URL}/admin/login`,
+    reuseExistingServer: true,
+    timeout: 120_000,
+    env: { NEXT_PUBLIC_APP_URL: BASE_URL, BETTER_AUTH_URL: BASE_URL },
+  },
+});

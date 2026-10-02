@@ -9,3 +9,5 @@ out
 next-env.d.ts
 .vercel
 .test-build
+.e2e-results
+playwright-report

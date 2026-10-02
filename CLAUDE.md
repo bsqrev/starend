@@ -51,3 +51,21 @@ pnpm only; don't add a package-lock.json.
   (Supabase exposes the public schema through its Data API otherwise).
 - **Tests:** `scripts/tests/*.test.ts`, compiled by `tsc`. Files they import must use
   relative imports only.
+
+## Local environment and testing
+
+- **What it is:** a private admin portal (`/admin`) where Brandsquare admins publish side-by-side
+  redesign pitches for prospects, who open them at `/web/<slug>`. Next.js 15 App Router, React 19,
+  Prisma 7 on Postgres, Better Auth (email and password, no sign-up), Tailwind 4, Evacor design system.
+- **No Postgres, pnpm or Docker on a fresh machine?** `corepack enable --install-directory ~/.local/bin pnpm`,
+  and run Postgres with the `embedded-postgres` npm package (any local Postgres on `localhost:5432` works).
+  Then `cp .env.example .env`, set `DATABASE_URL`, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`),
+  `pnpm db:deploy`.
+- **Browser tests:** `pnpm test:e2e` (Playwright, desktop 1440 and Pixel 7). It starts its own dev server
+  on port 3100, creates the e2e admin from `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` in `.env`, and
+  **refuses to run unless `DATABASE_URL` is a local database**. Run `npx playwright install chromium` once.
+- **Unit tests** stay in `scripts/tests/*.test.ts` (relative imports only). Browser tests are in `e2e/`.
+- **Audit work:** `AUDIT.md` is the checklist and findings list, `AUDIT_LOG.md` records every change and
+  decision. One branch per finding (`fix/<id>-<name>`), a failing test first, merge to `main` locally only.
+  This workflow never pushes or deploys; that needs an explicit request from the user.
+- **Health:** `GET /api/health` (database ping), once F-01 lands.

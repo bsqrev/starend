@@ -1,0 +1,82 @@
+# Production audit
+
+Status: IN PROGRESS
+
+Scope: the whole repo. Vendored design system folders are read-only and out of scope for fixes
+(anything found there is listed as NEEDS HUMAN with an upstream recommendation).
+
+Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug or bad UX on a key flow.
+**P2** minor bug or polish. States: `open`, `done`, `NEEDS HUMAN`.
+
+## Production checklist
+
+### Security
+- [ ] Auth on every admin route and server action (verified by reading: every page and action calls `requireAdmin()` or `requireSession()`; to be pinned by a test, F-17)
+- [ ] Role checks (every user is an admin by design, no roles; documented)
+- [ ] Database access rules (RLS on every table, enforced by a test, F-18)
+- [ ] Input validation on every server action and API route (F-10)
+- [ ] No secrets in code (scan, F-19)
+- [ ] Rate limiting on public endpoints and sign-in (F-03)
+- [ ] No critical or high dependency vulnerabilities (F-11)
+- [ ] Server-side requests cannot reach private networks (F-04)
+- [ ] Security headers (F-09)
+
+### Reliability
+- [ ] Error boundaries (F-02)
+- [ ] Error logging (F-07)
+- [ ] Timeouts and retries on external calls (F-20)
+- [ ] Health check endpoint (F-01)
+
+### Performance
+- [ ] Lighthouse 90+ on key pages (F-21)
+- [ ] No N+1 queries (F-22)
+- [ ] Indexes for the hot queries (F-15)
+- [ ] Optimised images and bundle (F-21)
+
+### UX
+- [ ] Loading, empty and error states on every screen (F-02, F-16)
+- [ ] Mobile responsive, no sideways scroll (checked by e2e)
+- [ ] WCAG AA (F-12, axe in e2e)
+- [ ] Clear copy
+- [ ] Smooth onboarding (first sign-in with a temporary password)
+
+### Compliance
+- [ ] Audit trail on sensitive actions (F-05)
+- [ ] Personal data handled per the product's industry rules: visitor IPs are personal data under GDPR (F-06)
+- [ ] Data retention handling (F-06)
+
+### Ops
+- [ ] CI runs lint, typecheck, unit tests, e2e and build (F-08)
+- [ ] Environment configuration documented (F-14)
+- [ ] Rollback plan documented (F-14)
+
+## Findings
+
+| ID | Pri | Area | Finding | State |
+|---|---|---|---|---|
+| F-01 | P1 | Reliability | No health check endpoint | open |
+| F-02 | P1 | Reliability / UX | No `error.tsx`, `global-error.tsx` or custom `not-found.tsx`: an unhandled server error shows the framework default | open |
+| F-03 | P1 | Security | No rate limiting: `POST /api/track` writes a row per call for anyone who knows a published slug; sign-in has only the in-memory default limiter | open |
+| F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | open |
+| F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | open |
+| F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | open |
+| F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | open |
+| F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
+| F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | open |
+| F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | open |
+| F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | open |
+| F-12 | P2 | UX | `All changes saved` text is 4.41:1 contrast (needs 4.5:1) on the form save bar | open |
+| F-13 | P2 | Quality | Lint warning: unused `Status` import; Next warns about `scroll-behavior: smooth` | open |
+| F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
+| F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and the rate limiter's per-IP lookup have no index | open |
+| F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | open |
+| F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | open |
+| F-18 | P2 | Security | No test pins "every table has row-level security" | open |
+| F-19 | P2 | Security | No secret scan in CI | open |
+
+Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.
+
+## Browser audit log
+
+- Admin pages (dashboard, leads, library, admins, new lead): load with no console errors on desktop 1440 and Pixel 7, no sideways scroll.
+- axe (WCAG 2 A/AA): login clean; F-12 on library and new lead.
