@@ -49,8 +49,20 @@ pnpm only; don't add a package-lock.json.
 - **Copy:** no em dashes and no arrow characters in UI text or docs.
 - **New tables:** add `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` in the same migration
   (Supabase exposes the public schema through its Data API otherwise).
-- **Tests:** `scripts/tests/*.test.ts`, compiled by `tsc`. Files they import must use
-  relative imports only.
+- **Tests:** `scripts/tests/*.test.ts`, compiled by `tsc` (async tests allowed). Files they import must use
+  relative imports only. `guards.test.ts` fails if an admin page or server action lacks `requireAdmin()` or
+  `requireSession()`, or if an API route is added without being listed there; `secrets.test.ts` fails on
+  secret-looking content in tracked files. `pnpm lint` allows zero warnings.
+- **Sensitive actions** (anything that publishes, deletes, changes access or settings) call
+  `audit(session.user, "<action>", ...)` from `src/lib/audit.server.ts` after succeeding; add the label in
+  `src/lib/audit.ts`. Server actions validate ids and enums with `src/lib/validation/action-input.ts`.
+- **Public endpoints** must be rate limited (`src/lib/rate-limit.server.ts`) and validated with zod. Server-side
+  fetches of admin-supplied URLs go through `guardedFetch` (`src/lib/safe-fetch.ts`), never bare `fetch`.
+- **Personal data** (visit IP, location, user agent) is anonymised after 90 days and deleted after 24 months by
+  `/api/cron/retention`. A new column that holds personal data must be added to `src/lib/retention.server.ts`.
+- **Logging:** use `log` from `src/lib/log.ts` (JSON lines, secrets redacted), not `console`.
+- **Migrations are additive** (new tables, columns, indexes) so a code rollback never needs a database rollback.
+  Operations, env vars, rollback: `docs/OPERATIONS.md`.
 
 ## Local environment and testing
 

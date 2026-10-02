@@ -143,3 +143,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - `.github/workflows/test.yml` now also runs `pnpm audit --prod --audit-level=high`, installs Chromium and runs `pnpm test:e2e` (the throwaway CI Postgres, a CI-only e2e account), and uploads `.e2e-results` traces when something fails. The secret scan and auth-guard checks already run inside `pnpm test`. Timeout raised to 25 minutes.
 - YAML parsed with Ruby (steps and env keys listed); every step's command was run locally in the same order in this audit. The workflow itself can only run on GitHub, so the first real run happens when this is pushed. Recommended: watch that first run.
+
+## 2026-10-02 F-14
+
+- New `docs/OPERATIONS.md`: environment variable table (required or not, what each does), health check, log events and how to find an error by its digest, what is stored about visitors and for how long, erasure on request, rate limits and their trust assumption, release steps, rollback (code, migrations, data, secrets, cron), admin accounts, dependency policy. `SETUP.md`, `ARCHITECTURE.md`, `README.md` and `CLAUDE.md` updated for everything added in this audit (browser tests, new tables, Activity page, health, cron, rules for new actions and endpoints).
+- Cleaned the six em-dash and arrow characters in `docs/NEW-PREVIEW.md`, which broke the repo's own copy rule. Arrows in code comments were left (the rule is for UI text and docs).

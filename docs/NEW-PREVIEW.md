@@ -21,7 +21,7 @@ the divider handle drags.
 ## Quality bar for the rebuild
 
 The prospect sees both sites side by side and can check anything we claim. Before
-sending, run Lighthouse (Chrome DevTools → Lighthouse → Mobile) on **both** sites.
+sending, run Lighthouse (Chrome DevTools, then Lighthouse, then Mobile) on **both** sites.
 Ours must match or beat theirs, and must have:
 
 - [ ] a `<title>`, meta description and `<html lang>`
@@ -31,13 +31,13 @@ Ours must match or beat theirs, and must have:
 - [ ] embedding allowed (no `X-Frame-Options` / `frame-ancestors` header)
 - [ ] the click-tracking snippet in its `<head>`, so we can see where the lead clicks:
   `<script src="https://trybsq.com/embed/track.js" defer></script>` (copy it from the
-  lead's page → Analytics → Click tracking)
+  lead's page, Analytics tab, Click tracking)
 
 If their site wins on something, fix the rebuild first or don't mention that topic.
 
 ## Step 1: Create the draft
 
-**Admin → New preview.** Fill in:
+**Admin, New lead.** Fill in:
 
 | Field | Notes |
 |---|---|
@@ -56,13 +56,13 @@ on the page) and **Analytics**. Every field can be edited any time.
 
 On the edit page:
 
-- **Our rebuild: Blocked** → remove the framing header from the rebuild project, then **Re-check**.
-- **Their site: Blocked** → take a screenshot and switch the left side to it:
+- **Our rebuild: Blocked**: remove the framing header from the rebuild project, then **Re-check**.
+- **Their site: Blocked**: take a screenshot and switch the left side to it:
   ```bash
   pnpm capture -- guymullerlaw https://guymullerlaw.com/
   ```
   Upload `public/shots/guymullerlaw-before.png` somewhere public, choose
-  **Left side shows → A screenshot**, and paste its URL. Check the image first:
+  **Left side shows: A screenshot**, and paste its URL. Check the image first:
   no cookie banner or chat bubble over the hero. (Automatic screenshots are on the roadmap.)
 
 ## Step 3: Measure, then write the findings

@@ -34,6 +34,7 @@ Fill in `.env`:
 | `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` |
 | `DATABASE_URL` | `postgresql://<your-mac-username>@localhost:5432/redesign_preview` |
 | `DIRECT_URL` | leave empty locally |
+| `CRON_SECRET` | any value locally; see OPERATIONS.md |
 | `BETTER_AUTH_SECRET` | output of `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | `http://localhost:3000` |
 
@@ -85,6 +86,19 @@ pnpm dev
 Teammates pick it up with `pnpm db:migrate` after pulling. Never edit a migration
 that has already been merged. Add a new one.
 
+## Browser tests
+
+```bash
+npx playwright install chromium   # once
+pnpm test:e2e
+```
+
+Playwright starts its own dev server on port 3100, creates a test admin from `E2E_ADMIN_EMAIL` and
+`E2E_ADMIN_PASSWORD` in `.env` (add any local-only values, never a real account), and **refuses to run unless
+`DATABASE_URL` is a local database**. It covers sign-in, the first-time password change, creating, publishing and
+deleting a lead, the audit trail, rate limits, retention, response headers, WCAG A/AA scans (axe) and
+no-sideways-scroll on desktop (1440) and phone (Pixel 7).
+
 ## Checks
 
 ```bash
@@ -96,11 +110,11 @@ pnpm build
 
 GitHub Actions (`.github/workflows/test.yml`) runs all four on every pull request
 into `main`, plus `pnpm db:deploy` against an empty Postgres to prove the migrations
-apply cleanly.
+apply cleanly, `pnpm audit --prod --audit-level=high` and the Playwright suite.
 
-Unit tests live in `scripts/tests/*.test.ts`. There is no test framework; each
-suite exports `[name, fn]` pairs, `tsc` compiles them and `scripts/run-tests.ts`
-runs them. Files under test must only use relative imports (no `@/`).
+Unit tests live in `scripts/tests/*.test.ts`. There is no unit test framework; each
+suite exports `[name, fn]` pairs (async allowed), `tsc` compiles them and `scripts/run-tests.ts`
+runs them. They include source-level checks (every admin page and action is guarded, no secrets in tracked files). Files under test must only use relative imports (no `@/`).
 
 ## Production
 
@@ -126,6 +140,8 @@ rm .env.vercel.local
 ```
 
 Run migrations **before** merging a PR that depends on them.
+
+Operations (environment table, health check, retention, rate limits, rollback): [OPERATIONS.md](OPERATIONS.md).
 
 ## Troubleshooting
 
