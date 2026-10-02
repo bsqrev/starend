@@ -13,7 +13,7 @@ import { CopyField } from "@/components/admin/copy-button";
 import { DataTable } from "@/components/admin/data-table";
 import EmbedStatus from "@/components/admin/embed-status";
 import { HeatBadge } from "@/components/admin/heat-badge";
-import PreviewForm, { TABS, type TabId } from "@/components/admin/preview-form";
+import PreviewForm from "@/components/admin/preview-form";
 import StatusControls from "@/components/admin/status-controls";
 import { buttonVariants } from "@/components/evacor-ui/button";
 import { Status } from "@/components/evacor-ui/status";
@@ -33,6 +33,7 @@ import {
 } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth-guard";
 import { heatByLead, leadHeatFor } from "@/lib/lead-heat.server";
+import { LEAD_TABS, type TabId } from "@/lib/lead-tabs";
 import { listCategories } from "@/lib/categories.server";
 import { getLibrary } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
@@ -60,7 +61,7 @@ export default async function EditPreviewPage({
   const requestedVisit = Array.isArray(visitParam) ? visitParam[0] : visitParam;
   const tabParam = Array.isArray(query.tab) ? query.tab[0] : query.tab;
   // A visit link opens that visit's timeline, which lives on the Analytics tab.
-  const initialTab: TabId = TABS.find((t) => t.id === tabParam)?.id ?? (requestedVisit ? "analytics" : "lead");
+  const initialTab: TabId = LEAD_TABS.find((t) => t.id === tabParam)?.id ?? (requestedVisit ? "analytics" : "lead");
 
   const [preview, visitCount, timed, eventCounts, ctaVisits, siteClickRows, visits, heatMap, sectionRows, fullPreviewVisits, microRows, categories, library] = await Promise.all([
     prisma.preview.findUnique({ where: { id } }),

@@ -13,6 +13,7 @@ import { cn } from "@/components/evacor-ui/cn";
 import { Input } from "@/components/evacor-ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/evacor-ui/select";
 import { Textarea } from "@/components/evacor-ui/textarea";
+import { LEAD_TABS, type TabId } from "@/lib/lead-tabs";
 import { COPY, COPY_GROUPS, COPY_KEYS, type CopyKey } from "@/lib/page-copy";
 import { formatPoints } from "@/lib/points";
 import { slugFromName } from "@/lib/slug";
@@ -30,15 +31,6 @@ import {
   SaveBar,
   useUnsavedChangesWarning,
 } from "./form-bits";
-
-export const TABS = [
-  { id: "lead", label: "Lead" },
-  { id: "links", label: "Links" },
-  { id: "content", label: "Content" },
-  { id: "analytics", label: "Analytics" },
-] as const;
-
-export type TabId = (typeof TABS)[number]["id"];
 
 type Props = ({ mode: "create" } | { mode: "edit"; id: string; published: boolean; initialTab?: TabId }) & {
   defaultValues: PreviewInput;
@@ -164,7 +156,7 @@ export default function PreviewForm(props: Props) {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const next = TABS[(TABS.findIndex((t) => t.id === tab) + step + TABS.length) % TABS.length]!;
+    const next = LEAD_TABS[(LEAD_TABS.findIndex((t) => t.id === tab) + step + LEAD_TABS.length) % LEAD_TABS.length]!;
     showTab(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   };
@@ -482,7 +474,7 @@ export default function PreviewForm(props: Props) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div role="tablist" aria-label="Lead" className="flex gap-1.5 overflow-x-auto">
-        {TABS.map((t) => (
+        {LEAD_TABS.map((t) => (
           <button
             key={t.id}
             id={`tab-${t.id}`}
