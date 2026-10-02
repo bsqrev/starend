@@ -42,8 +42,8 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 
 ### Compliance
 - [x] Audit trail on sensitive actions (F-05)
-- [ ] Personal data handled per the product's industry rules: visitor IPs are personal data under GDPR (F-06)
-- [ ] Data retention handling (F-06)
+- [ ] Personal data handled per the product's industry rules: retention done (F-06), privacy notice NEEDS HUMAN (F-24)
+- [x] Data retention handling (F-06)
 
 ### Ops
 - [ ] CI runs lint, typecheck, unit tests, e2e and build (F-08)
@@ -59,7 +59,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-03 | P1 | Security | No rate limiting: `POST /api/track` writes a row per call for anyone who knows a published slug; sign-in has only the in-memory default limiter | done |
 | F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | done |
 | F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | done |
-| F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | open |
+| F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | done |
 | F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | done |
 | F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
 | F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | open |
@@ -73,6 +73,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | open |
 | F-18 | P2 | Security | No test pins "every table has row-level security" | open |
 | F-19 | P2 | Security | No secret scan in CI | open |
+| F-24 | P1 | Compliance | Prospects are tracked (IP, location, clicks, copied text, an anonymous visitor id in localStorage) with no privacy notice or consent on the page | NEEDS HUMAN |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.
