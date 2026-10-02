@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { APIError } from "better-auth/api";
+import { audit } from "@/lib/audit.server";
 import { auth } from "@/lib/auth";
 import { requireSession } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
@@ -48,5 +49,6 @@ export async function changePassword(raw: unknown): Promise<ChangePasswordResult
     where: { id: session.user.id },
     data: { mustChangePassword: false },
   });
+  await audit(session.user, "auth.password_changed");
   return { ok: true };
 }

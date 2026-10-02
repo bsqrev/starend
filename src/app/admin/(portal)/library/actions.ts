@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { audit } from "@/lib/audit.server";
 import { requireAdmin } from "@/lib/auth-guard";
 import { LIBRARY_ID } from "@/lib/library.server";
 import { prisma } from "@/lib/prisma";
@@ -24,5 +25,6 @@ export async function saveLibrary(raw: unknown): Promise<LibraryActionResult> {
 
   revalidatePath("/admin/library");
   revalidatePath("/web/[slug]", "page");
+  await audit(session.user, "library.saved", { type: "library", id: LIBRARY_ID });
   return { ok: true };
 }

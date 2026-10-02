@@ -95,6 +95,27 @@ model RateLimit {
   @@map("rateLimit")
 }
 
+/// Who did what in the portal: publishing, deleting, password changes, sign-ins. Written by
+/// src/lib/audit.server.ts after the action succeeds. The actor is kept as an email snapshot with no
+/// foreign key, so the trail survives a deleted admin or lead. Never holds secrets or page content.
+model AuditLog {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  actorId    String?
+  actorEmail String
+  /// Dotted verb, e.g. "lead.published". The labels live in src/lib/audit.ts.
+  action     String
+  targetType String?
+  targetId   String?
+  /// A short human note, e.g. the lead's name. Never a password or token.
+  summary    String?
+  ipAddress  String?
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_log")
+}
+
 // ── Previews ─────────────────────────────────────────────────────────────────
 
 enum PreviewStatus {

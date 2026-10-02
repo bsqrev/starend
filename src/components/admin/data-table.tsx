@@ -8,12 +8,14 @@ import { Table } from "@/components/evacor-ui/table";
  */
 export function DataTable({
   minWidth = 720,
+  label = "Table",
   className,
   style,
   ...props
-}: TableHTMLAttributes<HTMLTableElement> & { minWidth?: number }) {
+}: TableHTMLAttributes<HTMLTableElement> & { minWidth?: number; label?: string }) {
   return (
-    <div className="overflow-x-auto">
+    // Focusable and named so a keyboard user can scroll it sideways (WCAG 2.1.1).
+    <div className="overflow-x-auto" role="region" aria-label={label} tabIndex={0}>
       <Table
         className={cn(
           "[&_th]:pt-3.5",

@@ -63,3 +63,12 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - Regression I caused and caught: after F-03 merged, one mobile e2e sign-in failed. Browser requests carry no \`x-forwarded-for\`, Better Auth then files them all under one all-zero address, and 5 sign-ins a minute across the whole suite tripped the limit. The merge had happened because my local check script did not stop on an e2e failure; it does now. Fix: each e2e sign-in sets its own pretend client address (\`e2e/helpers.ts\`). Full suite 22 of 22 green.
 - Residual risk noted for docs/OPERATIONS.md: a deployment where the host sends no client address puts every sign-in in one shared bucket (5 a minute in total). Vercel always sets the header.
+
+## 2026-10-02 F-05
+
+- New table `audit_log` (migration `20261002125245_audit_log`, RLS in the same migration). `src/lib/audit.ts` holds the action labels, `src/lib/audit.server.ts` writes one row after each successful action: lead created, edited, published, unpublished, deleted, embedding re-checked; category created, renamed, deleted; library saved; admin password reset; password changed; signed in (a Better Auth `session.create.after` hook, so it also covers any other path that signs someone in) and signed out. Each row has the actor's email as a snapshot (no foreign key, so it survives a deleted admin or lead), the target, a short note (a lead's name, never page content) and the client address.
+- A write failure is logged as an error and never blocks or undoes the action.
+- Admins read it at **Activity** (`/admin/activity`, newest 200, behind `requireAdmin()`). Replaced the one `console.info` for password resets; the temporary password is never recorded.
+- Tests: `e2e/audit.spec.ts` (create, publish, delete leave three rows with the actor; sign-ins recorded; page needs a session). Activity added to the axe and layout suites.
+- Found while testing on a phone: the `DataTable` scroll area was not keyboard-focusable (axe `scrollable-region-focusable`). Fixed for every table in the portal: the wrapper is a focusable, named region.
+- Decision: audit rows are kept 12 months (F-06 purges older ones). Admin client addresses are stored in them; this is a security record and the retention period is documented.
