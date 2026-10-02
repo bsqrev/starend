@@ -15,6 +15,7 @@ import { tests as safeFetch } from "./tests/safe-fetch.test";
 import { tests as rateLimit } from "./tests/rate-limit.test";
 import { tests as retention } from "./tests/retention.test";
 import { tests as guards } from "./tests/guards.test";
+import { tests as actionInput } from "./tests/action-input.test";
 
 const suites = {
   slug,
@@ -32,6 +33,7 @@ const suites = {
   rateLimit,
   retention,
   guards,
+  actionInput,
 };
 
 async function main() {

@@ -104,3 +104,13 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 F-22
 
 - Reviewed every Prisma call in `src/`: the dashboard, lead page and heat calculation use grouped aggregates (`groupBy`, `aggregate`, `distinct`) in a fixed number of queries per page, never a query per lead or per visit, so there is no N+1. Only finding was the Leads list over-fetching (fixed under F-15).
+
+## 2026-10-02 F-09
+
+- `next.config.ts` now sends on every path: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, geolocation, payment, usb off) and HSTS (1 year, without `includeSubDomains` because other Brandsquare hosts share the apex). Existing admin `X-Frame-Options: DENY` and `frame-ancestors 'none'` and the `noindex` headers stay. Test: `e2e/headers.spec.ts` (failed first, then passed after a dev-server restart, since `next.config.ts` is read at start).
+- Decision: no full Content-Security-Policy. The prospect page frames the lead's own site and ours, loads Cal.com and Next injects inline scripts, so a CSP strict enough to matter would need nonces and a per-lead `frame-src`; the risk it would cut (script injection) is already closed by escaping (`headline.ts`), zod validation and no user-controlled HTML. Listed under remaining risks.
+
+## 2026-10-02 F-10
+
+- New `src/lib/validation/action-input.ts` (`idSchema`, `statusSchema`) with 3 unit tests written first (module missing, then green). Every server action that takes an id or a status now validates it after `requireAdmin()` and before touching the database, and answers "That request wasn’t valid" instead of a Prisma error. Form payloads were already zod-validated. The auth guard test still passes, so the guard stays first.
+- The F-09 commit rides on this branch (cut from it); both merged together after one full run.

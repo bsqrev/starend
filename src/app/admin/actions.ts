@@ -11,6 +11,7 @@ import { requireAdmin, requireSession } from "@/lib/auth-guard";
 import { checkEmbed, checkSnippet } from "@/lib/embed-check.server";
 import { prisma } from "@/lib/prisma";
 import { compactCopy } from "@/lib/page-copy";
+import { INVALID_REQUEST, idSchema, statusSchema } from "@/lib/validation/action-input";
 import { fieldErrorsFrom, previewInputSchema, type PreviewInput } from "@/lib/validation/preview";
 
 export type ActionResult =
@@ -103,6 +104,7 @@ export async function createPreview(raw: unknown): Promise<ActionResult> {
 
 export async function updatePreview(id: string, raw: unknown): Promise<ActionResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(id).success) return { ok: false, error: INVALID_REQUEST };
   const parsed = previewInputSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: "Check the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error) };
@@ -142,6 +144,8 @@ export async function updatePreview(id: string, raw: unknown): Promise<ActionRes
 
 export async function setPreviewStatus(id: string, status: "DRAFT" | "PUBLISHED"): Promise<ActionResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(id).success) return { ok: false, error: INVALID_REQUEST };
+  if (!statusSchema.safeParse(status).success) return { ok: false, error: INVALID_REQUEST };
   const preview = await prisma.preview.findUnique({ where: { id }, select: { slug: true, headline: true, company: true } });
   if (!preview) return { ok: false, error: "This lead no longer exists." };
   if (status === "PUBLISHED" && !preview.headline.trim()) {
@@ -162,6 +166,7 @@ export async function setPreviewStatus(id: string, status: "DRAFT" | "PUBLISHED"
 
 export async function recheckEmbeds(id: string): Promise<ActionResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(id).success) return { ok: false, error: INVALID_REQUEST };
   const preview = await prisma.preview.findUnique({ where: { id }, select: { currentUrl: true, rebuildUrl: true, company: true } });
   if (!preview) return { ok: false, error: "This lead no longer exists." };
 
@@ -173,6 +178,7 @@ export async function recheckEmbeds(id: string): Promise<ActionResult> {
 
 export async function deletePreview(id: string): Promise<ActionResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(id).success) return { ok: false, error: INVALID_REQUEST };
   const existing = await prisma.preview.findUnique({ where: { id }, select: { company: true } });
   const deleted = await prisma.preview.deleteMany({ where: { id } });
   if (deleted.count === 0) return { ok: false, error: "This lead no longer exists." };
@@ -214,6 +220,7 @@ export async function createCategory(rawName: unknown): Promise<CategoryResult> 
 
 export async function renameCategory(id: string, rawName: unknown): Promise<CategoryResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(id).success) return { ok: false, error: INVALID_REQUEST };
   const parsed = categoryNameSchema.safeParse(rawName);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Give it a name" };
   if (await nameTaken(parsed.data, id)) return { ok: false, error: "That category already exists." };
@@ -227,6 +234,7 @@ export async function renameCategory(id: string, rawName: unknown): Promise<Cate
 /** Leads filed under it become uncategorised (the relation sets their category to null). */
 export async function deleteCategory(id: string): Promise<CategoryResult> {
   const session = await requireAdmin();
+  if (!idSchema.safeParse(id).success) return { ok: false, error: INVALID_REQUEST };
   const existing = await prisma.leadCategory.findUnique({ where: { id }, select: { name: true } });
   const deleted = await prisma.leadCategory.deleteMany({ where: { id } });
   if (deleted.count === 0) return { ok: false, error: "This category no longer exists." };
