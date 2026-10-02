@@ -18,7 +18,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [ ] No secrets in code (scan, F-19)
 - [ ] Rate limiting on public endpoints and sign-in (F-03)
 - [ ] No critical or high dependency vulnerabilities (F-11)
-- [ ] Server-side requests cannot reach private networks (F-04)
+- [x] Server-side requests cannot reach private networks (F-04)
 - [ ] Security headers (F-09)
 
 ### Reliability
@@ -57,7 +57,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-01 | P1 | Reliability | No health check endpoint | done |
 | F-02 | P1 | Reliability / UX | No `error.tsx`, `global-error.tsx` or custom `not-found.tsx`: an unhandled server error shows the framework default | done |
 | F-03 | P1 | Security | No rate limiting: `POST /api/track` writes a row per call for anyone who knows a published slug; sign-in has only the in-memory default limiter | open |
-| F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | open |
+| F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | done |
 | F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | open |
 | F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | open |
 | F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | done |
