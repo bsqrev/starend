@@ -18,6 +18,7 @@ import { tests as guards } from "./tests/guards.test";
 import { tests as actionInput } from "./tests/action-input.test";
 import { tests as secrets } from "./tests/secrets.test";
 import { tests as dbConfig } from "./tests/db-config.test";
+import { tests as attempt } from "./tests/attempt.test";
 
 const suites = {
   slug,
@@ -38,6 +39,7 @@ const suites = {
   actionInput,
   secrets,
   dbConfig,
+  attempt,
 };
 
 async function main() {

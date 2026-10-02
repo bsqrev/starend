@@ -31,6 +31,7 @@ import {
   SaveBar,
   useUnsavedChangesWarning,
 } from "./form-bits";
+import { attempt } from "@/lib/attempt";
 
 type Props = ({ mode: "create" } | { mode: "edit"; id: string; published: boolean; initialTab?: TabId }) & {
   defaultValues: PreviewInput;
@@ -124,7 +125,9 @@ export default function PreviewForm(props: Props) {
     (values) => {
       setStatus(null);
       startTransition(async () => {
-        const result = props.mode === "create" ? await createPreview(values) : await updatePreview(props.id, values);
+        const result = await attempt(() =>
+          props.mode === "create" ? createPreview(values) : updatePreview(props.id, values),
+        );
 
         if (!result.ok) {
           const paths = Object.keys(result.fieldErrors ?? {});

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/evacor-ui/button";
 import { Input } from "@/components/evacor-ui/input";
+import { SERVER_UNREACHABLE } from "@/lib/attempt";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginForm() {
@@ -17,10 +18,12 @@ export default function LoginForm() {
     setError(null);
 
     startTransition(async () => {
-      const { error } = await authClient.signIn.email({
-        email: String(form.get("email") ?? ""),
-        password: String(form.get("password") ?? ""),
-      });
+      const { error } = await authClient.signIn
+        .email({
+          email: String(form.get("email") ?? ""),
+          password: String(form.get("password") ?? ""),
+        })
+        .catch(() => ({ error: { status: 0, message: SERVER_UNREACHABLE } }));
       if (error) {
         setError(error.status === 401 ? "Wrong email or password." : (error.message ?? "Couldn't sign in."));
         return;

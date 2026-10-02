@@ -35,6 +35,7 @@ import {
 import { MAX_POINTS } from "@/lib/validation/preview";
 import { BusyButton } from "./busy-button";
 import { EntryBlock, Field, FieldError, FormSection, ItemActions, SaveBar, SelectField, useUnsavedChangesWarning } from "./form-bits";
+import { attempt } from "@/lib/attempt";
 
 type ListKey = keyof typeof LIBRARY_LIMITS;
 
@@ -240,7 +241,7 @@ export default function LibraryForm({ defaultValues, initialSampleCount }: { def
     (data) => {
       setStatus(null);
       startTransition(async () => {
-        const result = await saveLibrary(data);
+        const result = await attempt(() => saveLibrary(data));
         if (!result.ok) {
           for (const [path, message] of Object.entries(result.fieldErrors ?? {})) {
             setError(path as FieldPath<LibraryInput>, { message });

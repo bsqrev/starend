@@ -10,6 +10,7 @@ import { cn } from "@/components/evacor-ui/cn";
 import { Status } from "@/components/evacor-ui/status";
 import { SuitePanel } from "@/components/suite-chrome/suite-page";
 import { BusyButton } from "./busy-button";
+import { attempt } from "@/lib/attempt";
 
 type Props = { id: string; published: boolean; publicUrl: string; publishedAt: string };
 
@@ -22,7 +23,7 @@ export default function StatusControls({ id, published, publicUrl, publishedAt }
   function run(action: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
     setError(null);
     startTransition(async () => {
-      const result = await action();
+      const result = await attempt(action);
       if (!result.ok) {
         setError(result.error ?? "Something went wrong.");
         return;
