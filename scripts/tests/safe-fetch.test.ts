@@ -20,6 +20,22 @@ export const tests: Array<[string, () => void | Promise<void>]> = [
       assert.equal(isNonPublicIp(ip), false, ip);
     }
   }],
+  ["the forms the URL parser actually produces for mapped and translated IPv6 are not public", () => {
+    // new URL("http://[::ffff:169.254.169.254]/").hostname is "[::ffff:a9fe:a9fe]": hex groups, not dotted.
+    for (const ip of ["::ffff:a9fe:a9fe", "::ffff:7f00:1", "::ffff:a00:1", "::7f00:1", "64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe", "2002:a9fe:a9fe::", "2002:7f00:1::1", "2001:db8::1", "2001:0:4136:e378:8000:63bf:3fff:fdd2", "::ffff:0:0"]) {
+      assert.ok(isNonPublicIp(ip), ip);
+    }
+  }],
+  ["the same forms are caught end to end, through the URL parser", async () => {
+    for (const url of ["http://[::ffff:169.254.169.254]/", "http://[::ffff:127.0.0.1]:8080/", "http://[64:ff9b::7f00:1]/", "http://[2002:a9fe:a9fe::]/", "http://[::127.0.0.1]/"]) {
+      await assert.rejects(guardedFetch(url, {}, { lookup: publicLookup, fetch: async () => res(200) }), PrivateTargetError, url);
+    }
+  }],
+  ["public IPv6 and public mapped addresses still pass", () => {
+    for (const ip of ["2606:4700:4700::1111", "2a00:1450:4001:80b::200e", "::ffff:808:808", "64:ff9b::808:808", "2002:808:808::"]) {
+      assert.equal(isNonPublicIp(ip), false, ip);
+    }
+  }],
   ["internal hostnames are blocked, normal ones are not", () => {
     for (const host of ["localhost", "app.localhost", "printer.local", "db.internal", "metadata.google.internal", "intranet"]) {
       assert.ok(isBlockedHostname(host), host);

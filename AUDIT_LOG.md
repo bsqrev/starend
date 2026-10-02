@@ -190,3 +190,9 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 housekeeping
 
 - The F-29 merge also carries the third-pass test additions that were in the working tree (axe on the change-password page, the public 404 and every lead tab; the Analytics spec also asserts no sideways scroll with real data). All pass; they changed no product code.
+
+## 2026-10-02 F-30
+
+- Reviewer finding, reproduced: `new URL("http://[::ffff:169.254.169.254]/").hostname` is `[::ffff:a9fe:a9fe]` (hex groups), which the F-04 code did not unwrap, so mapped, NAT64 (`64:ff9b::/96`), 6to4 (`2002::/16`) and IPv4-compatible forms of loopback and link-local addresses were treated as public. My own tests only used the dotted form the parser never produces.
+- Fix: `isNonPublicIp` now parses IPv6 into eight groups (handles `::` and a dotted tail), unwraps the embedded IPv4 from mapped, compatible, NAT64 and 6to4 addresses and re-checks it, and blocks unique-local, link-local, multicast, Teredo and the documentation range. Anything unparseable is non-public.
+- Tests added first (failing): the hex forms directly, the same forms through `guardedFetch` and the real URL parser, and public IPv6 and public mapped addresses still passing. 125 unit tests pass.

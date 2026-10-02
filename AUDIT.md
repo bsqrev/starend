@@ -82,7 +82,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-27 | P1 | UX / Reliability | If a server action throws (database timeout, dropped connection), the admin form's transition rethrows into the error boundary and the page, with everything typed into it, is replaced by an error screen | done |
 | F-28 | P2 | Docs | SETUP.md still tells people to clone `thekhaledfarhad/redesign-preview` | done |
 | F-29 | P1 | Reliability / Ops | Found in review: if the code is deployed before the `rateLimit` migration (or the table is unreachable), every sign-in answers 500, because Better Auth's database limiter throws | done |
-| F-30 | P1 | Security | SSRF guard bypass: hex-form IPv4-mapped IPv6 such as `[::ffff:7f00:1]` (what the URL parser actually produces) and NAT64, 6to4 and IPv4-compatible forms were classed public | open |
+| F-30 | P1 | Security | SSRF guard bypass: hex-form IPv4-mapped IPv6 such as `[::ffff:7f00:1]` (what the URL parser actually produces) and NAT64, 6to4 and IPv4-compatible forms were classed public | done |
 | F-31 | P1 | Security | Tracking calls after a visit start upsert a counter row keyed by an attacker-chosen visit id (write amplification); the per-address key uses the full IPv6 address and gives up on a malformed header instead of falling back | open |
 | F-32 | P1 | Security / Ops | The e2e "local database only" guard checks `DATABASE_URL` but the admin script prefers `DIRECT_URL`, so a hosted `DIRECT_URL` would receive the test admin; some specs delete rows with broad `LIKE` patterns | open |
 | F-33 | P2 | Security | Change password through the server action bypasses Better Auth's HTTP rate limit, so a stolen session can guess the current password without limit | open |

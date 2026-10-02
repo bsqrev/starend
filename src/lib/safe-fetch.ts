@@ -17,13 +17,37 @@ function ipv4Parts(ip: string): number[] | null {
   return parts.length === 4 && parts.every((p) => Number.isInteger(p) && p >= 0 && p <= 255) ? parts : null;
 }
 
-/** True for anything that is not a routable public address. Unknown formats count as not public. */
-export function isNonPublicIp(ip: string): boolean {
-  const value = ip.toLowerCase().replace(/^\[|\]$/g, "");
-  const mapped = value.startsWith("::ffff:") ? value.slice(7) : null;
-  if (mapped && ipv4Parts(mapped)) return isNonPublicIp(mapped);
+/** Eight 16-bit groups of an IPv6 address (handles "::" and a dotted IPv4 tail), or null if it is not one. */
+function parseIpv6(text: string): number[] | null {
+  let value = text.toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
+  const tail = value.match(/(\d+\.\d+\.\d+\.\d+)$/);
+  if (tail) {
+    const v4 = ipv4Parts(tail[1]!);
+    if (!v4) return null;
+    value = value.slice(0, -tail[1]!.length) + ((v4[0]! << 8) | v4[1]!).toString(16) + ":" + ((v4[2]! << 8) | v4[3]!).toString(16);
+  }
+  const halves = value.split("::");
+  if (halves.length > 2) return null;
+  const toGroups = (part: string) => (part === "" ? [] : part.split(":"));
+  const head = toGroups(halves[0]!);
+  const rest = halves.length === 2 ? toGroups(halves[1]!) : [];
+  const missing = 8 - head.length - rest.length;
+  if (halves.length === 2 ? missing < 1 : missing !== 0) return null;
+  const groups = [...head, ...Array(halves.length === 2 ? missing : 0).fill("0"), ...rest];
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.map((g) => parseInt(g, 16));
+}
 
-  const v4 = ipv4Parts(value);
+/** The IPv4 address held in two 16-bit groups. */
+const v4From = (high: number, low: number) => `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`;
+
+/**
+ * True for anything that is not a routable public address. Unknown formats count as not public. IPv6 is parsed
+ * properly, because the URL parser rewrites "[::ffff:127.0.0.1]" to the hex form "[::ffff:7f00:1]", and an IPv4
+ * address can ride inside IPv4-mapped, IPv4-compatible, NAT64 (64:ff9b::/96) and 6to4 (2002::/16) addresses.
+ */
+export function isNonPublicIp(ip: string): boolean {
+  const v4 = ipv4Parts(ip);
   if (v4) {
     const [a, b, c] = v4 as [number, number, number, number];
     return (
@@ -39,10 +63,17 @@ export function isNonPublicIp(ip: string): boolean {
       a >= 224
     );
   }
-  if (value.includes(":")) {
-    return value === "::" || value === "::1" || /^f[cd]/.test(value) || /^fe[89ab]/.test(value) || value.startsWith("ff");
-  }
-  return true;
+  const g = parseIpv6(ip);
+  if (!g) return true;
+  const [g0, g1, g2, g3, g4, g5, g6, g7] = g as [number, number, number, number, number, number, number, number];
+  const first96Zero = g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0;
+  if (first96Zero && g5 === 0 && g6 === 0 && (g7 === 0 || g7 === 1)) return true; // :: and ::1
+  if (first96Zero && (g5 === 0xffff || g5 === 0)) return isNonPublicIp(v4From(g6, g7)); // IPv4-mapped and IPv4-compatible
+  if (g0 === 0x64 && g1 === 0xff9b && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0) return isNonPublicIp(v4From(g6, g7)); // NAT64
+  if (g0 === 0x2002) return isNonPublicIp(v4From(g1, g2)); // 6to4
+  if (g0 === 0x2001 && g1 === 0) return true; // Teredo tunnels
+  if (g0 === 0x2001 && g1 === 0xdb8) return true; // documentation range
+  return (g0 & 0xfe00) === 0xfc00 || (g0 & 0xffc0) === 0xfe80 || (g0 & 0xff00) === 0xff00; // unique local, link-local, multicast
 }
 
 /** Names that only ever mean "inside a network". The DNS check below catches everything else. */
