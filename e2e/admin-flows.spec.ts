@@ -102,14 +102,17 @@ test.describe("daily admin work", () => {
   test("the library saves a change and says so", async ({ page }) => {
     await page.goto("/admin/library");
     const first = page.locator("input[id^='pillars.0.title']").first();
+    await expect(first).not.toHaveValue(""); // wait for the form to fill in
     const original = await first.inputValue();
-    await first.fill(`${original} `.trimEnd() + " edited");
+    await first.fill(`${original} (edited)`);
     await page.getByRole("button", { name: "Save library" }).click();
-    await expect(page.getByText(/saved/i).first()).toBeVisible();
+    await expect(page.getByText("Saved. Every preview page now uses these entries.")).toBeVisible();
     // put it back so the suite leaves the library as it found it
     await first.fill(original);
     await page.getByRole("button", { name: "Save library" }).click();
-    await expect(page.getByText(/saved/i).first()).toBeVisible();
+    await expect(page.getByText("Saved. Every preview page now uses these entries.")).toBeVisible();
+    await page.reload();
+    await expect(first).toHaveValue(original);
   });
 });
 

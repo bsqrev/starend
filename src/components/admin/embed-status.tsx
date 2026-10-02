@@ -6,6 +6,7 @@ import { recheckEmbeds } from "@/app/admin/actions";
 import { Status } from "@/components/evacor-ui/status";
 import { SuitePanel } from "@/components/suite-chrome/suite-page";
 import { BusyButton } from "./busy-button";
+import { attempt } from "@/lib/attempt";
 
 type Side = {
   label: string;
@@ -58,7 +59,7 @@ export default function EmbedStatus({ id, sides, checkedAt }: { id: string; side
           onClick={() => {
             setError(null);
             startTransition(async () => {
-              const result = await recheckEmbeds(id);
+              const result = await attempt(() => recheckEmbeds(id));
               if (!result.ok) setError(result.error);
               else router.refresh();
             });

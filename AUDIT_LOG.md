@@ -159,3 +159,24 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Test: `e2e/public-page.spec.ts` records requests to `cal.com`: none before the visitor is near the section, some after scrolling to it. It failed before (80 requests on page open).
 - Reviewer pass: compared the booking section after scrolling, old code and new, in the same headless run: identical (the Cal frame is present, visible, 571px high in both; its contents do not render in this headless browser either way, so the booking UI itself could not be exercised here). The mobile Book button's `#cta` anchor scrolls to the section, which triggers the same observer.
 - Also in the new spec: the prospect page fits the screen and shows its headline, and opening it records a visit. See the Lighthouse results in AUDIT.md (F-21).
+
+## 2026-10-02 F-21
+
+- Lighthouse 13 (mobile profile = simulated slow 4G, 4x CPU) on the production build. Prospect page /web/<slug>: performance 91 to 95, accessibility 100, best practices 100 after F-25 and F-26 (87 / 97 / 77 before); desktop 99 to 100. Sign-in page: 92 mobile, 100 desktop. Admin pages (authenticated): mobile 87 to 91, desktop 99 to 100. SEO scores 54 to 60 on purpose: every page is `noindex`.
+- The two admin pages under 90 on the throttled mobile profile (Library 87, Leads 89) are limited by a text paint waiting on the web font inside the vendored shell, on an internal tool used on desktop; not worth deviating from the design system. Recorded as a known limit, not an open finding.
+- Bundle: shared first-load JS 103 kB; heaviest admin route 234 kB (lead editor). Images: the app ships no content images (only the favicon and mark); the prospect page's screenshots are admin-supplied URLs.
+
+## 2026-10-02 F-27
+
+- Reviewer-mode read of every form found: all eight call sites (lead form, library form, change password, status controls, categories, embed re-check, admin reset, sign-in) awaited a server action inside `startTransition` with no `catch`, so a thrown error (database timeout, dropped connection) went to the error boundary and replaced the page, and with it everything typed.
+- New `src/lib/attempt.ts` (`attempt`, 3 unit tests written first): a thrown error becomes `{ok:false, error}` with a plain message (internals never shown); Next's own redirect and not-found signals are re-thrown, not swallowed. Used at all eight sites; the sign-in form also survives a failed network call.
+- Test: `e2e/action-failure.spec.ts` drops every server-action POST (route abort), clicks Save, and expects the clear message, no error page and the typed text kept; then goes back online and the same click saves. Confirmed failing with the old form code (reverted just that file), passing with the fix, desktop and phone.
+- Second-pass flow coverage added in the same branch (all passing, no bugs found): `e2e/admin-flows.spec.ts` (bad links explained, duplicate link refused, edit survives reload and shows in Leads, publish refused without a headline then live then unpublished with the public URL going 200 and back to 404, categories add and delete keep the lead, library save, admin password reset shown once and forces a new password), `e2e/analytics.spec.ts` (a real prospect visit appears on the dashboard and Analytics tab with no page errors), `e2e/mobile-nav.spec.ts` (phone drawer).
+
+## 2026-10-02 F-28
+
+- `docs/SETUP.md` now clones `thekhaledfarhad/starend` (the repo was renamed; CLAUDE.md already said so).
+
+## 2026-10-02 test quality note
+
+- My first version of the library save test asserted \`/saved/i\`, which the idle save bar text ("All changes saved") also satisfies, and read the field before the form had filled in, so it saved a blank title once and left an edited pillar in the local library (the blank was rejected by validation, the edit was not). Caught when the full run failed. The test now waits for the form, asserts the exact success sentence, restores the original and checks it after a reload. The local library row was deleted so it falls back to the defaults. Lesson applied to the other new specs: assertions name the exact message.

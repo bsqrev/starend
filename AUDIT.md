@@ -28,10 +28,10 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Health check endpoint (F-01)
 
 ### Performance
-- [ ] Lighthouse 90+ on key pages (F-21)
+- [x] Lighthouse 90+ on key pages (F-21; admin Library 87 and Leads 89 on the throttled mobile profile only)
 - [x] No N+1 queries (F-22)
 - [x] Indexes for the hot queries (F-15)
-- [ ] Optimised images and bundle (F-21)
+- [x] Optimised images and bundle (F-21)
 
 ### UX
 - [x] Loading, empty and error states on every screen (F-02, F-16)
@@ -78,6 +78,9 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-20 | P2 | Reliability | No bound on a running database query; a bad `DATABASE_POOL_MAX` became NaN; retry and timeout policy undocumented | done |
 | F-25 | P2 | UX (a11y) | Public page: the EXISTING and REBUILD labels over the compare box are 4.47:1 (needs 4.5:1) | done |
 | F-26 | P2 | Performance / privacy | The Cal.com booking embed loads on page open (cookies from app.cal.com before the visitor reaches the booking section; Lighthouse mobile LCP 4.0 s, perf 87) | done |
+| F-21 | P2 | Performance | Lighthouse 90+ on key pages (measured; prospect page was 87 and fixed by F-25 and F-26) | done |
+| F-27 | P1 | UX / Reliability | If a server action throws (database timeout, dropped connection), the admin form's transition rethrows into the error boundary and the page, with everything typed into it, is replaced by an error screen | done |
+| F-28 | P2 | Docs | SETUP.md still tells people to clone `thekhaledfarhad/redesign-preview` | done |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.

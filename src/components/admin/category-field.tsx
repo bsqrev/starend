@@ -12,6 +12,7 @@ import { Input } from "@/components/evacor-ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/evacor-ui/select";
 import type { PreviewInput } from "@/lib/validation/preview";
 import { BusyButton } from "./busy-button";
+import { attempt } from "@/lib/attempt";
 
 export type CategoryOption = { id: string; name: string; leads: number };
 
@@ -85,7 +86,7 @@ export default function CategoryField({
   const run = (work: () => Promise<CategoryResult>, after?: () => void) => {
     setProblem(null);
     startTransition(async () => {
-      const result = await work();
+      const result = await attempt(work);
       if (!result.ok) {
         setProblem(result.error);
         return;

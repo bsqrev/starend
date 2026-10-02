@@ -13,8 +13,8 @@ migration files in `prisma/migrations`; data (previews, admins, opens) is not.
 ## 1. Install
 
 ```bash
-gh repo clone thekhaledfarhad/redesign-preview
-cd redesign-preview
+gh repo clone thekhaledfarhad/starend
+cd starend
 pnpm install
 ```
 

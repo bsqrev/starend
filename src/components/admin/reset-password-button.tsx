@@ -7,6 +7,7 @@ import { resetAdminPassword } from "@/app/admin/(portal)/admins/actions";
 import { Dialog, DialogActions, DialogContent, DialogDescription, DialogTitle } from "@/components/evacor-ui/dialog";
 import { Input } from "@/components/evacor-ui/input";
 import { BusyButton } from "./busy-button";
+import { attempt } from "@/lib/attempt";
 
 export default function ResetPasswordButton({ userId, email }: { userId: string; email: string }) {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function ResetPasswordButton({ userId, email }: { userId: string;
 
     setError(null);
     startTransition(async () => {
-      const result = await resetAdminPassword(userId);
+      const result = await attempt(() => resetAdminPassword(userId));
       if (!result.ok) {
         setError(result.error);
         return;

@@ -9,6 +9,7 @@ import { Button } from "@/components/evacor-ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/evacor-ui/form";
 import { Input } from "@/components/evacor-ui/input";
 import { changePasswordSchema, type ChangePasswordInput } from "@/lib/validation/password";
+import { attempt } from "@/lib/attempt";
 
 const FIELDS: { name: FieldPath<ChangePasswordInput>; label: string; autoComplete: string }[] = [
   { name: "currentPassword", label: "Current password", autoComplete: "current-password" },
@@ -29,7 +30,7 @@ export default function ChangePasswordForm() {
   const onSubmit = form.handleSubmit((values) => {
     setError(null);
     startTransition(async () => {
-      const result = await changePassword(values);
+      const result = await attempt(() => changePassword(values));
       if (!result.ok) {
         for (const [path, message] of Object.entries(result.fieldErrors ?? {})) {
           form.setError(path as FieldPath<ChangePasswordInput>, { message });
