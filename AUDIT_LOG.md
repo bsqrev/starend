@@ -58,3 +58,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Tests: `scripts/tests/rate-limit.test.ts` (5 unit tests; one of my own assertions was wrong about window alignment and was corrected, the code was right) and `e2e/rate-limit.spec.ts` (visit start throttled but not before 30 calls, other addresses unaffected, 5 wrong passwords throttled, right password from another address works). Each e2e test uses its own pretend address via `x-forwarded-for`, so runs do not share a window.
 - Reviewer pass: the client address is trusted from `x-forwarded-for`; that is correct on Vercel (the platform sets it) but means anyone fronting this app with a proxy that passes the header through unchanged can be spoofed. Documented in docs/OPERATIONS.md (F-14). Office networks share one address: 60 visits per 10 minutes is far above normal use.
 - Old counter rows are removed by the retention job (F-06).
+
+## 2026-10-02 F-03 follow-up
+
+- Regression I caused and caught: after F-03 merged, one mobile e2e sign-in failed. Browser requests carry no \`x-forwarded-for\`, Better Auth then files them all under one all-zero address, and 5 sign-ins a minute across the whole suite tripped the limit. The merge had happened because my local check script did not stop on an e2e failure; it does now. Fix: each e2e sign-in sets its own pretend client address (\`e2e/helpers.ts\`). Full suite 22 of 22 green.
+- Residual risk noted for docs/OPERATIONS.md: a deployment where the host sends no client address puts every sign-in in one shared bucket (5 a minute in total). Vercel always sets the header.
