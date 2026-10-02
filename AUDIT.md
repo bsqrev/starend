@@ -22,7 +22,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [ ] Security headers (F-09)
 
 ### Reliability
-- [ ] Error boundaries (F-02)
+- [x] Error boundaries (F-02)
 - [ ] Error logging (F-07)
 - [ ] Timeouts and retries on external calls (F-20)
 - [x] Health check endpoint (F-01)
@@ -34,7 +34,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [ ] Optimised images and bundle (F-21)
 
 ### UX
-- [ ] Loading, empty and error states on every screen (F-02, F-16)
+- [x] Loading, empty and error states on every screen (F-02, F-16)
 - [ ] Mobile responsive, no sideways scroll (checked by e2e)
 - [x] WCAG AA (F-12, axe in e2e)
 - [ ] Clear copy
@@ -55,7 +55,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | ID | Pri | Area | Finding | State |
 |---|---|---|---|---|
 | F-01 | P1 | Reliability | No health check endpoint | done |
-| F-02 | P1 | Reliability / UX | No `error.tsx`, `global-error.tsx` or custom `not-found.tsx`: an unhandled server error shows the framework default | open |
+| F-02 | P1 | Reliability / UX | No `error.tsx`, `global-error.tsx` or custom `not-found.tsx`: an unhandled server error shows the framework default | done |
 | F-03 | P1 | Security | No rate limiting: `POST /api/track` writes a row per call for anyone who knows a published slug; sign-in has only the in-memory default limiter | open |
 | F-04 | P1 | Security | The embed check fetches admin-supplied URLs from the server and follows redirects with no block on private, loopback or link-local hosts (SSRF) | open |
 | F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | open |
@@ -69,7 +69,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-13 | P2 | Quality | Lint warning: unused `Status` import; Next warns about `scroll-behavior: smooth` | open |
 | F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
 | F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and the rate limiter's per-IP lookup have no index | open |
-| F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | open |
+| F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | done |
 | F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | open |
 | F-18 | P2 | Security | No test pins "every table has row-level security" | open |
 | F-19 | P2 | Security | No secret scan in CI | open |
