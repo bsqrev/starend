@@ -1,22 +1,14 @@
 import { execFileSync } from "node:child_process";
 import pg from "pg";
+import { assertLocalDatabases } from "../src/lib/local-db";
 
 /**
- * Makes sure the suite only ever talks to a local database, then creates the e2e admin
+ * Makes sure the suite only ever talks to a local database (every connection string, not only DATABASE_URL), then creates the e2e admin
  * (with a password the admin "chose", so the change-password gate is out of the way).
  */
 export default async function globalSetup() {
-  const url = process.env.DATABASE_URL ?? "";
-  const host = (() => {
-    try {
-      return new URL(url).hostname;
-    } catch {
-      return "";
-    }
-  })();
-  if (!["localhost", "127.0.0.1", "::1"].includes(host)) {
-    throw new Error("e2e refuses to run: DATABASE_URL is not a local database.");
-  }
+  assertLocalDatabases(process.env);
+  const url = process.env.DATABASE_URL!;
   const email = process.env.E2E_ADMIN_EMAIL;
   const password = process.env.E2E_ADMIN_PASSWORD;
   if (!email || !password) throw new Error("Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD in .env");
