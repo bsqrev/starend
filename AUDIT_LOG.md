@@ -208,3 +208,9 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Reviewer finding, verified in the code: `e2e/global-setup.ts` only checked `DATABASE_URL`, while `scripts/create-admin.mjs` (run by the setup and two specs) and `seed.mjs` prefer `DIRECT_URL`. A `.env` with a local `DATABASE_URL` and a hosted `DIRECT_URL` would have created the known e2e admin password in the hosted database, against the project's database rule.
 - New `src/lib/local-db.ts` (`assertLocalDatabases`, 3 unit tests, written first) checks both `DATABASE_URL` and `DIRECT_URL`; the setup uses it. Run live with a hosted `DIRECT_URL`: it refuses ("DIRECT_URL is not a local database"); with a local `.env` the suite runs.
 - Accepted and noted: `e2e/retention.spec.ts` runs the real retention job, which also applies to any other old rows in the local database. The guard keeps that to a developer's own machine, where rows older than 24 months do not exist for a project this young.
+
+## 2026-10-02 F-33
+
+- Reviewer finding, verified: `changePassword` calls `auth.api.changePassword` directly, which skips Better Auth's HTTP-level rate limit (my OPERATIONS.md claimed 5 a minute for change password, true only for the HTTP endpoint). A stolen session could guess the current password at full speed.
+- Fix: the action counts attempts per account (not per caller-chosen value) with the shared fail-open limiter, 5 a minute, and answers "Too many attempts. Wait a minute and try again." The guard test still passes (the session check stays first).
+- Test: `e2e/auth.spec.ts` makes wrong-password attempts through the form until the throttle message appears; failed before (nine incorrect answers, never throttled), passes after.

@@ -76,3 +76,25 @@ test("sign out ends the session", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login/);
 });
+
+test("guessing the current password through the change-password form is throttled", async ({ page }) => {
+  const email = `guesser-${Date.now()}@example.test`;
+  execFileSync("node", ["scripts/create-admin.mjs", email, "Guesser"], { env: { ...process.env, ADMIN_PASSWORD: "temporary-password-123" }, stdio: "ignore" });
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` });
+  await page.goto("/admin/login");
+  await page.getByPlaceholder("Email").fill(email);
+  await page.getByPlaceholder("Password").fill("temporary-password-123");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/change-password/);
+
+  let throttled = false;
+  for (let i = 0; i < 9 && !throttled; i++) {
+    await page.getByLabel("Current password").fill(`wrong-guess-${i}-xxxxxxxx`);
+    await page.getByLabel("New password", { exact: true }).fill("a-brand-new-password-1");
+    await page.getByLabel("Confirm new password").fill("a-brand-new-password-1");
+    await page.getByRole("button", { name: /change password|save|update/i }).click();
+    await expect(page.getByText(/incorrect|too many/i).first()).toBeVisible();
+    throttled = await page.getByText(/too many attempts/i).first().isVisible();
+  }
+  expect(throttled, "a sixth guess inside a minute is refused").toBe(true);
+});

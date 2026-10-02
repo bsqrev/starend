@@ -71,7 +71,8 @@ decision for the business, not a code change.
 
 | What | Limit | Key |
 |---|---|---|
-| Sign-in, change password | 5 per minute | client address |
+| Sign-in | 5 per minute | client address |
+| Change password (HTTP endpoint and the portal's form) | 5 per minute | client address, and per account for the form |
 | Everything else Better Auth serves | 100 per minute | client address |
 | Starting a visit (`POST /api/track`) | 60 per 10 minutes | client address |
 | Tracking calls after the start | 600 per minute | client address |
