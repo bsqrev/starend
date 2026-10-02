@@ -23,3 +23,14 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - Added `GET /api/health` (`src/app/api/health/route.ts`): `SELECT 1` with a 5s timeout, 200 `{ok,db}` or 503, `no-store`, no internals in the body. Not behind the admin middleware (matcher is /admin only). Test: `e2e/health.spec.ts`.
 - Reviewer pass: endpoint is unauthenticated by design, returns no version or error text; the error is logged server side only.
+
+## 2026-10-02 F-02
+
+- Added `error.tsx` (root and portal, shared `ErrorState`), `global-error.tsx`, `not-found.tsx` (root and portal) built from the design system's `SuiteEmpty`. The error text is never shown, only Next's digest, which matches the server log line.
+- Verified the boundary once by hand with a temporary throw in the library page: shell and nav stayed, "Something went wrong" and Try again showed, the message did not leak. The temporary throw was removed. Tests for the not-found pages are in `e2e/errors.spec.ts`.
+- Decision: the admin not-found test does not assert the HTTP status, because the portal streams behind `loading.tsx` and Next has already sent 200. The public `/web/<slug>` 404 is asserted and is a real 404.
+- Reviewer pass: copy has no em dashes; no literal colours; the public 404 reveals nothing about which slugs exist.
+
+## 2026-10-02 F-16
+
+- Added `src/app/admin/(portal)/loading.tsx` with the design system's `Skeleton`, announced as a status region. Shipped with F-02.
