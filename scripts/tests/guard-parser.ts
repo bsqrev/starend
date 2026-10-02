@@ -47,6 +47,12 @@ function closeOf(text: string, open: number, openCh: string, closeCh: string): n
 }
 
 export type ExportedFunction = { name: string; first: string };
+
+/** Which session check a function starts with, or null. Only requireAdmin also enforces the temporary-password gate. */
+export function guardKind(first: string): "admin" | "session" | null {
+  const m = first.match(/^(?:const\s+\w+\s*=\s*)?await\s+(requireAdmin|requireSession)\(\)\s*;/);
+  return m ? (m[1] === "requireAdmin" ? "admin" : "session") : null;
+}
 export type Exports = { functions: ExportedFunction[]; unrecognised: string[] };
 
 /** What follows the parameter list: skip a return type, then read the body (a block, or an expression after =>). */
@@ -77,7 +83,9 @@ export function exportsOf(source: string, opts: { onlyDefault?: boolean } = {}):
   const text = stripNoise(source);
   const functions: ExportedFunction[] = [];
   const unrecognised: string[] = [];
+  let seen = 0;
   for (const m of text.matchAll(/(^|[\n;}])\s*export\s+/g)) {
+    seen++;
     const start = m.index! + m[0].length;
     const rest = text.slice(start);
     const isDefault = /^default\b/.test(rest);
@@ -109,8 +117,19 @@ export function exportsOf(source: string, opts: { onlyDefault?: boolean } = {}):
       continue;
     }
     const after = closeOf(text, paramsAt, "(", ")");
-    functions.push({ name, first: after < 0 ? "" : bodyAfterParams(text, after) });
+    const first = after < 0 ? "" : bodyAfterParams(text, after);
+    functions.push({ name, first });
+    // `export const a = async () => {...}, b = async () => {...}`: only the first declarator is read, so refuse the form.
+    // (A false alarm fails loudly and is fixed by splitting the declaration, which is the safe direction.)
+    if (/^const\b/.test(rest)) {
+      const nextExport = rest.slice(1).search(/[\n;}]\s*export\s/);
+      const statement = nextExport === -1 ? rest : rest.slice(0, nextExport + 1);
+      if (/[})\w]\s*,\s*\w+\s*(?::[^=,]+)?=\s*async\b/.test(statement)) unrecognised.push(`a second declarator in one export const (${name})`);
+    }
   }
+  // The scanner can lose sync (a regex literal, a nested template) and hide an export. Compare with a plain count.
+  const raw = (source.match(/^[ \t]*export\s/gm) ?? []).length;
+  if (!opts.onlyDefault && raw !== seen) unrecognised.push(`scanner lost sync: ${raw} export lines in the file, ${seen} seen`);
   return { functions, unrecognised };
 }
 
@@ -119,6 +138,11 @@ const GUARD_FIRST = /^(?:const\s+\w+\s*=\s*)?await\s+(?:requireAdmin|requireSess
 /** Names of exported functions whose first statement is not the session check. */
 export function unguarded(source: string, opts: { onlyDefault?: boolean } = {}): string[] {
   return exportsOf(source, opts).functions.filter((fn) => !GUARD_FIRST.test(fn.first)).map((fn) => fn.name);
+}
+
+/** Names of exported functions that start with the weaker requireSession (no temporary-password gate). */
+export function usesSessionOnly(source: string, opts: { onlyDefault?: boolean } = {}): string[] {
+  return exportsOf(source, opts).functions.filter((fn) => guardKind(fn.first) === "session").map((fn) => fn.name);
 }
 
 /** True when the file is a Next.js server-action file: a "use server" directive first in the file, or inside any function. */

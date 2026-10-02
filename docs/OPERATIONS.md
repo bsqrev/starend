@@ -22,6 +22,7 @@ needs a redeploy. Never commit real values; `.env` is gitignored and CI uses pla
 | `RETENTION_ANONYMISE_DAYS` | no | Default 90. Visits older than this lose IP, city, region, network, visitor id, user agent, referrer |
 | `RETENTION_DELETE_DAYS` | no | Default 730. Visits and their events older than this are deleted |
 | `RETENTION_AUDIT_DAYS` | no | Default 365. Audit trail entries older than this are deleted |
+| `RETENTION_BATCH` | no | Rows per statement for the retention job, 1 to 5000, default 500 (visits are deleted a fifth of this at a time because their events go with them). The job works in 45 second budgets and reports `complete: false` when it has more to do; the next day continues |
 | `EMBED_CHECK_ALLOW_PRIVATE` | no, dev only | `true` lets the embed check reach localhost. Ignored in production |
 
 ## Health and monitoring

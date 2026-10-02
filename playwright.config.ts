@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 import "dotenv/config";
+import { assertLocalDatabases } from "./src/lib/local-db";
+
+// Before anything starts, including the dev server below: refuse unless every database URL is local.
+assertLocalDatabases(process.env);
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE_URL = `http://localhost:${PORT}`;

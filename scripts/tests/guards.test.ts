@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { exportsOf, isActionFile, stripNoise, unguarded } from "./guard-parser";
+import { exportsOf, isActionFile, stripNoise, unguarded, usesSessionOnly } from "./guard-parser";
 
 // Source-level guards: fail when someone adds an admin page, server action or API route without the check it needs.
 // Runs from the repository root (pnpm test).
@@ -15,19 +15,41 @@ function walk(dir: string): string[] {
 
 const root = join(process.cwd(), "src", "app");
 const files = walk(root).map((f) => f.slice(process.cwd().length + 1));
+// Every source file in src/, for the checks that must not depend on where someone puts a file.
+const allSource = walk(join(process.cwd(), "src")).map((f) => f.slice(process.cwd().length + 1)).filter((f) => /\.(t|j)sx?$/.test(f));
+
+/** Only these may use the weaker requireSession: signing out and changing a temporary password. */
+const SESSION_ONLY_PAGES = new Set(["src/app/admin/change-password/page.tsx"]);
+const SESSION_ONLY_ACTIONS = new Set(["signOutAction", "changePassword"]);
+
+const KNOWN_ACTION_FILES = [
+  "src/app/admin/(portal)/admins/actions.ts",
+  "src/app/admin/(portal)/library/actions.ts",
+  "src/app/admin/actions.ts",
+  "src/app/admin/change-password/actions.ts",
+];
 
 // The two pages a signed-out person must reach.
 const PUBLIC_ADMIN_PAGES = new Set(["src/app/admin/login/page.tsx"]);
 
 export const tests: Array<[string, () => void]> = [
   ["every admin page and layout checks the session before anything else", () => {
-    const pages = files.filter((f) => f.startsWith("src/app/admin/") && /\/(page|layout)\.tsx$/.test(f) && !PUBLIC_ADMIN_PAGES.has(f));
+    const pages = files.filter((f) => f.startsWith("src/app/admin/") && /\/(page|layout)\.(t|j)sx?$/.test(f) && !PUBLIC_ADMIN_PAGES.has(f));
     assert.ok(pages.length >= 8, "found the admin pages");
     const bad = pages.filter((f) => {
       const source = readFileSync(f, "utf8");
       return exportsOf(source, { onlyDefault: true }).functions.length !== 1 || unguarded(source, { onlyDefault: true }).length > 0;
     });
     assert.deepEqual(bad, []);
+    // Pages use requireAdmin, which also holds back accounts still on a temporary password.
+    const weak = pages.filter((f) => !SESSION_ONLY_PAGES.has(f) && usesSessionOnly(readFileSync(f, "utf8"), { onlyDefault: true }).length > 0);
+    assert.deepEqual(weak, []);
+  }],
+  ["no server action lives anywhere but the four reviewed files, and there are no admin route handlers", () => {
+    // Catches an inline "use server" inside a page or component, and an action file placed outside src/app.
+    const actionFiles = allSource.filter((f) => isActionFile(readFileSync(f, "utf8"))).sort();
+    assert.deepEqual(actionFiles, [...KNOWN_ACTION_FILES].sort());
+    assert.deepEqual(files.filter((f) => f.startsWith("src/app/admin/") && /\/route\.(t|j)sx?$/.test(f)), []);
   }],
   ["every exported server action checks the session before anything else, and every export is understood", () => {
     const actionFiles = files.filter((f) => /\.tsx?$/.test(f) && isActionFile(readFileSync(f, "utf8")));
@@ -39,6 +61,7 @@ export const tests: Array<[string, () => void]> = [
       const found = exportsOf(source);
       count += found.functions.length;
       for (const name of unguarded(source)) bad.push(`${file}: ${name} is not guarded first`);
+      for (const name of usesSessionOnly(source)) if (!SESSION_ONLY_ACTIONS.has(name)) bad.push(`${file}: ${name} uses requireSession, which skips the temporary-password gate`);
       for (const text of found.unrecognised) bad.push(`${file}: unrecognised export: ${text}`);
     }
     assert.deepEqual(bad, []);
@@ -79,6 +102,16 @@ export const tests: Array<[string, () => void]> = [
     }
     assert.deepEqual(exportsOf("export type A = { a: 1 };\nexport interface B {}").unrecognised, []);
   }],
+  ["a second declarator and a scanner that loses sync are reported, not skipped", () => {
+    assert.ok(exportsOf("export const a = async () => {\n  await requireAdmin();\n}, b = async () => {\n  return 1;\n};").unrecognised.some((t) => /second declarator/.test(t)));
+    // A regex literal opens a "string" in the scanner and swallows the rest of the file, hiding the second export.
+    const desync = "export async function one() {\n  await requireAdmin();\n  const r = /'/;\n}\nexport async function two() {\n  return 1;\n}\n// don't";
+    assert.ok(exportsOf(desync).unrecognised.some((t) => /lost sync/.test(t)), "desync noticed");
+  }],
+  ["requireSession is told apart from requireAdmin", () => {
+    assert.deepEqual(usesSessionOnly("export async function a() {\n  await requireSession();\n}"), ["a"]);
+    assert.deepEqual(usesSessionOnly("export async function a() {\n  const s = await requireAdmin();\n}"), []);
+  }],
   ["a file counts as a server-action file with a comment before the directive, or an inline directive", () => {
     assert.ok(isActionFile('"use server";\nexport async function a() {}'));
     assert.ok(isActionFile('// actions for leads\n/* more */\n"use server";\nexport async function a() {}'));
@@ -106,7 +139,8 @@ export const tests: Array<[string, () => void]> = [
     assert.match(cron, /if\s*\(\s*!secret\s*\)\s*return false/, "no secret configured means nobody is let in");
     for (const route of ["route.ts", "ping/route.ts", "event/route.ts", "events/route.ts"]) {
       const code = stripNoise(readFileSync(`src/app/api/track/${route}`, "utf8"));
-      assert.match(code, /await\s+(overLimit|limitCalls)\(/, `${route} awaits the limiter`);
+      // The result is kept and acted on: `const x = await limiter(...); if (x...) return ...`.
+      assert.match(code, /const\s+(\w+)\s*=\s*await\s+(?:overLimit|limitCalls)\([\s\S]*?\);\s*if\s*\(\s*\1\b[^)]*\)\s*return\b/, `${route} uses the limiter's answer`);
     }
   }],
 ];

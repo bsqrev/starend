@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { authLimiterWho, bucketKey, clientAddress, requestIp, retryAfterSeconds } from "../../src/lib/rate-limit";
+import { AUTH_RULES, authLimiterWho, bucketKey, clientAddress, requestIp, retryAfterSeconds } from "../../src/lib/rate-limit";
 
 const headers = (init: Record<string, string>) => ({ get: (name: string) => init[name.toLowerCase()] ?? null });
 
@@ -78,6 +78,10 @@ const authTests: Array<[string, () => void]> = [
     assert.equal(a, b);
     assert.notEqual(a, authLimiterWho("203.0.113.10|/random-1"));
     assert.ok(a.length < 80);
+  }],
+  ["every path with its own rule keeps its own counter (one list drives both)", () => {
+    assert.ok(Object.keys(AUTH_RULES).length >= 2);
+    for (const path of Object.keys(AUTH_RULES)) assert.equal(authLimiterWho(`203.0.113.9|${path}`), `203.0.113.9|${path}`, path);
   }],
   ["a key with no path, or a huge one, is still bounded", () => {
     assert.equal(authLimiterWho("203.0.113.9"), "203.0.113.9|*");
