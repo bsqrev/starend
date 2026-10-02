@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
-import { signIn } from "./helpers";
+import { APP_ORIGIN, signIn } from "./helpers";
 
 // Our own pages should load without console errors, warnings or failed requests to our own origin.
 // (Third-party frames, such as the lead's site or Cal.com, log their own noise and are out of our hands.)
 
 test("the portal and the prospect page load without console noise from our own code", async ({ page }) => {
-  const origin = new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3100").origin;
-  const base = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
+  const base = APP_ORIGIN;
+  const origin = APP_ORIGIN;
   const noise: string[] = [];
   page.on("console", (m) => {
     const url = m.location().url;

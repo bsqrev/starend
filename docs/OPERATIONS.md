@@ -44,7 +44,7 @@ interaction events (clicks, sections read, text copied from the page, questions 
 
 | Data | Kept | Then |
 |---|---|---|
-| Identifying fields on a visit (IP, city, region, network, visitor id, user agent, referrer) | 90 days | Set to empty, the rest of the visit stays for the dashboard |
+| Identifying fields on a visit (IP, city, region, network, visitor id, user agent, referrer) | 90 days | Set to empty. The rest of the visit stays, so counts, time on page and sections read still show on the dashboard. One effect: the returning-visitor signal in a lead's heat needs the visitor id, so it only sees returns inside the 90 days |
 | The visit and its events | 24 months | Deleted |
 | Audit trail | 12 months | Deleted |
 | Rate-limit counters | 2 days | Deleted |
@@ -86,8 +86,9 @@ keep working and a `rate_limit.unavailable` warning is logged. Apply migrations 
 ## Releasing
 
 1. `pnpm typecheck && pnpm lint && pnpm test && pnpm build`, and `pnpm test:e2e` against a local database.
-2. If the change has a migration, apply it to production **before** the code that needs it: pull the production
-   connection strings as shown in SETUP.md, run `migrate deploy`, delete the file. Migrations here only add
+2. If the change has a migration, apply it to production **before** the code that needs it. That touches the production
+   database, so it needs explicit approval first (CLAUDE.md): pull the production connection strings as shown in
+   SETUP.md, run `migrate deploy`, delete the file. Migrations here only add
    (tables, columns, indexes), so the previous code keeps working against the new schema.
 3. Push to `main`; Vercel builds and deploys it.
 4. Check `GET /api/health`, sign in, open a published `/web/<slug>`, look at **Activity**.

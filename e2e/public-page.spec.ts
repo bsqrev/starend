@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { uniqueClientIp } from "./helpers";
 
 // A published lead inserted straight into the local database, so the prospect-facing page can be tested without the admin UI.
 let slug = "";
@@ -28,7 +29,7 @@ test.afterAll(async () => {
   await c.end();
 });
 
-const pretendClient = () => ({ "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` });
+const pretendClient = () => ({ "x-forwarded-for": uniqueClientIp() });
 
 test("the prospect page has no WCAG A/AA violations", async ({ page }) => {
   await page.context().setExtraHTTPHeaders(pretendClient());

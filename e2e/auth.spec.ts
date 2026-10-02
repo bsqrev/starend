@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { APP_ORIGIN, signIn, uniqueClientIp } from "./helpers";
 
 const ROUTES = [
   "/admin",
@@ -22,7 +22,7 @@ test("signed out, every admin route sends you to the sign-in page", async ({ pag
 });
 
 test("a wrong password gets a clear message, not a crash", async ({ page }) => {
-  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` });
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
   await page.goto("/admin/login");
   await page.getByPlaceholder("Email").fill(process.env.E2E_ADMIN_EMAIL!);
   await page.getByPlaceholder("Password").fill("definitely-not-the-password");
@@ -33,7 +33,7 @@ test("a wrong password gets a clear message, not a crash", async ({ page }) => {
 
 test("sign-up is closed", async ({ request }) => {
   const res = await request.post("/api/auth/sign-up/email", {
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin: APP_ORIGIN },
     data: { email: "intruder@example.test", password: "a-long-enough-password", name: "Intruder" },
   });
   expect(res.status()).toBe(403);
@@ -44,7 +44,7 @@ test("first-time admin: a temporary password must be replaced before anything el
   const temporary = "temporary-password-123";
   execFileSync("node", ["scripts/create-admin.mjs", email, "First Timer"], { env: { ...process.env, ADMIN_PASSWORD: temporary }, stdio: "ignore" });
 
-  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` });
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
   await page.goto("/admin/login");
   await page.getByPlaceholder("Email").fill(email);
   await page.getByPlaceholder("Password").fill(temporary);
@@ -80,7 +80,7 @@ test("sign out ends the session", async ({ page }) => {
 test("guessing the current password through the change-password form is throttled", async ({ page }) => {
   const email = `guesser-${Date.now()}@example.test`;
   execFileSync("node", ["scripts/create-admin.mjs", email, "Guesser"], { env: { ...process.env, ADMIN_PASSWORD: "temporary-password-123" }, stdio: "ignore" });
-  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` });
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
   await page.goto("/admin/login");
   await page.getByPlaceholder("Email").fill(email);
   await page.getByPlaceholder("Password").fill("temporary-password-123");

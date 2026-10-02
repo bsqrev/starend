@@ -11,7 +11,7 @@ test("when saving fails to reach the server the form stays, with its edits and a
   await page.route("**/*", (route) => (route.request().headers()["next-action"] ? route.abort("failed") : route.continue()));
   await page.getByRole("button", { name: "Save changes" }).click();
 
-  await expect(page.getByText("Couldn’t reach the server.")).toBeVisible();
+  await expect(page.getByText(/Couldn’t reach the server, so we can’t be sure this was saved/)).toBeVisible();
   await expect(page.getByText("Something went wrong")).toHaveCount(0);
   await expect(page.locator("#notes")).toHaveValue("Typed while the connection dropped");
 

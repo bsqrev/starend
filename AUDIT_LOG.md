@@ -242,3 +242,19 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - Reviewer finding, verified: the form message after a failed server call said "Nothing was lost on this page", but a dropped response can mean the action did commit, and a retry then creates a duplicate or says "link already used".
 - New text: "Couldn’t reach the server, so we can’t be sure this was saved. Your edits are still on this page. Reload to check before trying again." The unit test now fails if the message promises nothing was saved, and requires "can’t be sure"; it failed with the old wording first.
+
+## 2026-10-02 F-39
+
+- Docs corrected after review: OPERATIONS.md now states that retention's anonymising removes the visitor id the returning-visitor signal needs (heat only sees returns inside 90 days), and that applying production migrations needs explicit approval first (it said to run them without that caveat, against the CLAUDE.md database rule); CLAUDE.md's truncated "Health:" line is complete and the public-endpoint rule names its two exceptions (health, cron). The change-password rate-limit table row was corrected under F-33.
+
+## 2026-10-02 F-40
+
+- e2e hygiene from the review: the port is no longer hardcoded (`APP_ORIGIN` from `E2E_PORT`, relative URLs where possible); cleanups no longer use broad patterns like `Dup Co%` (each test removes exactly its own rows by its own timestamp, or by id); a `globalTeardown` removes the drafts the specs create through the form (all with contact name "Test Contact") and also refuses a non-local database. The suite runs against `next dev`, as already noted; the production build is checked by `pnpm build` and by the Lighthouse run.
+
+## 2026-10-02 F-38 follow-up
+
+- The full run after F-38 caught \`e2e/action-failure.spec.ts\` still asserting the old message text (\"Couldn’t reach the server.\"). I had run only the unit tests after changing the wording. The spec now asserts the new sentence. Lesson: a change to user-facing text gets the browser suite, not only the unit suite.
+
+## 2026-10-02 flaky test fixed
+
+- \`e2e/rate-limit.spec.ts\` failed once in the full run ("another client address is not affected" got a 429): the pretend client addresses came from a pool of 250 and limits last ten minutes, so repeated runs collided. Every spec now takes a fresh address from \`uniqueClientIp()\` (documentation-range IPv6, 32 random bits in the /64 the limiter keys on). The product behaved correctly; the test was the problem.

@@ -56,7 +56,7 @@ pnpm only; don't add a package-lock.json.
 - **Sensitive actions** (anything that publishes, deletes, changes access or settings) call
   `audit(session.user, "<action>", ...)` from `src/lib/audit.server.ts` after succeeding; add the label in
   `src/lib/audit.ts`. Server actions validate ids and enums with `src/lib/validation/action-input.ts`.
-- **Public endpoints** must be rate limited (`src/lib/rate-limit.server.ts`) and validated with zod. Server-side
+- **Public endpoints** must be rate limited (`src/lib/rate-limit.server.ts`) and validated with zod. The exceptions are `/api/health` (no input, cached) and `/api/cron/retention` (secret). Server-side
   fetches of admin-supplied URLs go through `guardedFetch` (`src/lib/safe-fetch.ts`), never bare `fetch`.
 - **Personal data** (visit IP, location, user agent) is anonymised after 90 days and deleted after 24 months by
   `/api/cron/retention`. A new column that holds personal data must be added to `src/lib/retention.server.ts`.
@@ -80,4 +80,4 @@ pnpm only; don't add a package-lock.json.
 - **Audit work:** `AUDIT.md` is the checklist and findings list, `AUDIT_LOG.md` records every change and
   decision. One branch per finding (`fix/<id>-<name>`), a failing test first, merge to `main` locally only.
   This workflow never pushes or deploys; that needs an explicit request from the user.
-- **Health:** `GET /api/health` (database ping), .
+- **Health:** `GET /api/health` (database ping, answer cached 5 s), for uptime monitors.
