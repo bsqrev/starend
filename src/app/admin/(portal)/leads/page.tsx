@@ -20,7 +20,11 @@ const HEAT_ORDER: Record<Heat, number> = { hot: 0, warm: 1, cold: 2, unopened: 3
 export default async function LeadsPage() {
   await requireAdmin();
 
-  const [leads, heat] = await Promise.all([prisma.preview.findMany({ orderBy: { updatedAt: "desc" } }), heatByLead()]);
+  const [leads, heat] = await Promise.all([prisma.preview.findMany({
+      // The list shows a handful of columns; the page copy, findings and brand JSON stay in the database.
+      select: { id: true, company: true, slug: true, currentUrl: true, status: true, updatedAt: true },
+      orderBy: { updatedAt: "desc" },
+    }), heatByLead()]);
 
   // Hottest first; within a level, the most recently opened (or updated) first.
   const rows = leads

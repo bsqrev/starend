@@ -233,6 +233,8 @@ model PreviewView {
 
   @@index([previewId, openedAt])
   @@index([previewId, visitorId])
+  /// The dashboard's 7 / 30 day windows and the retention job filter on time alone.
+  @@index([openedAt])
   @@map("preview_views")
 }
 
@@ -318,6 +320,7 @@ model PreviewEvent {
 
   @@index([previewId, type, createdAt])
   @@index([viewId])
+  @@index([createdAt])
   @@map("preview_events")
 }
 

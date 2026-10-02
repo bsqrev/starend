@@ -14,3 +14,17 @@ test("every table has row-level security enabled (Supabase exposes the public sc
     await db.end();
   }
 });
+
+test("the dashboard's and the retention job's date-range queries have an index to use", async () => {
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  try {
+    const { rows } = await db.query(`select tablename, indexdef from pg_indexes where schemaname = 'public'`);
+    const hasLeading = (table: string, column: string) =>
+      rows.some((r) => r.tablename === table && new RegExp(`\\("${column}"[,)]`).test(r.indexdef));
+    expect(hasLeading("preview_views", "openedAt"), "preview_views(openedAt)").toBe(true);
+    expect(hasLeading("preview_events", "createdAt"), "preview_events(createdAt)").toBe(true);
+  } finally {
+    await db.end();
+  }
+});

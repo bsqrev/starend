@@ -95,3 +95,12 @@ Every change and every decision, newest last. Format: date, id, what and why.
 ## 2026-10-02 F-18
 
 - `e2e/database.spec.ts` fails if any table in the `public` schema lacks row-level security. It passes today, including the new `rateLimit` and `audit_log` tables. No code change was needed.
+
+## 2026-10-02 F-15
+
+- Migration `hot_query_indexes`: `preview_views(openedAt)` and `preview_events(createdAt)`. The dashboard's 7 and 30 day windows and the retention job filter on time alone, and the existing composite indexes lead with `previewId`. Test: `e2e/database.spec.ts` asserts both indexes by reading `pg_indexes`; it failed before the migration.
+- Also (F-22 review): the Leads list no longer loads every column of every lead (page copy, findings, brand JSON); it selects the six it shows.
+
+## 2026-10-02 F-22
+
+- Reviewed every Prisma call in `src/`: the dashboard, lead page and heat calculation use grouped aggregates (`groupBy`, `aggregate`, `distinct`) in a fixed number of queries per page, never a query per lead or per visit, so there is no N+1. Only finding was the Leads list over-fetching (fixed under F-15).
