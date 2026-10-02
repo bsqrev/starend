@@ -31,7 +31,10 @@ export async function checkEmbed(url: string): Promise<EmbedCheck> {
 export async function checkSnippet(url: string): Promise<boolean | null> {
   try {
     const res = await guardedFetch(url, { ...CHECK_INIT, signal: AbortSignal.timeout(10_000) }, { allowPrivate: allowPrivate() });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await res.body?.cancel();
+      return null;
+    }
     const html = await readCapped(res, 2_000_000);
     return html.includes("/embed/track.js");
   } catch {

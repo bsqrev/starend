@@ -89,7 +89,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-34 | P2 | Reliability | The sign-in audit hook looks the user up outside its error handling: a database blip after the session row is written turns sign-in into a 500 | done |
 | F-35 | P2 | Reliability | Retention deletes in one statement per table (a large backlog could time out), the route has no `maxDuration`, and a missing or wrong `CRON_SECRET` is silent | done |
 | F-36 | P2 | Quality | The auth-guard test is a regex: it ignores arrow-function exports, matches comments, and uses a 4-line window | done |
-| F-37 | P2 | Security / Ops | pnpm overrides use open `>=` ranges (two jumped a major version); the snippet check leaks an unread body on a non-200; `/api/health` is unthrottled with an uncleared timer | open |
+| F-37 | P2 | Security / Ops | pnpm overrides use open `>=` ranges (two jumped a major version); the snippet check leaks an unread body on a non-200; `/api/health` is unthrottled with an uncleared timer | done |
 | F-38 | P2 | UX | The "couldn't reach the server" message says nothing was lost, but a lost response can mean the action did commit | open |
 | F-39 | P2 | Docs | Retention's effect on the returning-visitor signal is undocumented; OPERATIONS.md release step runs production migrations without saying approval is needed; CLAUDE.md has a truncated line; change-password limit claim is wrong | open |
 | F-40 | P2 | Quality | e2e hygiene: hardcoded port 3100 in three specs, broad `DELETE ... LIKE` cleanups | open |
