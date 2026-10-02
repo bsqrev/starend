@@ -77,3 +77,11 @@ Every change and every decision, newest last. Format: date, id, what and why.
 
 - Found by the mobile persona: Pixel 7 emulation reported a 591px layout in a 412px screen on `/admin/previews/<id>?tab=content`. Cause: the Findings panel's action slot (vendored `SuitePanel`, sized to its content) held a fixed 420px picker beside the Add finding button. Fix in app code only: the pair sits in a wrapping row capped at the viewport width (`preview-form.tsx`).
 - Test: `e2e/layout.spec.ts` (no admin page and no lead tab is wider than the screen, desktop and Pixel 7). Failed before, passes after. Reviewer pass: re-ran the audit flow on mobile, where the Save changes button now clicks normally.
+
+## 2026-10-02 F-06
+
+- Policy (all configurable, defaults shown): visits older than 90 days lose IP, city, region, network, visitor id, user agent and referrer (country and device stay, so the dashboard's counts survive); visits and their events older than 24 months are deleted; audit trail entries older than 12 months are deleted; rate-limit counters older than 2 days, expired sessions and expired verification rows are deleted.
+- `src/lib/retention.ts` (pure, 5 unit tests written first), `src/lib/retention.server.ts`, `GET /api/cron/retention` (Bearer `CRON_SECRET`, timing-safe compare, fails closed when the secret is unset) and a daily Vercel cron in `vercel.json`. A cron entry only takes effect at the next deploy, which this run does not do.
+- `e2e/retention.spec.ts` seeds a recent, a 120-day and an 800-day visit plus an old counter and audit row, runs the job over HTTP and checks each outcome, then cleans up. The job is idempotent.
+- Deleting a lead already cascades to its visits and events (schema `onDelete: Cascade`).
+- Left open as F-24: whether prospects need a privacy notice or consent. That is a legal call about the business, not a code change. Recommendation: add a short privacy line and link under the page's footer area (what is measured, why, how long, contact for erasure), and take advice on whether B2B outreach can rely on legitimate interest in the target markets. Erasure on request is documented in docs/OPERATIONS.md (F-14).
