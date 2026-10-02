@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 
-const SECRET = "e2e-cron-secret";
+const SECRET = "e2e-placeholder-cron-secret";
 
 test("the retention job refuses callers without the secret", async ({ request }) => {
   expect((await request.get("/api/cron/retention")).status()).toBe(401);

@@ -15,7 +15,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Role checks (every user is an admin by design, no roles; documented in docs/ARCHITECTURE.md)
 - [x] Database access rules (RLS on every table, enforced by a test, F-18)
 - [x] Input validation on every server action and API route (F-10)
-- [ ] No secrets in code (scan, F-19)
+- [x] No secrets in code (scan in CI via pnpm test, F-19; history scanned once)
 - [x] Rate limiting on public endpoints and sign-in (F-03)
 - [x] No critical or high dependency vulnerabilities in production dependencies (F-11; 2 high remain in the dev-only capture tool, no fix exists)
 - [x] Server-side requests cannot reach private networks (F-04)
@@ -24,7 +24,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 ### Reliability
 - [x] Error boundaries (F-02)
 - [x] Error logging (F-07)
-- [ ] Timeouts and retries on external calls (F-20)
+- [x] Timeouts and retries on external calls (F-20, decision: bounded waits, no blind retries)
 - [x] Health check endpoint (F-01)
 
 ### Performance
@@ -46,7 +46,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Data retention handling (F-06)
 
 ### Ops
-- [ ] CI runs lint, typecheck, unit tests, e2e and build (F-08)
+- [x] CI runs lint, typecheck, unit tests, e2e, audit and build (F-08; first real run happens on push)
 - [ ] Environment configuration documented (F-14)
 - [ ] Rollback plan documented (F-14)
 
@@ -61,7 +61,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | done |
 | F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | done |
 | F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | done |
-| F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
+| F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | done |
 | F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | done |
 | F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | done |
 | F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | done |
@@ -72,9 +72,10 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | done |
 | F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | done |
 | F-18 | P2 | Security | No test pins "every table has row-level security" | done |
-| F-19 | P2 | Security | No secret scan in CI | open |
+| F-19 | P2 | Security | No secret scan in CI | done |
 | F-24 | P1 | Compliance | Prospects are tracked (IP, location, clicks, copied text, an anonymous visitor id in localStorage) with no privacy notice or consent on the page | NEEDS HUMAN |
 | F-22 | P2 | Performance | N+1 query review; the Leads list loaded every column of every lead | done |
+| F-20 | P2 | Reliability | No bound on a running database query; a bad `DATABASE_POOL_MAX` became NaN; retry and timeout policy undocumented | done |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
 
 Findings from the browser audit (Lighthouse, persona flows) are appended below as they are found.

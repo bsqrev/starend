@@ -125,3 +125,21 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Fix: `overrides` in `pnpm-workspace.yaml` pin the transitive packages to their first patched release (postcss 8.4.31 inside Next to 8.5.x, mysql2, deepmerge-ts 7 to 8, fast-uri, ip-address, basic-ftp, brace-expansion). `brace-expansion` got exact targets (1.1.21, 5.0.12) because a bare `>=` pulled the 5.x major into minimatch 3. Each line has a note to drop it once the parent ships the fix.
 - Verified after the install: unit tests, production build, `prisma generate` and the full browser suite (it runs against the same build). No test changed.
 - A scheduled `pnpm audit --prod --audit-level=high` now runs in CI (F-08).
+
+## 2026-10-02 F-19
+
+- `scripts/tests/secrets.test.ts` scans every tracked file (not the lockfile or images) for private key blocks, Stripe, Anthropic/OpenAI, AWS, GitHub, Slack and Google keys, JWTs, database URLs with a password and a non-local host, and non-placeholder values assigned to `BETTER_AUTH_SECRET`, `CRON_SECRET` or `IPINFO_TOKEN`; it also asserts `.env.example` is the only tracked env file. It runs in `pnpm test`, so CI runs it.
+- It caught something real on its first run: the Playwright config's cron secret was a non-placeholder looking value. It is a test constant, but the rule is right, so it is now `e2e-placeholder-cron-secret`. Mutation check by hand: a tracked file with a fake Stripe key failed the test.
+- One-off scan of the whole git history (all branches) for the same patterns: nothing found.
+- Correction to the F-11 entry: the browser suite runs against the dev server, not the production build. The production build is checked separately in the same run.
+
+## 2026-10-02 F-20
+
+- Reviewed every outbound call: the embed check (10s timeout, now through `guardedFetch`), the optional ipinfo lookup (2s, off unless a token is set, failure just leaves the network blank), the database pool (8s to connect). Cal.com loads in the visitor's browser, not on our server. Found one gap: no bound on a running query, and `DATABASE_POOL_MAX=abc` became `NaN`.
+- New `src/lib/db-config.ts` (`poolConfig`, 3 unit tests): `query_timeout` 20s (client-side on purpose: a server `statement_timeout` is a startup parameter Supabase's transaction pooler rejects), pool size must be an integer from 1 to 20 or it falls back to 2.
+- Decision: no automatic retries. Every external call is either admin-triggered (the admin can press Re-check) or best-effort (ipinfo), and a blind retry on a write could double-record a visit. Retrying reads would hide a database problem the health check and log should surface instead.
+
+## 2026-10-02 F-08
+
+- `.github/workflows/test.yml` now also runs `pnpm audit --prod --audit-level=high`, installs Chromium and runs `pnpm test:e2e` (the throwaway CI Postgres, a CI-only e2e account), and uploads `.e2e-results` traces when something fails. The secret scan and auth-guard checks already run inside `pnpm test`. Timeout raised to 25 minutes.
+- YAML parsed with Ruby (steps and env keys listed); every step's command was run locally in the same order in this audit. The workflow itself can only run on GitHub, so the first real run happens when this is pushed. Recommended: watch that first run.
