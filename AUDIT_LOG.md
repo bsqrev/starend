@@ -41,3 +41,11 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Added `src/instrumentation.ts` `onRequestError`: every unhandled render, route or server-action error logs method, path (no query string), route, type and the digest shown on the error screen. No headers, cookies or bodies. Verified live with a temporary throw; the log line carried the digest.
 - Health and Prisma pool errors now use the logger. Decision: no third-party error tracker (Sentry etc.) because that needs an account and a DSN; listed in the final report as an optional add-on, and Vercel log drains read these JSON lines as is.
 - Reviewer pass: the redaction regex also hides keys containing "session"; acceptable over-redaction.
+
+## 2026-10-02 F-04
+
+- New `src/lib/safe-fetch.ts`: `guardedFetch` resolves the host and refuses private, loopback, link-local, CGNAT, multicast and reserved addresses (IPv4, IPv6 and IPv4-mapped), internal hostnames (`localhost`, `.local`, `.internal`, single-label names) and non-http schemes. Redirects are followed by hand, with the check repeated on every hop (max 5), so a public page cannot bounce the server to `169.254.169.254`. `readCapped` stops reading the snippet check after 2 MB instead of buffering a whole page.
+- 10 unit tests (`scripts/tests/safe-fetch.test.ts`, written first and failing on the missing module) plus `e2e/embed-check.spec.ts` (a lead pointing at the metadata address shows "Not checked: that address is on a private network").
+- Decision: saving a lead with such a URL is still allowed (admin-only input, and a Vercel rebuild is public anyway); only the server-side fetch is refused. `EMBED_CHECK_ALLOW_PRIVATE=true` lets local development check a rebuild running on localhost; it is ignored when `NODE_ENV=production`.
+- Test runner (`scripts/run-tests.ts`) now awaits async tests. No test was weakened.
+- Known limit: DNS can change between the check and the connection (rebinding). Only an admin can trigger the request and the body is never returned, so the residual risk is low; documented in the code.

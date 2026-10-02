@@ -11,6 +11,7 @@ import { tests as library } from "./tests/library.test";
 import { tests as pageCopy } from "./tests/page-copy.test";
 import { tests as visitorGeo } from "./tests/visitor-geo.test";
 import { tests as log } from "./tests/log.test";
+import { tests as safeFetch } from "./tests/safe-fetch.test";
 
 const suites = {
   slug,
@@ -24,22 +25,27 @@ const suites = {
   library,
   visitorGeo,
   log,
+  safeFetch,
 };
 
-let failed = 0;
-let passed = 0;
-for (const [suite, tests] of Object.entries(suites)) {
-  for (const [name, fn] of tests) {
-    try {
-      fn();
-      passed++;
-      console.log(`  ok    ${suite} › ${name}`);
-    } catch (error) {
-      failed++;
-      console.error(`  FAIL  ${suite} › ${name}\n        ${(error as Error).message}`);
+async function main() {
+  let failed = 0;
+  let passed = 0;
+  for (const [suite, tests] of Object.entries(suites) as Array<[string, Array<[string, () => void | Promise<void>]>]>) {
+    for (const [name, fn] of tests) {
+      try {
+        await fn();
+        passed++;
+        console.log(`  ok    ${suite} › ${name}`);
+      } catch (error) {
+        failed++;
+        console.error(`  FAIL  ${suite} › ${name}\n        ${(error as Error).message}`);
+      }
     }
   }
+
+  console.log(`\n${passed} passed, ${failed} failed`);
+  if (failed > 0) process.exit(1);
 }
 
-console.log(`\n${passed} passed, ${failed} failed`);
-if (failed > 0) process.exit(1);
+void main();
