@@ -85,3 +85,13 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - `e2e/retention.spec.ts` seeds a recent, a 120-day and an 800-day visit plus an old counter and audit row, runs the job over HTTP and checks each outcome, then cleans up. The job is idempotent.
 - Deleting a lead already cascades to its visits and events (schema `onDelete: Cascade`).
 - Left open as F-24: whether prospects need a privacy notice or consent. That is a legal call about the business, not a code change. Recommendation: add a short privacy line and link under the page's footer area (what is measured, why, how long, contact for erasure), and take advice on whether B2B outreach can rely on legitimate interest in the target markets. Erasure on request is documented in docs/OPERATIONS.md (F-14).
+
+## 2026-10-02 F-17
+
+- `scripts/tests/guards.test.ts` reads the source: every admin page and layout, and every exported server action in every `"use server"` file, must call `requireAdmin()` or `requireSession()` (for actions, within the first lines); the list of API routes is pinned so a new route fails the test until someone reviews it here; the cron route must be fail-closed and every tracking route rate limited. Mutation check done by hand: removing the guard from `deleteCategory` made the test fail, restoring it made it pass.
+- `e2e/auth.spec.ts`: signed out, 9 admin routes redirect to sign-in; wrong password shows a clear message; sign-up returns 403; first-time admin (temporary password) is held on /admin/change-password until it is changed, with a mismatch caught, then lands on the dashboard; sign out really ends the session. All on desktop and phone.
+- No code change was needed: this finding was a missing regression net, not a hole.
+
+## 2026-10-02 F-18
+
+- `e2e/database.spec.ts` fails if any table in the `public` schema lacks row-level security. It passes today, including the new `rateLimit` and `audit_log` tables. No code change was needed.

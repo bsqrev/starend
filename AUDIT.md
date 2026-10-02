@@ -11,9 +11,9 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 ## Production checklist
 
 ### Security
-- [ ] Auth on every admin route and server action (verified by reading: every page and action calls `requireAdmin()` or `requireSession()`; to be pinned by a test, F-17)
-- [ ] Role checks (every user is an admin by design, no roles; documented)
-- [ ] Database access rules (RLS on every table, enforced by a test, F-18)
+- [x] Auth on every admin route and server action (pinned by guards.test.ts and auth.spec.ts, F-17)
+- [x] Role checks (every user is an admin by design, no roles; documented in docs/ARCHITECTURE.md)
+- [x] Database access rules (RLS on every table, enforced by a test, F-18)
 - [ ] Input validation on every server action and API route (F-10)
 - [ ] No secrets in code (scan, F-19)
 - [x] Rate limiting on public endpoints and sign-in (F-03)
@@ -70,8 +70,8 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-14 | P2 | Ops | No operations doc: environment table, rollback plan, retention, health | open |
 | F-15 | P2 | Performance | Dashboard date-range queries on `PreviewView.openedAt` and the rate limiter's per-IP lookup have no index | open |
 | F-16 | P2 | UX | No `loading.tsx`: admin navigations show nothing until the server answers | done |
-| F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | open |
-| F-18 | P2 | Security | No test pins "every table has row-level security" | open |
+| F-17 | P2 | Security | No test pins "every admin page and server action is guarded" | done |
+| F-18 | P2 | Security | No test pins "every table has row-level security" | done |
 | F-19 | P2 | Security | No secret scan in CI | open |
 | F-24 | P1 | Compliance | Prospects are tracked (IP, location, clicks, copied text, an anonymous visitor id in localStorage) with no privacy notice or consent on the page | NEEDS HUMAN |
 | F-23 | P1 | UX (mobile) | On a phone the lead's Content tab is wider than the screen (the Findings header's library picker and button cannot wrap), so the page scrolls sideways and the sticky Save bar leaves the visible screen | done |
