@@ -46,7 +46,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 - [x] Data retention handling (F-06)
 
 ### Ops
-- [ ] CI runs lint, typecheck, unit tests, e2e and build (F-08)
+- [x] CI runs lint, typecheck, unit tests, e2e, audit and build (F-08; first real run happens on push)
 - [ ] Environment configuration documented (F-14)
 - [ ] Rollback plan documented (F-14)
 
@@ -61,7 +61,7 @@ Ranking: **P0** security risk, data loss or broken core flow. **P1** major bug o
 | F-05 | P1 | Compliance | No audit trail: publishing, deleting a lead, password resets and library edits leave no record (a `console.info` for resets only) | done |
 | F-06 | P1 | Compliance | Visitor IP, city and network are stored forever; no retention policy or purge | done |
 | F-07 | P1 | Reliability | No structured error logging: server errors are not logged with context | done |
-| F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | open |
+| F-08 | P1 | Ops | CI does not run browser tests or a dependency audit | done |
 | F-09 | P2 | Security | No `X-Content-Type-Options`, `Referrer-Policy` or `Permissions-Policy` on public pages | done |
 | F-10 | P2 | Security | Server actions trust the TypeScript types of `id` and `status` at runtime | done |
 | F-11 | P2 | Security | `pnpm audit`: high advisories in `postcss` (via Next), `mysql2` (via better-auth), `deepmerge-ts` (via prisma), dev-only `brace-expansion` and `puppeteer-core` chains | done |

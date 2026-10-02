@@ -138,3 +138,8 @@ Every change and every decision, newest last. Format: date, id, what and why.
 - Reviewed every outbound call: the embed check (10s timeout, now through `guardedFetch`), the optional ipinfo lookup (2s, off unless a token is set, failure just leaves the network blank), the database pool (8s to connect). Cal.com loads in the visitor's browser, not on our server. Found one gap: no bound on a running query, and `DATABASE_POOL_MAX=abc` became `NaN`.
 - New `src/lib/db-config.ts` (`poolConfig`, 3 unit tests): `query_timeout` 20s (client-side on purpose: a server `statement_timeout` is a startup parameter Supabase's transaction pooler rejects), pool size must be an integer from 1 to 20 or it falls back to 2.
 - Decision: no automatic retries. Every external call is either admin-triggered (the admin can press Re-check) or best-effort (ipinfo), and a blind retry on a write could double-record a visit. Retrying reads would hide a database problem the health check and log should surface instead.
+
+## 2026-10-02 F-08
+
+- `.github/workflows/test.yml` now also runs `pnpm audit --prod --audit-level=high`, installs Chromium and runs `pnpm test:e2e` (the throwaway CI Postgres, a CI-only e2e account), and uploads `.e2e-results` traces when something fails. The secret scan and auth-guard checks already run inside `pnpm test`. Timeout raised to 25 minutes.
+- YAML parsed with Ruby (steps and env keys listed); every step's command was run locally in the same order in this audit. The workflow itself can only run on GitHub, so the first real run happens when this is pushed. Recommended: watch that first run.
