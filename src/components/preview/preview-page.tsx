@@ -44,6 +44,9 @@ const WRAP = "mx-auto box-border w-full max-w-[1188px] px-6";
 /** Every major section: 200px above and below, at every width. */
 const SECTION_Y = "py-[200px]";
 
+/** The FAQ and the closing call: 96px above and below, as the design's compact sections. */
+const SECTION_Y_COMPACT = "py-24";
+
 /** A card on the page: the system's Card frame on a semantic element (article, figure). */
 const card = (className?: string) => cn(cardClasses(), className);
 
@@ -150,18 +153,18 @@ function Audit({ model }: { model: PreviewModel }) {
           </p>
           <p className="m-0 shrink-0 whitespace-nowrap text-[13px] tabular-nums text-t-meta">({model.findings.length})</p>
         </div>
-        <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-0 lg:pt-12">
-          <div className="flex flex-col justify-between gap-12 lg:pr-14">
-            <div>
-              <h2 className="m-0 max-w-[16ch] text-[clamp(30px,4.4vw,44px)] font-medium leading-[1.12] tracking-[-0.025em] text-t1">
-                <Title main={t.findingsTitle} muted={t.findingsTitleMuted} />
-              </h2>
-              {(scored ? t.findingsIntroScored : t.findingsIntroPlain) && (
-                <p className="mt-5 max-w-[44ch] whitespace-pre-line text-[16px] leading-relaxed text-t-body">
-                  {scored ? t.findingsIntroScored : t.findingsIntroPlain}
-                </p>
-              )}
-            </div>
+        <div className="pt-10 lg:pt-12">
+          <h2 className="m-0 max-w-[560px] text-balance text-[clamp(32px,4vw,52px)] font-medium leading-[1.1] tracking-[-0.02em] text-t1">
+            <Title main={t.findingsTitle} muted={t.findingsTitleMuted} />
+          </h2>
+          {(scored ? t.findingsIntroScored : t.findingsIntroPlain) && (
+            <p className="mt-6 max-w-[600px] whitespace-pre-line text-[17px] leading-[1.7] text-t-body">
+              {scored ? t.findingsIntroScored : t.findingsIntroPlain}
+            </p>
+          )}
+        </div>
+        <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start lg:gap-[72px] lg:pt-12">
+          <div className="flex flex-col gap-12 lg:sticky lg:top-24">
             {scored && (
               <dl className="m-0 grid grid-cols-3 gap-4 border-t border-bd-rule pt-6">
                 {totals.map((t) => (
@@ -174,7 +177,7 @@ function Audit({ model }: { model: PreviewModel }) {
               </dl>
             )}
           </div>
-          <div className="lg:border-l lg:border-bd-rule lg:pl-14">
+          <div>
             <AuditFeed
               items={model.findings}
               labels={{
@@ -230,29 +233,29 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             </section>
 
             {/* Intro */}
-            <section id="hero" data-section="hero" className={SECTION_Y}>
+            <section id="hero" data-section="hero" className="pb-[200px] pt-10 sm:pt-14 lg:pt-16">
               <div className={WRAP}>
-                <Panel className="grid gap-10 p-[18px] sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-10">
-                  <div data-item="intro|Headline and pitch">
+                <Panel className="grid min-w-0 gap-10 p-[18px] sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-10">
+                  <div data-item="intro|Headline and pitch" className="min-w-0">
                     <Eyebrow>{t.heroEyebrow}</Eyebrow>
                     {model.headlineHtml ? (
                       <h1
-                        className="mt-5 max-w-[20ch] text-[clamp(36px,5.4vw,60px)] font-medium leading-[1.08] tracking-[-0.035em] text-t1 [&_em]:not-italic [&_em]:text-t-muted"
+                        className="mt-5 max-w-[24ch] text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.02em] text-t1 text-balance [&_em]:font-medium [&_em]:not-italic [&_em]:text-t1"
                         dangerouslySetInnerHTML={{ __html: model.headlineHtml }}
                       />
                     ) : (
-                      <h1 className="mt-5 max-w-[20ch] text-[clamp(36px,5.4vw,60px)] font-medium leading-[1.08] tracking-[-0.035em] text-t1">
+                      <h1 className="mt-5 max-w-[24ch] text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.02em] text-t1 text-balance">
                         A second look at {model.company}&rsquo;s website
                       </h1>
                     )}
-                    {model.lede && <p className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-t-body">{model.lede}</p>}
+                    {model.lede && <p className="mt-6 max-w-[56ch] text-[19px] font-medium leading-[1.4] text-t1">{model.lede}</p>}
                     {(t.heroPitchTitle || t.heroPitchBody1 || t.heroPitchBody2) && (
                       <div className="mt-8 max-w-[56ch] border-t border-bd-rule pt-8 text-[17px] leading-relaxed text-t-body">
                         {t.heroPitchTitle && (
                           <p className="whitespace-pre-line text-[22px] font-medium leading-snug tracking-[-0.02em] text-t1">{t.heroPitchTitle}</p>
                         )}
-                        {t.heroPitchBody1 && <p className="mt-4 whitespace-pre-line">{t.heroPitchBody1}</p>}
-                        {t.heroPitchBody2 && <p className="mt-4 whitespace-pre-line">{t.heroPitchBody2}</p>}
+                        {t.heroPitchBody1 && <p className="mt-4 whitespace-pre-line text-[16px] leading-[1.6]">{t.heroPitchBody1}</p>}
+                        {t.heroPitchBody2 && <p className="mt-4 whitespace-pre-line text-[16px] leading-[1.6]">{t.heroPitchBody2}</p>}
                       </div>
                     )}
                     <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -261,7 +264,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                   </div>
 
                   {/* One frame per region: the summary is set off from the intro by a rule, not a second box. */}
-                  <aside className="border-t border-bd-rule pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+                  <aside className="min-w-0 border-t border-bd-rule pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
                     {model.findings.length > 0 ? (
                       <>
                         <p className={cn(LABEL, "text-t-muted")}>{t.heroSummary}</p>
@@ -312,18 +315,20 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 intro={t.rebuildIntro || undefined}
               >
                 {library.pillars.length > 0 && (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                     {library.pillars.map((pillar, i) => {
                       const Icon = PILLAR_ICONS[pillar.icon];
                       return (
-                        <article key={`${i}-${pillar.title}`} data-slot="card" data-item={`pillar|${pillar.title}`} className={card("pv-reveal")}>
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="grid size-10 place-items-center rounded bg-fill1 text-t1">
-                              <Icon className="size-5" aria-hidden />
-                            </span>
+                        <article key={`${i}-${pillar.title}`} data-slot="card" data-item={`pillar|${pillar.title}`} className="pv-reveal relative flex flex-col border-t border-bd-rule pt-8">
+                          <span className="absolute -top-[5px] left-0 size-[9px] rounded-full border border-bd-rule bg-t-muted" aria-hidden />
+                          <div className="flex items-center justify-between gap-3">
+                            <p className={cn(LABEL, "flex items-center gap-2 text-t-muted")}>
+                              <span>{String(i + 1).padStart(2, "0")}</span>
+                              <Icon className="size-4" aria-hidden />
+                            </p>
                             {showSamples && pillar.sample && <SampleTag />}
                           </div>
-                          <h3 className="mt-6 text-[20px] font-medium leading-snug tracking-[-0.01em] text-t1">{pillar.title}</h3>
+                          <h3 className="mt-6 text-[22px] font-medium leading-snug tracking-[-0.015em] text-t1">{pillar.title}</h3>
                           <p className="mt-3 text-[15px] leading-relaxed text-t-body">{pillar.body}</p>
                         </article>
                       );
@@ -506,22 +511,36 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
 
             {/* Questions */}
             {library.faqs.length > 0 && (
-              <Section id="faq" eyebrow={t.faqEyebrow} title={<Title main={t.faqTitle} muted={t.faqTitleMuted} />}>
-                <Faq items={library.faqs} showSamples={showSamples} />
-              </Section>
+              <section id="faq" data-section="faq" className={cn("scroll-mt-6", SECTION_Y_COMPACT)}>
+                <div className={WRAP}>
+                  <Panel className="p-[18px] sm:p-7 lg:p-11">
+                    <div className="grid gap-10 lg:grid-cols-[1fr_1.45fr] lg:gap-14">
+                      <div className="min-w-0">
+                        <Eyebrow>{t.faqEyebrow}</Eyebrow>
+                        <h2 className="mt-4 text-[clamp(34px,4vw,48px)] font-medium leading-[1.05] tracking-[-0.025em] text-t1">
+                          <Title main={t.faqTitle} muted={t.faqTitleMuted} />
+                        </h2>
+                      </div>
+                      <div className="min-w-0">
+                        <Faq items={library.faqs} showSamples={showSamples} />
+                      </div>
+                    </div>
+                  </Panel>
+                </div>
+              </section>
             )}
 
             {/* Book a call */}
-            <section id="cta" data-section="cta" className={cn("scroll-mt-6", SECTION_Y)}>
+            <section id="cta" data-section="cta" className={cn("scroll-mt-6", SECTION_Y_COMPACT)}>
               <div className={WRAP}>
                 <Panel className="p-[18px] sm:p-7 lg:p-10">
-                  <div className="grid gap-10">
-                    <div>
-                      <Eyebrow>{t.ctaEyebrow}</Eyebrow>
-                      <h2 className="mt-4 max-w-[20ch] text-[clamp(32px,4.8vw,52px)] font-medium leading-[1.08] tracking-[-0.03em] text-t1">
-                        {t.ctaTitle}
-                      </h2>
-                      {t.ctaBody && <p className="mt-5 max-w-[54ch] whitespace-pre-line text-[17px] leading-relaxed text-t-body">{t.ctaBody}</p>}
+                  <div className="flex items-center gap-3 border-b border-bd-rule pb-5 text-[13px] text-t-muted">
+                    <Eyebrow>{t.ctaEyebrow}</Eyebrow>
+                  </div>
+                  <div className="grid gap-10 pt-10 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-14">
+                    <div className="min-w-0">
+                      <h2 className="text-[clamp(44px,7vw,104px)] font-medium leading-[1.02] tracking-[-0.045em] text-t1">{t.ctaTitle}</h2>
+                      {t.ctaBody && <p className="mt-6 max-w-[54ch] whitespace-pre-line text-[17px] leading-relaxed text-t-body">{t.ctaBody}</p>}
                     </div>
                     <BookingCalendar />
                   </div>

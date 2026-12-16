@@ -28,8 +28,11 @@ export default function Faq({ items, showSamples }: { items: FaqItem[]; showSamp
             }
           }}
         >
-          <summary data-track-skip className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[17px] font-medium text-t1 transition-colors duration-(--dur-1) ease-(--ease) hover:text-t-hover sm:text-[19px] [&::-webkit-details-marker]:hidden">
-            <span className="flex flex-wrap items-center gap-3">
+          <summary data-track-skip className="flex min-h-11 cursor-pointer list-none items-center gap-4 py-[18px] pr-3 text-left text-[17px] font-medium leading-snug text-t-muted transition-colors duration-(--dur-1) ease-(--ease) hover:text-t1 group-open:text-t1 sm:gap-6 [&::-webkit-details-marker]:hidden">
+            <span className="w-8 shrink-0 text-[11px] tabular-nums text-t-muted group-open:text-t1" aria-hidden>
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
               {item.question}
               {showSamples && item.sample && <SampleTag />}
             </span>
@@ -38,7 +41,7 @@ export default function Faq({ items, showSamples }: { items: FaqItem[]; showSamp
               aria-hidden
             />
           </summary>
-          <p className="max-w-[70ch] whitespace-pre-line pb-6 text-[16px] leading-relaxed text-t-body sm:pr-12">{item.answer}</p>
+          <p className="max-w-[70ch] whitespace-pre-line pb-6 pl-12 text-[15px] leading-relaxed text-t-body sm:pl-14 sm:pr-12">{item.answer}</p>
         </details>
       ))}
     </div>
