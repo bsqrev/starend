@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -53,10 +54,11 @@ const card = (className?: string) => cn(cardClasses(), className);
 /** Small uppercase label, as in the system's menus and nav groups. */
 const LABEL = "text-[11px] font-medium uppercase tracking-[0.12em]";
 
+/** Section eyebrow line (artifact `.slabel`): 2px mint bar, label, then a hairline rule. */
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className={cn(LABEL, "flex items-center gap-2 text-t-muted")}>
-      <span className="size-1.5 shrink-0 rounded-full bg-t-muted" aria-hidden />
+    <p className="mb-10 flex items-center gap-3 border-b border-[rgba(255,255,255,0.12)] pb-4 text-[14px] leading-[18px] tracking-normal text-[#F7F6F2] max-[599px]:mb-7 max-[599px]:text-[13px]">
+      <span className="mr-1 h-[18px] w-0.5 shrink-0 bg-[#7AE7CF]" aria-hidden />
       {children}
     </p>
   );
@@ -94,8 +96,8 @@ function Section({
     <section id={id} data-section={id} className={cn("scroll-mt-6", SECTION_Y)}>
       <div className={WRAP}>
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="mt-4 max-w-[26ch] text-[clamp(30px,4.4vw,44px)] font-medium leading-[1.15] tracking-[-0.025em] text-t1">{title}</h2>
-        {intro && <p className="mt-4 max-w-[62ch] text-[17px] leading-relaxed text-t-body">{intro}</p>}
+        <h2 className="m-0 max-w-[720px] text-[clamp(32px,4vw,52px)] font-medium leading-[1.1] tracking-[-0.02em] text-[#F7F6F2]">{title}</h2>
+        {intro && <p className="mt-[22px] max-w-[600px] text-[17px] font-normal leading-[1.7] text-[#9DA3A4]">{intro}</p>}
         <div className="mt-10 sm:mt-14">{children}</div>
       </div>
     </section>
@@ -107,8 +109,23 @@ function Section({
  * sticky bar takes over until it comes into view): the accent is the one commit action per
  * screen. Any other copy of it, like the one in the intro, is the monochrome secondary.
  */
-function BookButton({ href, variant, label }: { href: string; variant: "accent" | "secondary"; label: string }) {
+function BookButton({ href, variant, label }: { href: string; variant: "accent" | "secondary" | "pill"; label: string }) {
   const where = variant === "accent" ? "final" : "intro";
+  if (variant === "pill") {
+    // The artifact's hero button (.pill-cta): mint pill, dark arrow disc, exact colours from its :root.
+    return (
+      <CtaLink
+        href={href}
+        where={where}
+        className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#7AE7CF] py-1.5 pr-1.5 pl-6 text-[14px] text-[#0A0C0B] no-underline transition-colors duration-200 hover:bg-[#9AF0DC]"
+      >
+        {label}
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0A0C0B]">
+          <ArrowRight className="size-4 text-[#F7F6F2]" aria-hidden />
+        </span>
+      </CtaLink>
+    );
+  }
   if (variant === "accent") {
     return (
       <CtaLink
@@ -151,27 +168,29 @@ function Audit({ model }: { model: PreviewModel }) {
             <span className="shrink-0 tabular-nums text-t-meta">001</span>
             {t.findingsEyebrow}
           </p>
-          <p className="m-0 shrink-0 whitespace-nowrap text-[13px] tabular-nums text-t-meta">({model.findings.length})</p>
+          <p className="m-0 shrink-0 whitespace-nowrap text-[13px] tabular-nums text-[#6C7273]">({model.findings.length})</p>
         </div>
         <div className="pt-10 lg:pt-12">
-          <h2 className="m-0 max-w-[560px] text-balance text-[clamp(32px,4vw,52px)] font-medium leading-[1.1] tracking-[-0.02em] text-t1">
+          <h2 className="m-0 max-w-[720px] text-balance text-[clamp(32px,4vw,52px)] font-medium leading-[1.1] tracking-[-0.02em] text-[#F7F6F2] [&_span]:block [&_span]:font-normal [&_span]:text-[#9DA3A4]">
             <Title main={t.findingsTitle} muted={t.findingsTitleMuted} />
           </h2>
           {(scored ? t.findingsIntroScored : t.findingsIntroPlain) && (
-            <p className="mt-6 max-w-[600px] whitespace-pre-line text-[17px] leading-[1.7] text-t-body">
+            <p className="mt-6 max-w-[600px] whitespace-pre-line text-[17px] leading-[1.7] font-normal text-[#9DA3A4]">
               {scored ? t.findingsIntroScored : t.findingsIntroPlain}
             </p>
           )}
         </div>
-        <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start lg:gap-[72px] lg:pt-12">
-          <div className="flex flex-col gap-12 lg:sticky lg:top-24">
+        <div className="grid gap-5 pt-10 min-[900px]:grid-cols-[272px_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-6 lg:pt-12">
+          <div className="flex flex-col gap-3 min-[900px]:sticky min-[900px]:top-24">
             {scored && (
-              <dl className="m-0 grid grid-cols-3 gap-4 border-t border-bd-rule pt-6">
+              <dl className="m-0 flex flex-col gap-2">
                 {totals.map((t) => (
-                  <div key={t.label}>
-                    <dt className={cn(LABEL, "text-t-meta")}>{t.label}</dt>
-                    <dd className="m-0 mt-2 text-[clamp(26px,3.4vw,36px)] font-medium leading-none tracking-[-0.03em] tabular-nums text-t1">{t.value}</dd>
-                    <dd className="m-0 mt-2 text-[13px] text-t-meta">{t.note}</dd>
+                  <div key={t.label} className="flex h-11 items-center justify-between gap-3 rounded-full border border-[rgba(255,255,255,.12)] px-4">
+                    <dt className="m-0 text-[14px] text-[#D9DCDC]">{t.label}</dt>
+                    <div className="flex items-baseline gap-2">
+                      <dd className="m-0 text-[20px] font-medium leading-none tracking-[-0.01em] tabular-nums text-[#F7F6F2]">{t.value}</dd>
+                      <dd className="m-0 text-[12px] text-[#9DA3A4]">{t.note}</dd>
+                    </div>
                   </div>
                 ))}
               </dl>
@@ -233,64 +252,65 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             </section>
 
             {/* Intro */}
-            <section id="hero" data-section="hero" className="pb-[200px] pt-10 sm:pt-14 lg:pt-16">
+            <section id="hero" data-section="hero" className="pb-[200px] pt-6 font-['Inter',sans-serif] font-normal">
               <div className={WRAP}>
-                <Panel className="grid min-w-0 gap-10 p-[18px] sm:p-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-10">
-                  <div data-item="intro|Headline and pitch" className="min-w-0">
+                <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:items-end lg:gap-12">
+                  <div data-item="intro|Headline and pitch" className="flex min-w-0 flex-col">
                     <Eyebrow>{t.heroEyebrow}</Eyebrow>
                     {model.headlineHtml ? (
                       <h1
-                        className="mt-5 max-w-[24ch] text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.02em] text-t1 text-balance [&_em]:font-medium [&_em]:not-italic [&_em]:text-t1"
+                        className="m-0 mt-5 max-w-[640px] text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.02em] text-[#F7F6F2] [text-wrap:pretty] [&_span]:font-medium [&_em]:font-medium [&_em]:not-italic [&_em]:text-[#F7F6F2]"
                         dangerouslySetInnerHTML={{ __html: model.headlineHtml }}
                       />
                     ) : (
-                      <h1 className="mt-5 max-w-[24ch] text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.02em] text-t1 text-balance">
+                      <h1 className="m-0 mt-5 max-w-[640px] text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.02em] text-[#F7F6F2] [text-wrap:pretty]">
                         A second look at {model.company}&rsquo;s website
                       </h1>
                     )}
-                    {model.lede && <p className="mt-6 max-w-[56ch] text-[19px] font-medium leading-[1.4] text-t1">{model.lede}</p>}
+                    {model.lede && <p className="mt-6 max-w-[560px] text-[19px] font-medium leading-[1.4] text-[#F7F6F2]">{model.lede}</p>}
                     {(t.heroPitchTitle || t.heroPitchBody1 || t.heroPitchBody2) && (
-                      <div className="mt-8 max-w-[56ch] border-t border-bd-rule pt-8 text-[17px] leading-relaxed text-t-body">
+                      <div className="mt-6 grid max-w-[560px] gap-3.5 text-[16px] leading-[1.6] font-normal text-[#B8BDBD]">
                         {t.heroPitchTitle && (
-                          <p className="whitespace-pre-line text-[22px] font-medium leading-snug tracking-[-0.02em] text-t1">{t.heroPitchTitle}</p>
+                          <p className="whitespace-pre-line text-[22px] font-medium leading-[1.4] tracking-[-0.02em] text-[#F7F6F2]">{t.heroPitchTitle}</p>
                         )}
-                        {t.heroPitchBody1 && <p className="mt-4 whitespace-pre-line text-[16px] leading-[1.6]">{t.heroPitchBody1}</p>}
-                        {t.heroPitchBody2 && <p className="mt-4 whitespace-pre-line text-[16px] leading-[1.6]">{t.heroPitchBody2}</p>}
+                        {t.heroPitchBody1 && <p className="m-0 whitespace-pre-line text-[16px] leading-[1.6]">{t.heroPitchBody1}</p>}
+                        {t.heroPitchBody2 && <p className="m-0 whitespace-pre-line text-[16px] leading-[1.6]">{t.heroPitchBody2}</p>}
                       </div>
                     )}
                     <div className="mt-9 flex flex-wrap items-center gap-3">
-                      <BookButton href="#cta" variant="secondary" label={t.heroButton} />
+                      <BookButton href="#cta" variant="pill" label={t.heroButton} />
                     </div>
+
                   </div>
 
                   {/* One frame per region: the summary is set off from the intro by a rule, not a second box. */}
-                  <aside className="min-w-0 border-t border-bd-rule pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+                  <aside className="min-w-0 border-t border-[rgba(255,255,255,0.12)] pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
                     {model.findings.length > 0 ? (
                       <>
-                        <p className={cn(LABEL, "text-t-muted")}>{t.heroSummary}</p>
-                        <ul className="mt-4 divide-y divide-bd-rule">
+                        <p className={cn(LABEL, "text-[#9DA3A4]")}>{t.heroSummary}</p>
+                        <ul className="mt-4 divide-y divide-[rgba(255,255,255,0.12)]">
                           {model.findings.slice(0, 3).map((f, i) => (
                             <li key={`${i}-${f.label}`} data-item={`summary|${f.label}`} className="py-4 first:pt-1">
-                              <p className="text-[30px] font-medium leading-none tracking-[-0.03em] text-t1">{f.metric}</p>
-                              <p className="mt-2 text-[14px] text-t-body">{f.label}</p>
+                              <p className="text-[30px] font-medium leading-none tracking-[-0.03em] text-[#F7F6F2]">{f.metric}</p>
+                              <p className="mt-2 text-[14px] text-[#B8BDBD]">{f.label}</p>
                             </li>
                           ))}
                         </ul>
-                        <a href="#findings" className="mt-1 inline-flex min-h-11 items-center text-[14px] text-t1 underline-offset-4 hover:underline">
+                        <a href="#findings" className="mt-1 inline-flex min-h-11 items-center text-[14px] text-[#F7F6F2] underline-offset-4 hover:underline">
                           {t.heroSummaryLink}
                         </a>
                       </>
                     ) : (
                       <>
-                        <p className={cn(LABEL, "text-t-muted")}>{t.heroMenuHeading}</p>
-                        <ol className="mt-4 divide-y divide-bd-rule">
+                        <p className={cn(LABEL, "text-[#9DA3A4]")}>{t.heroMenuHeading}</p>
+                        <ol className="mt-4 divide-y divide-[rgba(255,255,255,0.12)]">
                           {links.map((item, i) => (
                             <li key={item.key}>
                               <a
                                 href={`#${item.key}`}
-                                className="flex min-h-11 items-center gap-4 py-3 text-[16px] text-t1 transition-colors duration-(--dur-1) ease-(--ease) hover:text-t-hover"
+                                className="flex min-h-11 items-center gap-4 py-3 text-[16px] text-[#F7F6F2] transition-colors duration-(--dur-1) ease-(--ease) hover:text-t-hover"
                               >
-                                <span className="w-6 text-[13px] tabular-nums text-t-meta">{String(i + 1).padStart(2, "0")}</span>
+                                <span className="w-6 text-[13px] tabular-nums text-[#6C7273]">{String(i + 1).padStart(2, "0")}</span>
                                 {item.label}
                               </a>
                             </li>
@@ -298,8 +318,32 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                         </ol>
                       </>
                     )}
+                    <div className="pv-talk-w mt-10 lg:mt-14">
+                      <CtaLink href={t.talkHref} where="intro" className="pv-talk">
+                        <Image src="/presenter/khaled.jpg" alt={t.talkName} width={56} height={56} />
+                        <span className="pv-talk-tx">
+                          {t.talkLabel && <span className="pv-talk-eb">{t.talkLabel}</span>}
+                          <span className="pv-talk-nm">{t.talkName}</span>
+                          {t.talkRole && <span className="pv-talk-rl">{t.talkRole}</span>}
+                        </span>
+                        <span className="pv-talk-go" aria-hidden="true">
+                          <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                              <path d="M7 17L17 7M8 7h9v9" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                        </span>
+                        {t.talkBadge && <span className="pv-talk-badge">{t.talkBadge}</span>}
+                        <span className="pv-talk-track" aria-hidden="true">
+                          <span className="pv-talk-dot-m" />
+                          <span className="pv-talk-dot-s" />
+                          <span className="pv-talk-dot-s" />
+                          <span className="pv-talk-dot-s" />
+                        </span>
+                      </CtaLink>
+                    </div>
                   </aside>
-                </Panel>
+                </div>
               </div>
             </section>
 
@@ -319,17 +363,18 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                     {library.pillars.map((pillar, i) => {
                       const Icon = PILLAR_ICONS[pillar.icon];
                       return (
-                        <article key={`${i}-${pillar.title}`} data-slot="card" data-item={`pillar|${pillar.title}`} className="pv-reveal relative flex flex-col border-t border-bd-rule pt-8">
-                          <span className="absolute -top-[5px] left-0 size-[9px] rounded-full border border-bd-rule bg-t-muted" aria-hidden />
+                        <article key={`${i}-${pillar.title}`} data-slot="card" data-item={`pillar|${pillar.title}`} className="pv-reveal relative flex flex-col rounded-[8px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.03)] p-6">
                           <div className="flex items-center justify-between gap-3">
-                            <p className={cn(LABEL, "flex items-center gap-2 text-t-muted")}>
-                              <span>{String(i + 1).padStart(2, "0")}</span>
+                            <span className="flex h-[44px] w-[44px] items-center justify-center rounded-[6px] border border-[rgba(255,255,255,0.12)] text-[#9DA3A4]">
                               <Icon className="size-4" aria-hidden />
-                            </p>
-                            {showSamples && pillar.sample && <SampleTag />}
+                            </span>
+                            <span className="flex items-center gap-2">
+                              {showSamples && pillar.sample && <SampleTag />}
+                              <span className="text-[11px] text-[#6C7273]">{String(i + 1).padStart(2, "0")}</span>
+                            </span>
                           </div>
-                          <h3 className="mt-6 text-[22px] font-medium leading-snug tracking-[-0.015em] text-t1">{pillar.title}</h3>
-                          <p className="mt-3 text-[15px] leading-relaxed text-t-body">{pillar.body}</p>
+                          <h3 className="mt-6 text-[20px] font-normal leading-[1.25] tracking-[-0.01em] text-[#F7F6F2]">{pillar.title}</h3>
+                          <p className="mt-2 text-[13px] leading-[1.55] text-[#9DA3A4]">{pillar.body}</p>
                         </article>
                       );
                     })}
@@ -337,7 +382,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                 )}
 
                 {model.brand && (
-                  <div data-slot="card" data-item="brand|Colours and type" className={card("mt-4 overflow-hidden p-0")}>
+                  <div data-slot="card" data-item="brand|Colours and type" className="mt-4 overflow-hidden rounded-[8px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.025)] p-0">
                     {/* minmax(0, ...) so a long domain can't widen the column past a phone screen. */}
                     <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                       {(
@@ -348,7 +393,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       ).map((side) => (
                         <div
                           key={side.title}
-                          className={cn("p-6 sm:p-8", side.ours ? "border-t border-bd-rule md:border-t-0 md:border-l" : "")}
+                          className={cn("p-6 sm:p-8", side.ours ? "border-t border-[rgba(255,255,255,0.12)] md:border-t-0 md:border-l" : "")}
                         >
                           <p className={cn(LABEL, "[overflow-wrap:anywhere]", side.ours ? "text-t1" : "text-t-muted")}>{side.title}</p>
                           {side.colors.length > 0 && (
@@ -356,7 +401,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                               {side.colors.map((color) => (
                                 <div key={color} className="min-w-0 flex-1">
                                   {/* The lead's own brand colours: data from the database, not design-system colours. */}
-                                  <div className="h-16 rounded border border-bd-chip" style={{ backgroundColor: color }} />
+                                  <div className="h-16 rounded-[6px] border border-[rgba(255,255,255,0.12)]" style={{ backgroundColor: color }} />
                                   <p className="mt-2 truncate font-mono text-[11.5px] uppercase text-t-meta">{color}</p>
                                 </div>
                               ))}
@@ -371,7 +416,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                       ))}
                     </div>
                     {model.brand.note && (
-                      <p className="border-t border-bd-rule px-6 py-5 text-[15px] leading-relaxed text-t-body sm:px-8">{model.brand.note}</p>
+                      <p className="border-t border-[rgba(255,255,255,0.12)] px-6 py-5 text-[13px] leading-[1.55] text-[#9DA3A4] sm:px-8">{model.brand.note}</p>
                     )}
                   </div>
                 )}
@@ -513,11 +558,10 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             {library.faqs.length > 0 && (
               <section id="faq" data-section="faq" className={cn("scroll-mt-6", SECTION_Y_COMPACT)}>
                 <div className={WRAP}>
-                  <Panel className="p-[18px] sm:p-7 lg:p-11">
-                    <div className="grid gap-10 lg:grid-cols-[1fr_1.45fr] lg:gap-14">
-                      <div className="min-w-0">
-                        <Eyebrow>{t.faqEyebrow}</Eyebrow>
-                        <h2 className="mt-4 text-[clamp(34px,4vw,48px)] font-medium leading-[1.05] tracking-[-0.025em] text-t1">
+                  <div className="rounded-[8px] border border-[rgba(255,255,255,.12)] bg-[rgba(255,255,255,.03)] p-6 lg:p-11">
+                    <div className="grid gap-8 lg:grid-cols-[1fr_1.45fr] lg:gap-14">
+                      <div className="flex min-w-0 flex-col">
+                        <h2 className="m-0 text-[clamp(34px,4vw,48px)] font-normal leading-[1.05] tracking-[-0.025em] text-[#F7F6F2]">
                           <Title main={t.faqTitle} muted={t.faqTitleMuted} />
                         </h2>
                       </div>
@@ -525,7 +569,7 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
                         <Faq items={library.faqs} showSamples={showSamples} />
                       </div>
                     </div>
-                  </Panel>
+                  </div>
                 </div>
               </section>
             )}
@@ -533,18 +577,20 @@ export default function PreviewPage({ model, track }: { model: PreviewModel; tra
             {/* Book a call */}
             <section id="cta" data-section="cta" className={cn("scroll-mt-6", SECTION_Y_COMPACT)}>
               <div className={WRAP}>
-                <Panel className="p-[18px] sm:p-7 lg:p-10">
-                  <div className="flex items-center gap-3 border-b border-bd-rule pb-5 text-[13px] text-t-muted">
-                    <Eyebrow>{t.ctaEyebrow}</Eyebrow>
+                <div className="relative overflow-hidden rounded-[8px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.03)] px-[clamp(24px,3.5vw,40px)] pb-[clamp(28px,3.5vw,40px)]">
+                  <div className="relative z-[1] flex justify-between gap-4 border-b border-[rgba(255,255,255,0.12)] pb-5 pt-[22px] text-[13px] text-[#9DA3A4]">
+                    <span className="text-[#F7F6F2]">{t.ctaEyebrow}</span>
                   </div>
-                  <div className="grid gap-10 pt-10 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-14">
+                  <div className="relative z-[1] grid items-end gap-9 pt-[clamp(36px,5vw,64px)] min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:gap-16">
                     <div className="min-w-0">
-                      <h2 className="text-[clamp(44px,7vw,104px)] font-medium leading-[1.02] tracking-[-0.045em] text-t1">{t.ctaTitle}</h2>
-                      {t.ctaBody && <p className="mt-6 max-w-[54ch] whitespace-pre-line text-[17px] leading-relaxed text-t-body">{t.ctaBody}</p>}
+                      <h2 className="m-0 text-[clamp(64px,10vw,136px)] font-normal leading-none tracking-[-0.045em] text-[#F7F6F2]">{t.ctaTitle}</h2>
+                      {t.ctaBody && <p className="mt-6 max-w-[520px] whitespace-pre-line text-[clamp(16px,1.5vw,18px)] leading-[1.6] text-[#D9DCDC]">{t.ctaBody}</p>}
                     </div>
-                    <BookingCalendar />
+                    <div className="relative z-[1] rounded-[8px] border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.04)] p-5 backdrop-blur-[14px]">
+                      <BookingCalendar />
+                    </div>
                   </div>
-                </Panel>
+                </div>
               </div>
             </section>
           </main>

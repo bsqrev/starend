@@ -147,3 +147,223 @@ html:has(.pv-page) {
     transform: translateY(-50%);
   }
 }
+
+/*
+ * Let's talk card in the prospect hero (copied from the approved artifact). Literal colours and
+ * shapes are the prospect page's own; the reveal is driven by the card's scroll position.
+ */
+.pv-talk-w {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  .pv-talk-w {
+    align-items: stretch;
+  }
+}
+
+.pv-talk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: auto;
+  min-width: 264px;
+  max-width: 100%;
+  min-height: 0;
+  padding: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  text-decoration: none;
+  color: #f7f6f2;
+  font-family: "Inter Display", Inter, sans-serif;
+  transition:
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pv-talk-badge {
+  position: absolute;
+  top: 11px;
+  right: 26px;
+  height: 17px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #0a0c0b;
+  color: #f7f6f2;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.pv-talk-track {
+  position: absolute;
+  top: 14px;
+  right: -5px;
+  width: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.pv-talk-dot-m {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #7ae7cf;
+}
+
+.pv-talk-dot-s {
+  width: 6px;
+  height: 6px;
+  margin-top: 25px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.pv-talk-dot-s + .pv-talk-dot-s {
+  margin-top: 22px;
+}
+
+.pv-talk-dot-s + .pv-talk-dot-s + .pv-talk-dot-s {
+  margin-top: 32px;
+}
+
+.pv-talk:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
+
+.pv-talk img {
+  width: 56px;
+  height: 56px;
+  border-radius: 4px;
+  object-fit: cover;
+  object-position: center;
+  flex: none;
+  display: block;
+  background: #1a1d1c;
+}
+
+.pv-talk-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pv-talk-eb {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #9da3a4;
+  font-weight: 500;
+}
+
+.pv-talk-nm {
+  font-size: 15.5px;
+  font-weight: 500;
+  color: #f7f6f2;
+  line-height: 1.25;
+}
+
+.pv-talk-rl {
+  font-size: 12.5px;
+  color: #9da3a4;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pv-talk-go {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pv-talk-go span {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #7ae7cf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pv-talk-go svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pv-talk-go svg path {
+  stroke: #0a0c0b;
+}
+
+@media (hover: hover) {
+  .pv-talk:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .pv-talk:hover .pv-talk-go span {
+    background: #9af0dc;
+  }
+
+  .pv-talk:hover .pv-talk-go svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.pv-talk:active {
+  transform: scale(0.99);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pv-talk {
+      animation: pv-talk-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+@keyframes pv-talk-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-talk,
+  .pv-talk-go span,
+  .pv-talk-go svg {
+    transition: none;
+  }
+
+  .pv-talk:active {
+    transform: none;
+  }
+}

@@ -30,6 +30,21 @@ export const tests: Array<[string, () => void]> = [
       heroPitchBody1: "",
     });
   }],
+  ["the talk card has its defaults, and an edit to one talk key leaves the others alone", () => {
+    const defaults = resolveCopy({}, vars);
+    assert.equal(defaults.talkLabel, "Let's talk");
+    assert.equal(defaults.talkName, "Khaled Farhad");
+    assert.equal(defaults.talkRole, "Co-Founder, Brandsquare");
+    assert.equal(defaults.talkBadge, "INTRO");
+    assert.equal(defaults.talkHref, "#cta");
+    const edited = resolveCopy({ talkName: "Jane Doe" }, vars);
+    assert.equal(edited.talkName, "Jane Doe");
+    assert.equal(edited.talkRole, defaults.talkRole);
+    assert.equal(edited.talkLabel, defaults.talkLabel);
+    assert.equal(edited.talkBadge, defaults.talkBadge);
+    assert.equal(edited.talkHref, defaults.talkHref);
+    assert.deepEqual(compactCopy(effectiveCopy({ talkName: "Jane Doe" })), { talkName: "Jane Doe" });
+  }],
   ["unknown keys and non-text values are ignored when reading", () => {
     assert.deepEqual(parseCopy({ heroButton: "Hi", nope: "x" }), { heroButton: "Hi" });
     assert.deepEqual(parseCopy({ heroButton: 3 }), {});

@@ -58,6 +58,11 @@ export const COPY = {
   heroSummary: { group: "hero", label: "Summary heading", text: "What we found" },
   heroSummaryLink: { group: "hero", label: "Summary link", text: "All findings" },
   heroMenuHeading: { group: "hero", label: "Menu heading (when there are no findings)", text: "On this page" },
+  talkLabel: { group: "hero", label: "Talk card: heading", text: "Let's talk", hideable: true },
+  talkName: { group: "hero", label: "Talk card: name", text: "Khaled Farhad" },
+  talkRole: { group: "hero", label: "Talk card: job title", text: "Co-Founder, Brandsquare", hideable: true },
+  talkBadge: { group: "hero", label: "Talk card: badge", text: "INTRO", hideable: true },
+  talkHref: { group: "hero", label: "Talk card: link (booking anchor)", text: "#cta" },
 
   menuCompare: { group: "menu", label: "Side by side", text: "Side by side" },
   menuFindings: { group: "menu", label: "Findings", text: "Findings" },

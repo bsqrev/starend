@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/evacor-ui/button";
 import { cn } from "@/components/evacor-ui/cn";
-import { Status } from "@/components/evacor-ui/status";
 import { formatPoints } from "@/lib/points";
 import type { Finding } from "@/lib/validation/preview";
 
@@ -17,14 +16,22 @@ function Points({ points, labels }: { points: number; labels: AuditLabels }) {
   return (
     <div className="flex shrink-0 flex-col items-end gap-1.5">
       <span
-        className="text-[28px] font-medium leading-none tracking-[-0.03em] tabular-nums text-t1 sm:text-[34px]"
+        className="text-[28px] font-medium leading-none tracking-[-0.03em] tabular-nums text-[#F7F6F2] sm:text-[34px]"
         aria-label={`${points < 0 ? "minus" : "plus"} ${abs} ${abs === 1 ? "point" : "points"}`}
       >
         {formatPoints(points)}
       </span>
-      <Status tone={points < 0 ? "crimson" : "mint"} aria-hidden>
+      <span
+        aria-hidden
+        className={cn(
+          "inline-flex items-center rounded-full border px-3 py-1 text-[12px] leading-none",
+          points < 0
+            ? "border-[rgba(217,74,79,.3)] bg-[rgba(217,74,79,.12)] text-[#D94A4F]"
+            : "border-[rgba(122,231,207,.3)] bg-[rgba(122,231,207,.12)] text-[#7AE7CF]",
+        )}
+      >
         {points < 0 ? labels.problem : labels.strength}
-      </Status>
+      </span>
     </div>
   );
 }
@@ -36,16 +43,16 @@ function Rows({ items, labels, hidden }: { items: Finding[]; labels: AuditLabels
         <li
           key={`${i}-${f.label}`}
           data-item={`finding|${f.label}`}
-          className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 border-b border-bd-rule py-6 sm:gap-x-4 sm:py-7"
+          className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 border-b border-[rgba(255,255,255,.12)] py-6 sm:gap-x-4 sm:py-7"
         >
-          <span className="pt-[7px] text-[11px] tabular-nums text-t-meta">{String(i + 1).padStart(2, "0")}</span>
+          <span className="pt-[7px] text-[11px] tabular-nums text-[#6C7273]">{String(i + 1).padStart(2, "0")}</span>
           <div className="min-w-0">
             <div className="flex items-start justify-between gap-4">
-              <h3 className="m-0 text-[19px] font-medium leading-snug tracking-[-0.01em] text-t1 sm:text-[22px]">{f.label}</h3>
+              <h3 className="m-0 text-[19px] font-medium leading-snug tracking-[-0.01em] text-[#F7F6F2] sm:text-[22px]">{f.label}</h3>
               <Points points={f.points} labels={labels} />
             </div>
-            <p className="mt-1.5 text-[13px] tabular-nums text-t-muted">{f.metric}</p>
-            <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-t-body">{f.detail}</p>
+            <p className="mt-1.5 text-[13px] tabular-nums text-[#9DA3A4]">{f.metric}</p>
+            <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[#9DA3A4]">{f.detail}</p>
           </div>
         </li>
       ))}
@@ -87,7 +94,7 @@ export default function AuditFeed({ items, labels }: { items: Finding[]; labels:
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <div className="pv-audit-view h-[min(560px,72svh)] overflow-hidden" tabIndex={0} role="region" aria-label="Audit findings, scrolling list">
+      <div className="pv-audit-view h-[clamp(460px,72vh,720px)] overflow-hidden" tabIndex={0} role="region" aria-label="Audit findings, scrolling list">
         {/* One list plus a copy: the track slides by exactly one list's height, then starts again, so there is no jump. */}
         <div className="pv-audit-track" style={{ ["--pv-audit-dur" as string]: `${Math.max(items.length, 4) * 8}s` }}>
           <Rows items={items} labels={labels} />
@@ -95,8 +102,8 @@ export default function AuditFeed({ items, labels }: { items: Finding[]; labels:
         </div>
       </div>
       <div className="pv-audit-control mt-4 flex items-center justify-between gap-4">
-        <p className="m-0 text-[13px] text-t-meta">{labels.note}</p>
-        <Button type="button" variant="secondary" size="sm" className="shrink-0 whitespace-nowrap max-sm:h-11" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+        <p className="m-0 text-[13px] text-[#9DA3A4]">{labels.note}</p>
+        <Button type="button" variant="secondary" size="sm" className="shrink-0 whitespace-nowrap rounded-full max-sm:h-11" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
           {paused ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
           {paused ? labels.play : labels.pause}
         </Button>

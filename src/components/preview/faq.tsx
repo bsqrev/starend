@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { Plus } from "lucide-react";
 import type { Faq as FaqItem } from "@/lib/validation/library";
 import { SampleTag } from "./sample-tag";
 import { useTrack } from "./tracker";
@@ -12,11 +11,11 @@ export default function Faq({ items, showSamples }: { items: FaqItem[]; showSamp
   const openedAt = useRef(new Map<string, number>());
 
   return (
-    <div className="border-t border-bd-rule">
+    <div className="min-w-0 border-t border-[rgba(255,255,255,.12)]">
       {items.map((item, i) => (
         <details
           key={`${i}-${item.question}`}
-          className="group border-b border-bd-rule"
+          className="group relative border-b border-[rgba(255,255,255,.12)] open:bg-[rgba(122,231,207,.04)] open:shadow-[inset_2px_0_0_#7AE7CF]"
           onToggle={(e) => {
             if (e.currentTarget.open) {
               openedAt.current.set(item.question, performance.now());
@@ -28,20 +27,19 @@ export default function Faq({ items, showSamples }: { items: FaqItem[]; showSamp
             }
           }}
         >
-          <summary data-track-skip className="flex min-h-11 cursor-pointer list-none items-center gap-4 py-[18px] pr-3 text-left text-[17px] font-medium leading-snug text-t-muted transition-colors duration-(--dur-1) ease-(--ease) hover:text-t1 group-open:text-t1 sm:gap-6 [&::-webkit-details-marker]:hidden">
-            <span className="w-8 shrink-0 text-[11px] tabular-nums text-t-muted group-open:text-t1" aria-hidden>
+          <summary data-track-skip className="grid min-h-11 cursor-pointer list-none grid-cols-[40px_1fr_24px] items-center py-[18px] pr-3 text-[#9DA3A4] transition-colors duration-300 hover:text-[#F7F6F2] group-open:pl-4 group-open:text-[#F7F6F2] [&::-webkit-details-marker]:hidden">
+            <span className="text-[11px] text-[#6C7273] group-open:text-[#7AE7CF]" aria-hidden>
               {String(i + 1).padStart(2, "0")}
             </span>
-            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+            <span className="flex min-w-0 flex-wrap items-center gap-3 text-[17px] font-medium leading-[1.35]">
               {item.question}
               {showSamples && item.sample && <SampleTag />}
             </span>
-            <Plus
-              className="size-4 shrink-0 text-t-icon transition-transform duration-(--dur-2) ease-(--ease) group-open:rotate-45 group-open:text-t1"
-              aria-hidden
-            />
+            <span className="justify-self-end text-[18px] leading-none transition-transform duration-300 group-open:rotate-45" aria-hidden>
+              +
+            </span>
           </summary>
-          <p className="max-w-[70ch] whitespace-pre-line pb-6 pl-12 text-[15px] leading-relaxed text-t-body sm:pl-14 sm:pr-12">{item.answer}</p>
+          <p className="max-w-[70ch] whitespace-pre-line pb-[22px] pl-14 pr-10 text-[15px] leading-[1.7] text-[#9DA3A4] text-wrap-pretty max-[899px]:pb-5 max-[899px]:pr-3">{item.answer}</p>
         </details>
       ))}
     </div>
