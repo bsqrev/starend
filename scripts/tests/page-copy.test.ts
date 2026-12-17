@@ -8,7 +8,7 @@ export const tests: Array<[string, () => void]> = [
   ["a lead with no edits reads the defaults, with its details filled in", () => {
     const copy = resolveCopy({}, vars);
     assert.equal(copy.heroEyebrow, "Prepared for Guy Muller · Guy Muller Law");
-    assert.equal(copy.ctaTitle, "Want the real thing, Guy?");
+    assert.equal(copy.ctaTitle, "Let’s talk.");
     assert.equal(copy.offerTitle, "Finished properly in three weeks.");
     assert.equal(copy.findingsEyebrow, "What we audited on guymullerlaw.com");
   }],
@@ -36,7 +36,7 @@ export const tests: Array<[string, () => void]> = [
     assert.equal(defaults.talkName, "Khaled Farhad");
     assert.equal(defaults.talkRole, "Co-Founder, Brandsquare");
     assert.equal(defaults.talkBadge, "INTRO");
-    assert.equal(defaults.talkHref, "#cta");
+    assert.equal(defaults.talkHref, "#book");
     const edited = resolveCopy({ talkName: "Jane Doe" }, vars);
     assert.equal(edited.talkName, "Jane Doe");
     assert.equal(edited.talkRole, defaults.talkRole);

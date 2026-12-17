@@ -62,7 +62,7 @@ export const COPY = {
   talkName: { group: "hero", label: "Talk card: name", text: "Khaled Farhad" },
   talkRole: { group: "hero", label: "Talk card: job title", text: "Co-Founder, Brandsquare", hideable: true },
   talkBadge: { group: "hero", label: "Talk card: badge", text: "INTRO", hideable: true },
-  talkHref: { group: "hero", label: "Talk card: link (booking anchor)", text: "#cta" },
+  talkHref: { group: "hero", label: "Talk card: link (booking anchor)", text: "#book" },
 
   menuCompare: { group: "menu", label: "Side by side", text: "Side by side" },
   menuFindings: { group: "menu", label: "Findings", text: "Findings" },
@@ -128,15 +128,15 @@ export const COPY = {
   offerProcess: { group: "offer", label: "Process heading", text: "How it works" },
 
   faqEyebrow: { group: "faq", label: "Label above the title", text: "Questions" },
-  faqTitle: { group: "faq", label: "Title", text: "What people usually ask before a call" },
+  faqTitle: { group: "faq", label: "Title", text: "Questions, answered." },
   faqTitleMuted: { group: "faq", label: "Title, muted end", text: "", hideable: true },
 
   ctaEyebrow: { group: "cta", label: "Label above the title", text: "Next step" },
-  ctaTitle: { group: "cta", label: "Title", text: "Want the real thing, {first}?" },
+  ctaTitle: { group: "cta", label: "Title", text: "Let’s talk." },
   ctaBody: {
     group: "cta",
     label: "Paragraph",
-    text: "What you dragged through is a working build, not a picture. Finished properly it’s {turnaround}, with copy, photography direction, and a site you can update yourself. Fifteen minutes on a call and we’ll walk you through the plan and the number.",
+    text: "Want the rest of the list sorted too? Let’s go through it together in a short, friendly meeting. No pressure, just 15 minutes, and you pick what matters most.",
     multiline: true,
     hideable: true,
   },

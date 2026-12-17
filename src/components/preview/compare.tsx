@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronsLeftRight, Maximize2 } from "lucide-react";
-import { Button, IconButton } from "@/components/evacor-ui/button";
-import { panelClasses } from "@/components/evacor-ui/card";
+import { Maximize2 } from "lucide-react";
+import { IconButton } from "@/components/evacor-ui/button";
 import { cn } from "@/components/evacor-ui/cn";
 import { snippetMessageSchema } from "@/lib/analytics";
 import type { Side } from "@/lib/preview-model";
@@ -43,8 +42,6 @@ export default function Compare({ before, after, labels }: Props) {
   const [fullPreview, setFullPreview] = useState(false);
   const previewFrameRef = useRef<HTMLIFrameElement>(null);
   const previewOpenedAtRef = useRef(0);
-  const [previewSeen, setPreviewSeen] = useState(false);
-  const [infoSeen, setInfoSeen] = useState(false);
 
   /*
    * Scrolling belongs to the side-by-side by default: the page starts locked,
@@ -60,14 +57,6 @@ export default function Compare({ before, after, labels }: Props) {
     pageUnlockedRef.current = true;
     lockPageScroll(false);
   }, [lockPageScroll]);
-
-  // "Scroll Below" hands scrolling to the page and moves down to the intro, which is the next section.
-  const scrollBelow = useCallback(() => {
-    setInfoSeen(true);
-    unlockPage();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("hero")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  }, [unlockPage]);
 
   useEffect(() => {
     lockPageScroll(true);
@@ -322,7 +311,7 @@ export default function Compare({ before, after, labels }: Props) {
   const renderSide = (side: Side, alt: string, ref: React.RefObject<HTMLIFrameElement | null>) => {
     if (side.kind === "image") {
       // eslint-disable-next-line @next/next/no-img-element
-      return <img src={side.src} alt={alt} className="block w-full" draggable={false} />;
+      return <img src={side.src} alt={alt} className="block h-full w-full object-cover object-top" draggable={false} />;
     }
     return (
       <iframe
@@ -343,140 +332,134 @@ export default function Compare({ before, after, labels }: Props) {
     );
   };
 
-  /* Image pairs scroll together; a live side scrolls inside its own iframe. */
-  const scrolls = before.kind === "image" && after.kind === "image";
+  /* Existing sits left of the divider, the rebuild right. The buttons jump the divider to either end. */
+  const showExisting = () => {
+    splitViaRef.current = "slider";
+    setTouched(true);
+    setSplit(100);
+  };
+  const showRebuild = () => {
+    splitViaRef.current = "slider";
+    setTouched(true);
+    setSplit(0);
+  };
+
+  const cmpBtn =
+    "inline-flex min-h-11 items-center rounded-full border border-[rgba(255,255,255,0.12)] px-[18px] text-[12px] uppercase tracking-[0.12em] text-[#9DA3A4] transition-colors duration-200 aria-pressed:border-[rgba(255,255,255,0.3)] aria-pressed:bg-[rgba(255,255,255,0.12)] aria-pressed:text-[#F7F6F2] max-sm:flex-1 max-sm:justify-center";
 
   return (
     <>
       <div className="relative">
-      <div
-        ref={frameRef}
-        data-slot="panel"
-        className={cn(panelClasses, "flex flex-col overflow-hidden p-0", dragging && "cursor-ew-resize select-none")}
-      >
-        {/* The stage holds both sites and the divider; the controls sit below it, so the handle never covers them. */}
         <div
-          ref={stageRef}
-          className="relative"
-          onPointerEnter={(e) => {
-            if (e.pointerType !== "mouse") return;
-            hoveringRef.current = true;
-            lockPageScroll(true);
-          }}
-          onPointerLeave={() => {
-            hoveringRef.current = false;
-            // Leaving the sites only gives scrolling back once the visitor has clicked below the box.
-            lockPageScroll(!pageUnlockedRef.current);
-          }}
+          ref={frameRef}
+          data-slot="panel"
+          className={cn("overflow-hidden rounded-[8px] border border-[rgba(255,255,255,0.08)] bg-[#0D1110]", dragging && "cursor-ew-resize select-none")}
         >
-          {/* Labels are plain captions, not buttons: no border, muted text. They float over the sites, so they keep an opaque (bg-raised) backing. */}
-          <span className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t-muted sm:left-3 sm:top-3">
-            Existing
-          </span>
-          <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded bg-raised px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-t-muted sm:right-3 sm:top-3">
-            Rebuild
-          </span>
-
+          {/* The stage holds both sites and the divider; the controls sit below it, so the handle never covers them. */}
           <div
-            ref={viewportRef}
-            // svh: the height with the phone's browser bars showing, so the frame never hides behind them.
-            className={cn(
-              "relative h-[72vh] min-h-[min(420px,85vh)] bg-raised supports-[height:1svh]:h-[72svh] supports-[height:1svh]:min-h-[min(420px,85svh)]",
-              scrolls ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden",
-            )}
+            ref={stageRef}
+            className="relative aspect-[16/10] min-h-[280px] overflow-hidden bg-[#0A0C0B]"
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "mouse") return;
+              hoveringRef.current = true;
+              lockPageScroll(true);
+            }}
+            onPointerLeave={() => {
+              hoveringRef.current = false;
+              // Leaving the sites only gives scrolling back once the visitor has clicked below the box.
+              lockPageScroll(!pageUnlockedRef.current);
+            }}
           >
-            <div className="relative w-full">
-              <div onPointerEnter={startCompareHover("BEFORE")} onPointerLeave={endCompareHover}>
-                {renderSide(before, "Current website", beforeFrameRef)}
+            <div ref={viewportRef} className="absolute inset-0 overflow-hidden">
+              <div className="absolute inset-0">
+                <div className="absolute inset-0" onPointerEnter={startCompareHover("BEFORE")} onPointerLeave={endCompareHover}>
+                  {renderSide(before, "Current website", beforeFrameRef)}
+                </div>
+                {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
+                <div
+                  className="split-after absolute inset-0 bg-[#0A0C0B]"
+                  style={{ ["--split" as string]: `${split}%` }}
+                  onPointerEnter={startCompareHover("AFTER")}
+                  onPointerLeave={endCompareHover}
+                >
+                  {renderSide(after, "Proposed redesign", afterFrameRef)}
+                </div>
               </div>
-              {/* clip-path also clips hit-testing, so clicks left of the divider reach the before side. */}
-              <div
-                className="split-after absolute inset-0 bg-raised"
-                style={{ ["--split" as string]: `${split}%` }}
-                onPointerEnter={startCompareHover("AFTER")}
-                onPointerLeave={endCompareHover}
-              >
-                {renderSide(after, "Proposed redesign", afterFrameRef)}
-              </div>
+            </div>
+
+            <span className="pointer-events-none absolute left-4 top-4 z-20 rounded-full border border-[rgba(255,255,255,0.16)] bg-[rgba(10,12,11,0.85)] px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#F7F6F2]">
+              Existing
+            </span>
+            <span className="pointer-events-none absolute right-4 top-4 z-20 rounded-full border border-[rgba(255,255,255,0.16)] bg-[rgba(10,12,11,0.85)] px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-[#F7F6F2]">
+              Rebuild
+            </span>
+
+            {/* Only the divider drags; both sites stay interactive. Wide enough for a thumb. */}
+            <div
+              className="absolute inset-y-0 z-40 w-11 -translate-x-1/2 cursor-ew-resize touch-none"
+              style={{ left: `${split}%` }}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            >
+              <div className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#F7F6F2]" />
+              {!touched && (
+                // A ring that expands and fades from the handle, until the visitor pulls it.
+                <span aria-hidden className="pv-ripple pointer-events-none absolute left-1/2 top-1/2 size-[44px] -translate-x-1/2 -translate-y-1/2 rounded-[4px] border border-solid border-[rgba(247,246,242,0.5)]" />
+              )}
+              <span className="absolute left-1/2 top-1/2 grid size-[44px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px] border border-[rgba(255,255,255,0.3)] bg-[#0A0C0B]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" stroke="#F7F6F2" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </div>
           </div>
 
-          {/* Only the divider drags; both sites stay interactive. Wide enough for a thumb. */}
-          <div
-            className="absolute inset-y-0 z-40 w-11 -translate-x-1/2 cursor-ew-resize touch-none"
-            style={{ left: `${split}%` }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-          >
-            {/* Light core with a dark edge each side, so the line reads on a light site and on a dark one. */}
-            <div className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 border-x border-solid border-page bg-t1" />
-            {!touched && (
-              // A ring that expands and fades from the handle, until the visitor pulls it.
-              <span aria-hidden className="pv-ripple pointer-events-none absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded border border-solid border-t1" />
-            )}
-            <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded border border-solid border-t1 bg-raised text-t1">
-              <ChevronsLeftRight className={cn("size-5", !touched && "pv-nudge")} aria-hidden />
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-bd-rule px-3 py-2.5 text-sm text-t-body sm:px-4">
-          <label htmlFor="compare" className="sr-only text-[13px] sm:not-sr-only">
-            {labels.compare}
-          </label>
-          <input
-            id="compare"
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(split)}
-            onChange={(e) => {
-              splitViaRef.current = "slider";
-              setTouched(true);
-              setSplit(Number(e.target.value));
-            }}
-            className="h-8 w-full cursor-pointer accent-t1 pointer-coarse:h-11 sm:w-auto sm:min-w-32 sm:flex-1"
-            aria-label="Reveal the redesign from left to right"
-          />
-          <div className="ml-auto flex items-center gap-2">
-            {afterUrl && (previewSeen ? <IconButton {...fullPreviewProps}><Maximize2 className="size-4" aria-hidden /></IconButton> : (
-              // The accent until the full preview has been used once; then it is a plain icon button.
-              <Button variant="accent" size="sm" {...fullPreviewProps} className="size-9 justify-center px-0 pointer-coarse:size-11">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-[rgba(255,255,255,0.08)] px-4 py-2">
+            <label htmlFor="compare" className="sr-only">
+              {labels.compare}
+            </label>
+            <button type="button" className={cn("btn-reset", cmpBtn)} aria-pressed={split >= 100} onClick={showExisting}>
+              Existing
+            </button>
+            <input
+              id="compare"
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(split)}
+              onChange={(e) => {
+                splitViaRef.current = "slider";
+                setTouched(true);
+                setSplit(Number(e.target.value));
+              }}
+              className="h-11 w-full min-w-[160px] flex-1 cursor-pointer accent-[#7AE7CF]"
+              aria-label="Reveal the redesign from left to right"
+            />
+            <button type="button" className={cn("btn-reset", cmpBtn)} aria-pressed={split <= 0} onClick={showRebuild}>
+              Rebuild
+            </button>
+            {afterUrl && (
+              <IconButton {...fullPreviewProps}>
                 <Maximize2 className="size-4" aria-hidden />
-              </Button>
-            ))}
+              </IconButton>
+            )}
           </div>
         </div>
-      </div>
-
-      {/*
-       * Centred in the gap between the box and the intro, always there. Bordered; it turns the accent once the full
-       * preview has been used, until it is pressed. (The full-preview button is the accent before that, so the box
-       * never shows two.)
-       */}
-      <div className="pointer-events-none absolute inset-x-0 top-full flex h-[200px] items-center justify-center">
-        <Button
-          variant={previewSeen && !infoSeen ? "accent" : "secondary"}
-          onClick={scrollBelow}
-          className="pointer-events-auto inline-flex h-11 items-center gap-2"
-        >
-          {labels.scrollBelow}
-          <ChevronDown className="size-4" aria-hidden />
-        </Button>
-      </div>
       </div>
 
       {fullPreview && afterUrl && (
-        <RebuildPreview url={afterUrl} frameRef={previewFrameRef} onClose={() => {
+        <RebuildPreview
+          url={afterUrl}
+          frameRef={previewFrameRef}
+          onClose={() => {
             // Leaving full screen can call this a second time; only the first close is a close.
             if (previewOpenedAtRef.current > 0) {
               track({ type: "FULL_PREVIEW_CLOSE", data: { ms: performance.now() - previewOpenedAtRef.current } });
               previewOpenedAtRef.current = 0;
             }
             setFullPreview(false);
-            setPreviewSeen(true);
           }}
         />
       )}

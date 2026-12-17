@@ -12,6 +12,12 @@ export const SECTION_KEYS = [
   "offer",
   "faq",
   "cta",
+  // The design's sections (the page as it is now). The keys above stay so older visits still read.
+  "top",
+  "audit",
+  "plan",
+  "process",
+  "trusted",
 ] as const;
 
 export type SectionKey = (typeof SECTION_KEYS)[number];
@@ -26,6 +32,11 @@ const LABELS: Record<SectionKey, string> = {
   offer: "What you get",
   faq: "Questions",
   cta: "Book a call",
+  top: "Intro",
+  audit: "Findings",
+  plan: "Your list",
+  process: "Process",
+  trusted: "Trusted",
 };
 
 export function isSectionKey(value: string): value is SectionKey {
